@@ -1,7 +1,7 @@
 {
-  "version": "1.1.4",
-  "build": 6,
-  "ipa_url": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.4.ipa",
-  "size": 1100424,
-  "notes": "推荐只挑7.5分以上置顶；66大片网下架；独播库海报修复；片源默认折叠；版本号去掉括号。"
+  "version": "1.1.5",
+  "build": 7,
+  "ipa_url": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.5.ipa",
+  "size": 1165095,
+  "notes": "退出播放恢复竖屏；标题清洗；大图顶栏；教父解析修复；豆花线路；分类翻页；广告预告过滤；Jable兜底；继续观看缩小；观看历史上移。"
 }
