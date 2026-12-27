@@ -31,21 +31,30 @@
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;height:100%}
+/* 应用式布局：顶栏与底栏固定不动，只有中间内容区滚动 */
 body{
   font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
   background:linear-gradient(165deg,var(--bg) 0%,var(--bg2) 100%);
-  color:var(--ink); min-height:100dvh;
-  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 86px);
+  color:var(--ink);
+  height:100vh;height:100dvh;
+  display:flex;flex-direction:column;overflow:hidden;
 }
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:36px}
 button:disabled{opacity:.42;cursor:not-allowed}
 input,textarea,select{font:inherit;color:var(--ink)}
-.wrap{max-width:880px;margin:0 auto;padding:0 14px}
+/* 中间滚动区：占满顶底栏之间的剩余高度，内容只在这里滚 */
+#scrollMain{
+  flex:1 1 auto;min-height:0;width:100%;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px 24px}
 /* ---------- top bar ---------- */
 .topbar{
-  position:sticky;top:0;z-index:40;background:var(--bar);backdrop-filter:blur(12px);
+  flex:none;z-index:40;background:var(--bar);backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top,0px);
 }
 .topbar-in{max-width:880px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:8px}
 .back-btn{display:none;align-items:center;gap:2px;font-weight:700;color:var(--accent);padding:6px 8px 6px 2px;border-radius:10px}
@@ -89,6 +98,10 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .pc-ctrl b{font-size:31px;font-weight:900;min-width:38px;text-align:center;line-height:1}
 .pc-ctrl .pc-unit{font-size:14px;font-weight:800;color:var(--muted);margin-left:-4px}
 #pcRename{flex:none}
+.game-pc-bar{flex-wrap:wrap;margin:2px 0 12px}
+.pc-names{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.pc-names .p-chip{padding:4px 10px;font-size:12.5px;background:var(--card)}
+.pc-names .p-chip.cur{border-color:var(--accent);color:var(--accent);font-weight:800}
 @media(max-width:400px){
   .player-count-bar{gap:8px;padding:10px 11px}
   .pc-label{font-size:17px}
@@ -136,12 +149,13 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .btn.small{padding:7px 13px;font-size:13.5px;border-radius:11px;min-height:36px}
 .btn.danger{background:var(--red)}
 .credit{
-  text-align:center;margin:26px 0 6px;padding:18px 12px;border-radius:18px;
+  width:100%;margin:26px auto 6px;padding:18px 12px;border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   background:linear-gradient(135deg,rgba(108,75,216,.14),rgba(229,72,140,.14));
   border:1px solid var(--line);
 }
-.credit .c-label{font-size:13px;color:var(--muted);letter-spacing:.35em;margin-bottom:5px}
-.credit .c-names{font-size:21px;font-weight:900;letter-spacing:.06em}
+.credit .c-label{width:100%;text-align:center;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.35em;text-indent:.35em;margin-bottom:5px}
+.credit .c-names{width:100%;text-align:center;font-size:21px;font-weight:900;letter-spacing:.06em;text-indent:.06em}
 .credit .c-names .x{color:var(--accent2);margin:0 6px}
 /* ---------- game views ---------- */
 .game-view{display:none;padding-top:14px}
@@ -446,7 +460,7 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
 .to-top svg{width:17px;height:17px}
 /* ---------- 底部导航 ---------- */
 .tabbar{
-  position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bar);backdrop-filter:blur(14px);
+  flex:none;z-index:50;background:var(--bar);backdrop-filter:blur(14px);
   border-top:1px solid var(--line);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
@@ -483,7 +497,8 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
   </div>
 </header>
 
-<main class="wrap">
+<main id="scrollMain">
+<div class="wrap">
 
   <!-- ================= HOME ================= -->
   <section id="view-home">
@@ -571,7 +586,8 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
     </div>
 
     <footer class="credit">
-      <div class="c-names"><span style="font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.18em">联合制作：</span>今朝<span class="x">×</span>嘉宏</div>
+      <div class="c-label">联合制作</div>
+      <div class="c-names">今朝<span class="x">×</span>嘉宏</div>
     </footer>
   </section>
 
@@ -579,6 +595,16 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
   <section id="view-xj" class="game-view">
     <div class="g-head"><h2>小姐牌</h2><span class="mode-badge" data-mode-badge></span>
       <button class="btn small ghost" data-rules="xj">规则</button></div>
+    <div class="player-count-bar game-pc-bar" data-pc-bar="xj">
+      <div class="pc-label">玩家人数<span>2–10 人 · 与首页同步</span></div>
+      <div class="pc-ctrl">
+        <button data-pc-minus="xj" aria-label="小姐牌减少玩家人数">−</button>
+        <b data-pc-num>4</b><span class="pc-unit">人</span>
+        <button data-pc-plus="xj" aria-label="小姐牌增加玩家人数">＋</button>
+      </div>
+      <button class="btn small ghost" data-pc-rename="xj">改名字</button>
+      <div class="pc-names" data-pc-names="xj"></div>
+    </div>
     <div class="status-bar" id="xjStatus"></div>
     <div class="xj-stage">
       <div class="xj-col">
@@ -606,6 +632,16 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
   <section id="view-croc" class="game-view">
     <div class="g-head"><h2>鳄鱼牙齿</h2><span class="mode-badge" data-mode-badge></span>
       <button class="btn small ghost" data-rules="croc">规则</button></div>
+    <div class="player-count-bar game-pc-bar" data-pc-bar="croc">
+      <div class="pc-label">玩家人数<span>2–10 人 · 与首页同步</span></div>
+      <div class="pc-ctrl">
+        <button data-pc-minus="croc" aria-label="鳄鱼牙齿减少玩家人数">−</button>
+        <b data-pc-num>4</b><span class="pc-unit">人</span>
+        <button data-pc-plus="croc" aria-label="鳄鱼牙齿增加玩家人数">＋</button>
+      </div>
+      <button class="btn small ghost" data-pc-rename="croc">改名字</button>
+      <div class="pc-names" data-pc-names="croc"></div>
+    </div>
     <div class="status-bar" id="crocStatus"></div>
     <div class="croc-stage">
       <div class="croc-head" id="crocHead">
@@ -668,6 +704,16 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
   <section id="view-mine" class="game-view">
     <div class="g-head"><h2>扫雷</h2><span class="mode-badge" data-mode-badge></span>
       <button class="btn small ghost" data-rules="mine">规则</button></div>
+    <div class="player-count-bar game-pc-bar" data-pc-bar="mine">
+      <div class="pc-label">玩家人数<span>2–10 人 · 与首页同步</span></div>
+      <div class="pc-ctrl">
+        <button data-pc-minus="mine" aria-label="扫雷减少玩家人数">−</button>
+        <b data-pc-num>4</b><span class="pc-unit">人</span>
+        <button data-pc-plus="mine" aria-label="扫雷增加玩家人数">＋</button>
+      </div>
+      <button class="btn small ghost" data-pc-rename="mine">改名字</button>
+      <div class="pc-names" data-pc-names="mine"></div>
+    </div>
     <div class="seg-row">
       <div class="seg" id="mineModeSeg">
         <button data-mm="solo" class="on">单人挑战</button>
@@ -691,14 +737,15 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
   <section id="view-poker" class="game-view">
     <div class="g-head"><h2>梦幻炸金花</h2><span class="mode-badge" data-mode-badge></span>
       <button class="btn small ghost" data-rules="poker">规则</button></div>
-    <div class="seg-row">
-      <span style="font-weight:700;font-size:14px">真人数</span>
-      <div class="count-ctrl" style="margin:0">
-        <button id="pkCountMinus" aria-label="减少人数">−</button>
-        <b id="pkCount">3 人</b>
-        <button id="pkCountPlus" aria-label="增加人数">＋</button>
+    <div class="player-count-bar game-pc-bar" data-pc-bar="poker">
+      <div class="pc-label">玩家人数<span>2–10 人 · 与首页同步</span></div>
+      <div class="pc-ctrl">
+        <button data-pc-minus="poker" aria-label="梦幻炸金花减少玩家人数">−</button>
+        <b data-pc-num>4</b><span class="pc-unit">人</span>
+        <button data-pc-plus="poker" aria-label="梦幻炸金花增加玩家人数">＋</button>
       </div>
-      <span style="font-size:12.5px;color:var(--muted)">用玩家名单前几位，改名去玩家设置</span>
+      <button class="btn small ghost" data-pc-rename="poker">改名字</button>
+      <div class="pc-names" data-pc-names="poker"></div>
     </div>
 
     <div class="poker-table">
@@ -729,6 +776,16 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
   <section id="view-wd" class="game-view">
     <div class="g-head"><h2>谁是卧底</h2><span class="mode-badge" data-mode-badge></span>
       <button class="btn small ghost" data-rules="wd">规则</button></div>
+    <div class="player-count-bar game-pc-bar" data-pc-bar="wd">
+      <div class="pc-label">玩家人数<span>2–10 人 · 与首页同步</span></div>
+      <div class="pc-ctrl">
+        <button data-pc-minus="wd" aria-label="谁是卧底减少玩家人数">−</button>
+        <b data-pc-num>4</b><span class="pc-unit">人</span>
+        <button data-pc-plus="wd" aria-label="谁是卧底增加玩家人数">＋</button>
+      </div>
+      <button class="btn small ghost" data-pc-rename="wd">改名字</button>
+      <div class="pc-names" data-pc-names="wd"></div>
+    </div>
     <div class="status-bar" id="wdStatus"></div>
     <div id="wdMain"></div>
   </section>
@@ -737,6 +794,16 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
   <section id="view-bomb" class="game-view">
     <div class="g-head"><h2>数字炸弹</h2><span class="mode-badge" data-mode-badge></span>
       <button class="btn small ghost" data-rules="bomb">规则</button></div>
+    <div class="player-count-bar game-pc-bar" data-pc-bar="bomb">
+      <div class="pc-label">玩家人数<span>2–10 人 · 与首页同步</span></div>
+      <div class="pc-ctrl">
+        <button data-pc-minus="bomb" aria-label="数字炸弹减少玩家人数">−</button>
+        <b data-pc-num>4</b><span class="pc-unit">人</span>
+        <button data-pc-plus="bomb" aria-label="数字炸弹增加玩家人数">＋</button>
+      </div>
+      <button class="btn small ghost" data-pc-rename="bomb">改名字</button>
+      <div class="pc-names" data-pc-names="bomb"></div>
+    </div>
     <div class="seg-row"><span style="font-weight:700;font-size:14px">范围</span>
       <div class="seg" id="bombRangeSeg">
         <button data-br="50">1–50</button>
@@ -752,6 +819,16 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
   <section id="view-dice" class="game-view">
     <div class="g-head"><h2>吹牛骰盅</h2><span class="mode-badge" data-mode-badge></span>
       <button class="btn small ghost" data-rules="dice">规则</button></div>
+    <div class="player-count-bar game-pc-bar" data-pc-bar="dice">
+      <div class="pc-label">玩家人数<span>2–10 人 · 与首页同步</span></div>
+      <div class="pc-ctrl">
+        <button data-pc-minus="dice" aria-label="吹牛骰盅减少玩家人数">−</button>
+        <b data-pc-num>4</b><span class="pc-unit">人</span>
+        <button data-pc-plus="dice" aria-label="吹牛骰盅增加玩家人数">＋</button>
+      </div>
+      <button class="btn small ghost" data-pc-rename="dice">改名字</button>
+      <div class="pc-names" data-pc-names="dice"></div>
+    </div>
     <div class="status-bar" id="diceStatus"></div>
     <div id="diceMain"></div>
   </section>
@@ -760,9 +837,20 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
   <section id="view-tod" class="game-view">
     <div class="g-head"><h2>真心话大冒险</h2><span class="mode-badge" data-mode-badge></span>
       <button class="btn small ghost" data-rules="tod">规则</button></div>
+    <div class="player-count-bar game-pc-bar" data-pc-bar="tod">
+      <div class="pc-label">玩家人数<span>2–10 人 · 与首页同步</span></div>
+      <div class="pc-ctrl">
+        <button data-pc-minus="tod" aria-label="真心话大冒险减少玩家人数">−</button>
+        <b data-pc-num>4</b><span class="pc-unit">人</span>
+        <button data-pc-plus="tod" aria-label="真心话大冒险增加玩家人数">＋</button>
+      </div>
+      <button class="btn small ghost" data-pc-rename="tod">改名字</button>
+      <div class="pc-names" data-pc-names="tod"></div>
+    </div>
     <div class="status-bar" id="todStatus" style="justify-content:center"></div>
     <div id="todMain"></div>
   </section>
+</div>
 </main>
 
 
@@ -1194,6 +1282,7 @@ overlay.addEventListener("click",function(e){if(e.target===overlay&&!overlay.dat
 
 /* 惩罚弹窗：opts {companionIdx, double, toiletIdx, onDone} */
 function showPunish(playerIdx,opts){
+  if(!state.players[playerIdx])return; /* 改人数后旧轮次的受罚者已不在名单，不弹不崩 */
   opts=opts||{};
   if(!opts._tier)opts._tier=state.mode==="adult"?state.adultTier:state.mode;
   var drawn=drawPunishText(opts._tier);
@@ -1347,11 +1436,12 @@ function openAdultSheet(){
 /* ================= 导航 ================= */
 var currentView="home";
 var homeScrollY=0; /* 离开首页时的滚动位置，返回时恢复，不强制回顶 */
+var scrollMain=$("#scrollMain"); /* 顶底栏固定，滚动只发生在中间内容区 */
 if("scrollRestoration" in history)history.scrollRestoration="manual";
 var VIEW_TITLES={home:"聚会游戏合集",xj:"小姐牌",croc:"鳄鱼牙齿",mine:"扫雷",poker:"梦幻炸金花",wd:"谁是卧底",bomb:"数字炸弹",dice:"吹牛骰盅",tod:"真心话大冒险"};
 function go(view){
   if(view===currentView)return; /* 已在当前页点导航不滚动 */
-  if(currentView==="home")homeScrollY=window.scrollY||window.pageYOffset||0;
+  if(currentView==="home")homeScrollY=scrollMain.scrollTop||0;
   currentView=view;
   ["home","xj","croc","mine","poker","wd","bomb","dice","tod"].forEach(function(v){
     $("#view-"+v).classList.toggle("show",v===view);
@@ -1370,9 +1460,9 @@ function go(view){
   if(view==="tod")renderTod();
   if(view==="home"){
     renderHome();
-    window.scrollTo(0,homeScrollY);
+    scrollMain.scrollTop=homeScrollY;
   }else{
-    window.scrollTo(0,0);
+    scrollMain.scrollTop=0;
   }
   if(typeof updateToTop==="function")updateToTop();
 }
@@ -1383,10 +1473,10 @@ $("#backBtn").onclick=function(){go("home")};
 /* 回到顶部：滚动超过一屏才出现，到顶自动隐藏；首页和各游戏页通用 */
 var toTopBtn=$("#toTopBtn"),toTopTicking=false;
 function updateToTop(){
-  var y=window.scrollY||window.pageYOffset||0;
-  toTopBtn.classList.toggle("show",y>window.innerHeight);
+  var y=scrollMain.scrollTop||0;
+  toTopBtn.classList.toggle("show",y>scrollMain.clientHeight);
 }
-window.addEventListener("scroll",function(){
+scrollMain.addEventListener("scroll",function(){
   if(toTopTicking)return;
   toTopTicking=true;
   requestAnimationFrame(function(){toTopTicking=false;updateToTop()});
@@ -1394,11 +1484,12 @@ window.addEventListener("scroll",function(){
 window.addEventListener("resize",updateToTop);
 toTopBtn.onclick=function(){
   var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+  scrollMain.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
 };
 
 /* ================= 首页渲染 ================= */
 function renderHome(){
+  syncPlayerBars();
   $("#pcNum").textContent=state.players.length;
   $("#pcMinus").disabled=state.players.length<=2;
   $("#pcPlus").disabled=state.players.length>=10;
@@ -1441,10 +1532,9 @@ function openPlayers(){
       state.players=draft.map(function(n,i){
         return{name:(n||"").trim()||("玩家"+(i+1)),score:old[i]?old[i].score:0};
       });
-      if(state.turn>=state.players.length)state.turn=0;
-      save();closeSheet();renderHome();
-      wdReset();diceReset();todReset();bomb.started=false;
-      if(currentView!=="home")go(currentView);
+      var countChanged=state.players.length!==old.length;
+      closeSheet();
+      syncGamesAfterPlayerChange(countChanged);
       toast("玩家已保存");
     };
   }
@@ -1453,6 +1543,99 @@ function openPlayers(){
 $("#playersBtn").onclick=openPlayers;
 $("#editPlayersBtn").onclick=openPlayers;
 $("#pcRename").onclick=openPlayers;
+
+/* ===== 各游戏人数条：与首页同一份名单，改完立即刷新当前游戏 ===== */
+function pcCurrentIdx(view){
+  try{
+    if(view==="xj"&&typeof xj!=="undefined"&&xj)return xj.drawer;
+    if(view==="croc"&&typeof croc!=="undefined"&&croc)return croc.player;
+    if(view==="mine"&&typeof mine!=="undefined"&&mine)return mine.player;
+    if(view==="poker"&&typeof pk!=="undefined"&&pk)return (pk.hand&&!pk.hand.over)?pk.hand.turn:-1;
+    if(view==="wd"&&typeof wd!=="undefined"&&wd)return wd.phase==="peek"?wd.peekIdx:-1;
+    if(view==="bomb"&&typeof bomb!=="undefined"&&bomb)return bomb.over?-1:bomb.turn;
+    if(view==="dice"&&typeof dice!=="undefined"&&dice)return dice.phase==="peek"?dice.peekIdx:(dice.phase==="bid"?dice.turn:-1);
+    if(view==="tod"&&typeof tod!=="undefined"&&tod)return tod.who;
+  }catch(e){}
+  return -1;
+}
+function syncPlayerBars(){
+  var n=state.players.length;
+  $$("[data-pc-num]").forEach(function(el){el.textContent=n});
+  $$("[data-pc-minus]").forEach(function(b){b.disabled=n<=2});
+  $$("[data-pc-plus]").forEach(function(b){b.disabled=n>=10});
+  $$("[data-pc-names]").forEach(function(box){
+    var cur=pcCurrentIdx(box.dataset.pcNames);
+    box.innerHTML=state.players.map(function(p,i){
+      return '<span class="p-chip'+(i===cur?" cur":"")+'">'+(i+1)+". "+esc(p.name)+(i===cur?" · 轮到":"")+"</span>";
+    }).join("");
+  });
+}
+function refreshXjAfterPlayers(){
+  /* 保留已抽牌面与规则提示，只更新状态条、选人名单和下一位按钮 */
+  var callout=$("#xjCallout"),hasCallout=callout&&callout.style.display!=="none"&&callout.innerHTML;
+  if(!hasCallout){renderXj();return}
+  renderXjStatsOnly();
+  var pick=$("#xjActions .loser-pick .chip-row");
+  if(pick){
+    pick.innerHTML=state.players.map(function(p,i){return '<button class="p-chip" data-xjloser="'+i+'">'+esc(p.name)+"</button>"}).join("");
+    bindXjLoser();
+  }
+  var nb=$("#xjNext");if(nb)nb.textContent="下一位："+pname(xj.drawer)+" 抽牌";
+}
+function refreshCurrentGame(){
+  if(currentView==="xj")refreshXjAfterPlayers();
+  else if(currentView==="croc")renderCroc();
+  else if(currentView==="mine")renderMine();
+  else if(currentView==="poker")renderPoker();
+  else if(currentView==="wd")renderWd();
+  else if(currentView==="bomb")renderBomb();
+  else if(currentView==="dice")renderDice();
+  else if(currentView==="tod")renderTod();
+  syncPlayerBars();
+}
+/* 人数变化后同步各游戏：能保留进度的钳制轮次指针，名单绑定的局直接重置，绝不留越界下标 */
+function syncGamesAfterPlayerChange(countChanged){
+  var n=state.players.length;
+  if(state.turn>=n)state.turn=0;
+  if(typeof xj!=="undefined"&&xj){
+    xj.drawer=((xj.drawer%n)+n)%n;
+    if(xj.miss>=n)xj.miss=-1;
+    if(xj.neuro>=n)xj.neuro=-1;
+    if(xj.camera>=n)xj.camera=-1;
+    Object.keys(xj.toilet).forEach(function(k){if(+k>=n)delete xj.toilet[k]});
+    state.players.forEach(function(_,i){if(xj.toilet[i]==null)xj.toilet[i]=0});
+  }
+  if(typeof croc!=="undefined"&&croc)croc.player=((croc.player%n)+n)%n;
+  if(typeof mine!=="undefined"&&mine)mine.player=((mine.player%n)+n)%n;
+  if(typeof pk!=="undefined"&&pk){
+    pk.count=n;
+    if(pk.dealer>=n)pk.dealer=n-1;
+    if(countChanged){
+      if(pk.hand&&!pk.hand.over){
+        pk.hand.players.forEach(function(p){state.pkChips[p.idx]+=(p.paid||0)});
+      }
+      pk.hand=null;pk.comparePicking=false;
+    }else if(pk.hand){
+      pk.hand.players.forEach(function(p){p.name=pname(p.idx)});
+    }
+  }
+  if(countChanged){
+    if(typeof wd!=="undefined"&&wd&&n<7)wd.spyCount=1;
+    wdReset();diceReset();todReset();
+    if(typeof bomb!=="undefined"&&bomb)bomb.started=false;
+    /* 当前游戏立即按新名单重绘；其余游戏进入时也会是新名单 */
+    if(currentView==="xj"){state.turn=xj.drawer;refreshXjAfterPlayers()}
+    else if(currentView==="croc"){state.turn=croc.player;renderCroc();
+      if(!croc.over)$("#crocHint").textContent="轮到 "+pname(croc.player)+" 按一颗牙，按到机关牙鳄鱼就会合嘴咬人。";}
+    else if(currentView==="mine"){state.turn=mine.player;renderMine()}
+    else if(currentView==="poker")renderPoker();
+    else if(currentView==="bomb")renderBomb();
+    /* wd/dice/tod 上面重置时已按新名单重绘 */
+  }else{
+    refreshCurrentGame();
+  }
+  save();renderHome();syncPlayerBars();
+}
 function setPlayerCount(delta){
   var n=state.players.length+delta;
   if(n<2){toast("至少 2 人");return}
@@ -1464,13 +1647,14 @@ function setPlayerCount(delta){
   }else{
     state.players.pop();
   }
-  if(state.turn>=state.players.length)state.turn=0;
-  save();renderHome();
-  wdReset();diceReset();todReset();bomb.started=false;
+  syncGamesAfterPlayerChange(true);
   toast("玩家人数："+state.players.length+" 人");
 }
 $("#pcMinus").onclick=function(){setPlayerCount(-1)};
 $("#pcPlus").onclick=function(){setPlayerCount(1)};
+$$("[data-pc-minus]").forEach(function(b){b.onclick=function(){setPlayerCount(-1)}});
+$$("[data-pc-plus]").forEach(function(b){b.onclick=function(){setPlayerCount(1)}});
+$$("[data-pc-rename]").forEach(function(b){b.onclick=openPlayers});
 
 /* ================= 意见反馈 ================= */
 function openFeedback(){
@@ -1526,7 +1710,7 @@ $("#shareBtn").onclick=function(){
 };
 
 /* ================= 规则 ================= */
-var CREDIT_HTML='<div class="credit" style="margin:20px 0 4px"><div class="c-names"><span style="font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.18em">联合制作：</span>今朝<span class="x">×</span>嘉宏</div></div>';
+var CREDIT_HTML='<div class="credit" style="margin:20px auto 4px"><div class="c-label">联合制作</div><div class="c-names">今朝<span class="x">×</span>嘉宏</div></div>';
 var XJ_RULES=[
 ["A","指定牌：抽到的人指定任意一人受罚。"],
 ["2","小姐牌：抽到的人成为「小姐」。之后谁受罚，小姐都要陪同一起做，直到下一张 2 出现交接。"],
@@ -1616,6 +1800,7 @@ function xjPunish(idx,double){
   });
 }
 function renderXj(){
+  syncPlayerBars();
   var left=xj.deck.length;
   var stats='<span class="stat hl">轮到 <b>'+esc(pname(xj.drawer))+'</b> 抽牌</span>'+
     '<span class="stat">剩余 <b>'+left+'</b> 张</span>'+
@@ -1849,6 +2034,7 @@ function renderCroc(){
       if(e.key==="Enter"||e.key===" "){e.preventDefault();pressTooth(+b.dataset.tooth)}
     });
   });
+  syncPlayerBars();
   $("#crocStatus").innerHTML=
     '<span class="stat hl">'+(croc.over?"本局结束":"轮到 <b>"+esc(pname(croc.player))+"</b> 按牙")+'</span>'+
     '<span class="stat">还剩安全牙 <b>'+croc.safeLeft+'</b> 颗</span>'+
@@ -1965,6 +2151,7 @@ function renderMine(){
     :'<span class="stat hl"><b>'+esc(pname(mine.player))+'</b> 单人挑战</span>';
   var stateTxt=mine.won?'<span class="stat" style="border-color:var(--green);color:var(--green)"><b>扫雷成功！</b></span>'
     :mine.over?'<span class="stat" style="border-color:var(--red);color:var(--red)"><b>踩雷了</b></span>':"";
+  syncPlayerBars();
   $("#mineStatus").innerHTML=who+
     '<span class="stat">剩余雷 <b>'+(mine.mines-mine.flags)+'</b></span>'+
     '<span class="stat">用时 <b>'+mine.seconds+'</b> 秒</span>'+stateTxt;
@@ -2081,7 +2268,7 @@ function handName(cards){
 }
 
 /* ================= 炸金花：多人同屏 ================= */
-var pk={hand:null,dealer:-1,count:3,comparePicking:false};
+var pk={hand:null,dealer:-1,count:state.players.length,comparePicking:false};
 function pkLog(msg){
   if(!pk.hand)return;
   pk.hand.log.push(msg);
@@ -2091,7 +2278,7 @@ function pkRequired(p){return (p.seen?2:1)*pk.hand.base}
 function pkToCall(p){return Math.max(0,pkRequired(p)-p.committed)}
 function pkPay(p,amt,countCommitted){
   amt=Math.min(amt,p.chips);
-  p.chips-=amt;pk.hand.pot+=amt;
+  p.chips-=amt;pk.hand.pot+=amt;p.paid=(p.paid||0)+amt;
   if(countCommitted)p.committed+=amt;
   state.pkChips[p.idx]=p.chips;save();
   return amt;
@@ -2099,7 +2286,7 @@ function pkPay(p,amt,countCommitted){
 function pkActive(){return pk.hand.players.filter(function(p){return !p.folded})}
 function pkSatisfied(p){return p.folded||p.chips===0||(p.acted&&p.committed>=pkRequired(p))}
 function pkNewHand(){
-  pk.count=Math.max(2,Math.min(10,state.players.length,pk.count));
+  pk.count=state.players.length;
   for(var i=0;i<pk.count;i++){
     if(state.pkChips[i]<10){toast(pname(i)+" 筹码不够底注，先点补码");renderPoker();return}
   }
@@ -2110,7 +2297,7 @@ function pkNewHand(){
     players.push({
       idx:j,name:pname(j),
       cards:[deck.pop(),deck.pop(),deck.pop()],
-      chips:state.pkChips[j],folded:false,seen:false,committed:0,acted:false
+      chips:state.pkChips[j],folded:false,seen:false,committed:0,acted:false,paid:0
     });
   }
   pk.dealer=(pk.dealer+1)%pk.count;
@@ -2139,7 +2326,7 @@ function pkFinish(winnerIdx,reason){
   renderPoker();
   if(h.showdown&&state.pkPunish&&h.loser>=0&&h.loser!==winnerIdx){
     var loser=h.loser;
-    setTimeout(function(){if(currentView==="poker")showPunish(loser,{})},950);
+    setTimeout(function(){if(currentView==="poker"&&pk.hand&&pk.hand.over)showPunish(loser,{})},950);
   }
 }
 function pkShowdown(openerIdx){
@@ -2198,8 +2385,8 @@ function pkAct(action,arg){
   renderPoker();pkAdvance();
 }
 function renderPoker(){
-  pk.count=Math.max(2,Math.min(10,state.players.length,pk.count));
-  $("#pkCount").textContent=pk.count+" 人";
+  pk.count=state.players.length;
+  syncPlayerBars();
   var h=pk.hand;
   var seatsHtml="";
   for(var i=0;i<pk.count;i++){
@@ -2330,16 +2517,6 @@ $("#pkPunishSwitch").onclick=function(){
   $("#pkPunishSwitch").classList.toggle("on",state.pkPunish);
   toast(state.pkPunish?"最小者抽惩罚：开":"最小者抽惩罚：关");
 };
-$("#pkCountMinus").onclick=function(){
-  if(pk.hand&&!pk.hand.over){toast("本局结束后再改人数");return}
-  if(pk.count>2){pk.count--;pk.hand=null;renderPoker()}else toast("最少 2 人");
-};
-$("#pkCountPlus").onclick=function(){
-  if(pk.hand&&!pk.hand.over){toast("本局结束后再改人数");return}
-  if(pk.count>=10){toast("最多 10 人");return}
-  if(pk.count>=state.players.length){toast("先去玩家设置里加人");return}
-  pk.count++;pk.hand=null;renderPoker();
-};
 
 
 /* ================= 新游戏共用 ================= */
@@ -2364,8 +2541,7 @@ function punishQueue(idxs,onAllDone){
 }
 function needPlayers(min,gameName){
   if(state.players.length>=min)return false;
-  toast(gameName+"至少 "+min+" 人，先去玩家设置加人");
-  openPlayers();
+  toast(gameName+"至少 "+min+" 人，点上方人数条的 ＋ 加人");
   return true;
 }
 
@@ -2440,13 +2616,14 @@ function wdEliminate(i){
   };
 }
 function renderWd(){
+  syncPlayerBars();
   var n=state.players.length,main=$("#wdMain"),st=$("#wdStatus");
   if(!main)return;
   if(wd.phase==="setup"){
     st.innerHTML='<span class="stat hl">准备开局</span><span class="stat">'+n+' 人参加</span><span class="stat">词库 '+WD_PAIRS.length+' 对</span>';
     var can2=n>=7;
     main.innerHTML='<div class="big-stage"><div class="stage-cap">谁是卧底</div>'+
-      '<p class="hint" style="margin:10px 0">每人拿到一个词，卧底的词和大家不一样。轮流描述、投票揪出卧底，卧底潜伏到只剩 2 人就赢。'+(n<3?"<br><b>至少 3 人才能玩，先去玩家设置加人。</b>":"")+'</p>'+
+      '<p class="hint" style="margin:10px 0">每人拿到一个词，卧底的词和大家不一样。轮流描述、投票揪出卧底，卧底潜伏到只剩 2 人就赢。'+(n<3?"<br><b>至少 3 人才能玩，点上方人数条的 ＋ 加到 3 人。</b>":"")+'</p>'+
       '<div class="seg-row"><span style="font-weight:700;font-size:14px">卧底人数</span><div class="seg" id="wdSpySeg">'+
       '<button data-spy="1" class="'+(wd.spyCount===1?"on":"")+'">1 名</button>'+
       '<button data-spy="2" class="'+(wd.spyCount===2?"on":"")+'"'+(can2?"":" disabled")+'>2 名</button></div></div>'+
@@ -2539,6 +2716,7 @@ function renderBomb(){
   if(!main)return;
   $$("#bombRangeSeg button").forEach(function(b){b.classList.toggle("on",+b.dataset.br===bomb.max)});
   if(!bomb.started){bombReset();return}
+  syncPlayerBars();
   st.innerHTML='<span class="stat hl">当前范围 '+bomb.lo+' – '+bomb.hi+'</span><span class="stat">已猜 '+bomb.history.length+' 次</span>'+
     (bomb.over?'<span class="stat">本局结束</span>':'<span class="stat">轮到 '+esc(pname(bomb.turn))+'</span>');
   var leftPct=((bomb.lo-1)/bomb.max*100).toFixed(1),rightPct=((bomb.max-bomb.hi)/bomb.max*100).toFixed(1);
@@ -2637,6 +2815,7 @@ function diceOpen(){
   setTimeout(function(){if(currentView==="dice"&&dice.phase==="over")showPunish(loser)},1100);
 }
 function renderDice(){
+  syncPlayerBars();
   var main=$("#diceMain"),st=$("#diceStatus"),n=state.players.length;
   if(!main)return;
   if(dice.phase==="setup"){
@@ -2805,8 +2984,9 @@ function todDrawQuestion(type){
   if(!tod.decks[key]||!tod.decks[key].length)tod.decks[key]=shuffle(pool.map(function(_,i){return i}));
   return pool[tod.decks[key].pop()];
 }
-function todReset(){tod.phase="idle";tod.who=-1;tod.type="";tod.question=null;tod.rolling=false;renderTod()}
+function todReset(){if(tod.rollIv){clearInterval(tod.rollIv);tod.rollIv=null}tod.phase="idle";tod.who=-1;tod.type="";tod.question=null;tod.rolling=false;renderTod()}
 function renderTod(){
+  syncPlayerBars();
   var main=$("#todMain"),st=$("#todStatus");
   if(!main)return;
   var modeNote=state.mode==="adult"?"成人向题库 · 暧昧尺度，同意才做，可换可跳"
@@ -2824,12 +3004,12 @@ function renderTod(){
       if(tod.rolling)return;
       tod.rolling=true;tod.phase="rolling";renderTod();
       var nameEl=$("#todName"),ticks=0;
-      var iv=setInterval(function(){
+      var iv=tod.rollIv=setInterval(function(){
         tod.who=Math.floor(Math.random()*state.players.length);
         if(nameEl)nameEl.textContent=pname(tod.who);
         ticks++;
         if(ticks>=16){
-          clearInterval(iv);tod.rolling=false;tod.phase="choose";vibrate(70);renderTod();
+          clearInterval(iv);tod.rollIv=null;tod.rolling=false;tod.phase="choose";vibrate(70);renderTod();
         }
       },95);
     };
