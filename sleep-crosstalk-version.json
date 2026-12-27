@@ -1,7 +1,1 @@
-{
- "app": "无唱助眠相声",
- "version": "1.0.1",
- "build": 2,
- "ipaUrl": "https://cdn.jsdmirror.com/gh/joker9885y-del/jinzhao-cloud@main/sleep-crosstalk/SleepCrosstalk-1.0.1.ipa",
- "notes": "去健康权限测试版"
-}
+{"app": "无唱助眠相声", "build": 7, "ipaUrl": "https://cdn.jsdmirror.com/gh/joker9885y-del/jinzhao-cloud@main/sleep-crosstalk-v1.1.3.ipa", "notes": "新增手动关闭定时按钮（睡眠页/播放页/黑屏/迷你条），手动关定时同步停止睡眠检测释放麦克风。下载后用轻松签选证书签名覆盖安装，不要改 bundle id。", "sha256": "3773a6b3d782d841c06b57db40b46fb93a2553a8f3bfe026989722fd486d5f3e", "size": 381311, "version": "1.1.3"}
