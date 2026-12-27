@@ -13,267 +13,419 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#6c4bd8">
 <style>
+/* ============================================================
+   聚会游戏合集 · 视觉体系 v2
+   深紫墨 + 宝石色，瓷白 / 夜紫双模式；只动样式，不动玩法与数据
+   ============================================================ */
 :root{
   color-scheme:light dark;
-  --bg:#efedf8; --bg2:#e2def3; --card:#ffffff; --card2:#f6f4fd;
-  --ink:#221d38; --muted:#6d6789; --line:#d9d4ec;
-  --accent:#6c4bd8; --accent2:#e5488c; --gold:#e8a13a; --green:#2e9e62;
-  --red:#d93b4e; --shadow:0 10px 28px rgba(60,40,130,.14);
-  --bar:rgba(255,255,255,.88);
+  --bg:#f3f1fa; --bg2:#e7e2f5;
+  --card:#ffffff; --card2:#f5f3fc;
+  --ink:#1e1836; --muted:#6e6790;
+  --line:#ddd6f0; --line-soft:#eae6f7;
+  --accent:#6a45d8; --accent-deep:#4b2ba6; --accent-soft:rgba(106,69,216,.1);
+  --accent2:#e0447f; --accent2-deep:#b81f5c;
+  --gold:#d98f1f; --green:#1f9457; --green-deep:#146c3e;
+  --red:#d93b4e; --amber:#b45309;
+  --bar:rgba(252,251,255,.87);
+  --dot:rgba(75,43,166,.055);
+  --tint-a:rgba(106,69,216,.13); --tint-b:rgba(224,68,127,.1);
+  --shadow-sm:0 1px 2px rgba(46,30,96,.05),0 4px 14px rgba(46,30,96,.06);
+  --shadow:0 2px 6px rgba(46,30,96,.06),0 14px 34px rgba(46,30,96,.13);
+  --shadow-lg:0 6px 16px rgba(38,24,84,.12),0 26px 56px rgba(38,24,84,.22);
+  --hero-grad:linear-gradient(96deg,#241a47 8%,#5b37c4 58%,#c72c6e 104%);
+  --r-lg:20px; --r-md:16px; --r-sm:12px;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#14101f; --bg2:#1d1730; --card:#211a36; --card2:#2a2145;
-    --ink:#f2eefc; --muted:#a79fc4; --line:#3a3160;
-    --accent:#9a7bff; --accent2:#ff6fae; --gold:#ffb54d; --green:#3ecf82;
-    --red:#ff5d73; --shadow:0 12px 30px rgba(0,0,0,.45);
-    --bar:rgba(24,19,40,.9);
+    --bg:#100c1e; --bg2:#181129;
+    --card:#1e1834; --card2:#271f45;
+    --ink:#f3f0fd; --muted:#a79dcf;
+    --line:#382d63; --line-soft:#2b2152;
+    --accent:#9a7bff; --accent-deep:#6a45d8; --accent-soft:rgba(154,123,255,.14);
+    --accent2:#ff6fae; --accent2-deep:#e0447f;
+    --gold:#ffb54d; --green:#35c47c; --green-deep:#1f9457;
+    --red:#ff5d73; --amber:#ffb54d;
+    --bar:rgba(19,14,36,.9);
+    --dot:rgba(190,170,255,.05);
+    --tint-a:rgba(154,123,255,.16); --tint-b:rgba(255,111,174,.12);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.28);
+    --shadow:0 2px 6px rgba(0,0,0,.32),0 14px 34px rgba(0,0,0,.42);
+    --shadow-lg:0 6px 16px rgba(0,0,0,.4),0 26px 56px rgba(0,0,0,.55);
+    --hero-grad:linear-gradient(96deg,#f6f2ff 8%,#b79aff 58%,#ff8fbc 104%);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;padding:0;height:100%}
+::selection{background:var(--accent);color:#fff}
 /* 应用式布局：顶栏与底栏固定不动，只有中间内容区滚动 */
 body{
   font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-  background:linear-gradient(165deg,var(--bg) 0%,var(--bg2) 100%);
+  background:
+    radial-gradient(560px 340px at 8% -60px,var(--tint-a),transparent 70%),
+    radial-gradient(520px 320px at 102% -40px,var(--tint-b),transparent 70%),
+    radial-gradient(circle,var(--dot) 1px,transparent 1.3px),
+    linear-gradient(168deg,var(--bg) 0%,var(--bg2) 100%);
+  background-size:auto,auto,22px 22px,auto;
   color:var(--ink);
   height:100vh;height:100dvh;
   display:flex;flex-direction:column;overflow:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:36px}
 button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input,textarea,select{font:inherit;color:var(--ink)}
 /* 中间滚动区：占满顶底栏之间的剩余高度，内容只在这里滚 */
 #scrollMain{
   flex:1 1 auto;min-height:0;width:100%;
   overflow-y:auto;overflow-x:hidden;
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
 }
-.wrap{max-width:880px;margin:0 auto;padding:0 14px 24px}
-/* ---------- top bar ---------- */
+#scrollMain::-webkit-scrollbar{width:6px}
+#scrollMain::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px 26px}
+
+/* ---------- 顶栏 ---------- */
 .topbar{
-  flex:none;z-index:40;background:var(--bar);backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);
+  flex:none;z-index:40;background:var(--bar);
+  backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+  border-bottom:1px solid var(--line-soft);
+  box-shadow:0 6px 20px rgba(46,30,96,.05);
   padding-top:env(safe-area-inset-top,0px);
 }
-.topbar-in{max-width:880px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:8px}
-.back-btn{display:none;align-items:center;gap:2px;font-weight:700;color:var(--accent);padding:6px 8px 6px 2px;border-radius:10px}
+.topbar-in{max-width:880px;margin:0 auto;padding:7px 14px;display:flex;align-items:center;gap:8px}
+.back-btn{display:none;align-items:center;gap:1px;font-weight:800;font-size:14px;color:var(--accent);
+  padding:6px 11px 6px 5px;border-radius:999px;background:var(--accent-soft);min-height:34px}
+.back-btn:active{transform:scale(.96)}
 .back-btn.show{display:flex}
-.top-title{font-weight:800;font-size:16px;letter-spacing:.02em;white-space:nowrap}
+.top-title{font-weight:900;font-size:15.5px;letter-spacing:.03em;white-space:nowrap}
 .top-spacer{flex:1}
-.mode-seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
-.mode-seg button{border-radius:999px;padding:5px 13px;font-size:13.5px;font-weight:700;color:var(--muted);min-height:32px}
-.mode-seg button.on-normal{background:var(--green);color:#fff}
-.mode-seg button.on-adult{background:var(--accent2);color:#fff}
-.mode-seg button.on-drink{background:#b45309;color:#fff}
+.mode-seg{display:flex;background:var(--card2);border:1px solid var(--line-soft);border-radius:999px;padding:3px;gap:2px;
+  box-shadow:inset 0 1px 3px rgba(46,30,96,.08)}
+.mode-seg button{border-radius:999px;padding:4px 13px;font-size:13px;font-weight:750;color:var(--muted);min-height:30px;
+  transition:background .18s,color .18s,box-shadow .18s}
+.mode-seg button.on-normal{background:linear-gradient(135deg,#2bb673,var(--green-deep));color:#fff;box-shadow:0 3px 10px rgba(31,148,87,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+.mode-seg button.on-adult{background:linear-gradient(135deg,#f0568f,var(--accent2-deep));color:#fff;box-shadow:0 3px 10px rgba(224,68,127,.42),inset 0 1px 0 rgba(255,255,255,.3)}
+.mode-seg button.on-drink{background:linear-gradient(135deg,#e08a1e,#9a4a08);color:#fff;box-shadow:0 3px 10px rgba(180,83,9,.42),inset 0 1px 0 rgba(255,255,255,.3)}
 @media(max-width:560px){
-  .mode-seg button{padding:5px 9px;font-size:12.5px}
+  .mode-seg button{padding:4px 9px;font-size:12.5px}
   .back-btn.show + .top-title{display:none}
-  .topbar-in{gap:6px}
+  .topbar-in{gap:6px;padding:7px 11px}
 }
-.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
-.icon-btn svg{width:20px;height:20px}
-/* ---------- home ---------- */
-.hero{padding:22px 2px 6px}
-.hero h1{font-size:30px;margin:0 0 6px;letter-spacing:.01em}
-.hero p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
-.mode-banner{margin:14px 0 4px;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.55;border:1px solid var(--line);background:var(--card)}
-.mode-banner b{font-size:15px}
-.mode-banner.adult{border-color:var(--accent2)}
-.mode-banner.drink{border-color:#d97706}
+.icon-btn{width:36px;height:36px;min-height:36px;border-radius:11px;border:1px solid var(--line-soft);background:var(--card);
+  display:flex;align-items:center;justify-content:center;flex:none;box-shadow:var(--shadow-sm);color:var(--ink)}
+.icon-btn:active{transform:scale(.94);color:var(--accent)}
+.icon-btn svg{width:19px;height:19px}
+
+/* ---------- 首页 ---------- */
+.hero{padding:20px 2px 2px}
+.hero h1{
+  font-size:29px;line-height:1.2;margin:0 0 7px;font-weight:900;letter-spacing:.01em;
+  background:var(--hero-grad);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.hero p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;max-width:36em}
+.mode-banner{
+  position:relative;margin:14px 0 4px;border-radius:var(--r-md);padding:11px 14px 11px 30px;
+  font-size:13.5px;line-height:1.6;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow-sm);
+}
+.mode-banner::before{content:"";position:absolute;left:14px;top:17px;width:8px;height:8px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 0 3.5px rgba(31,148,87,.18)}
+.mode-banner b{font-size:14.5px;font-weight:850}
+.mode-banner.adult{border-color:rgba(224,68,127,.45);background:linear-gradient(135deg,var(--card),rgba(224,68,127,.07))}
+.mode-banner.adult::before{background:var(--accent2);box-shadow:0 0 0 3.5px rgba(224,68,127,.18)}
+.mode-banner.drink{border-color:rgba(217,143,31,.5);background:linear-gradient(135deg,var(--card),rgba(217,143,31,.08))}
+.mode-banner.drink::before{background:var(--gold);box-shadow:0 0 0 3.5px rgba(217,143,31,.2)}
+
+/* 人数条：首页与八款游戏内共用 */
 .player-count-bar{
-  margin:12px 0 2px;border-radius:16px;padding:11px 14px;border:1.5px solid var(--accent);
-  background:linear-gradient(135deg,rgba(108,75,216,.13),rgba(229,72,140,.1));
-  display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);
+  margin:12px 0 2px;border-radius:18px;padding:10px 13px;border:1px solid var(--line);
+  background:linear-gradient(135deg,var(--card),var(--card2));
+  display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm);
 }
-.pc-label{font-size:19px;font-weight:900;white-space:nowrap;line-height:1.2}
-.pc-label span{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
-.pc-ctrl{display:flex;align-items:center;gap:8px;margin:0 auto}
+.pc-label{font-size:16.5px;font-weight:900;white-space:nowrap;line-height:1.25;letter-spacing:.02em}
+.pc-label span{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-top:1px}
+.pc-ctrl{display:flex;align-items:center;gap:9px;margin:0 auto}
 .pc-ctrl button{
-  width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;
-  font-size:25px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;
+  width:40px;height:40px;min-height:40px;border-radius:50%;color:#fff;flex:none;
+  background:linear-gradient(145deg,#7d55e8,var(--accent-deep));
+  box-shadow:0 5px 14px rgba(106,69,216,.38),inset 0 1px 0 rgba(255,255,255,.35);
+  font-size:22px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;
+  transition:transform .12s,box-shadow .12s;
 }
-.pc-ctrl button:active{transform:scale(.94)}
-.pc-ctrl button:disabled{background:var(--line);color:var(--muted);opacity:1}
-.pc-ctrl b{font-size:31px;font-weight:900;min-width:38px;text-align:center;line-height:1}
-.pc-ctrl .pc-unit{font-size:14px;font-weight:800;color:var(--muted);margin-left:-4px}
+.pc-ctrl button:active{transform:scale(.92);box-shadow:0 2px 7px rgba(106,69,216,.35)}
+.pc-ctrl button:disabled{background:var(--card2);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);opacity:1}
+.pc-ctrl b{font-size:27px;font-weight:900;min-width:34px;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.pc-ctrl .pc-unit{font-size:13px;font-weight:800;color:var(--muted);margin-left:-5px}
 #pcRename{flex:none}
 .game-pc-bar{flex-wrap:wrap;margin:2px 0 12px}
 .pc-names{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
-.pc-names .p-chip{padding:4px 10px;font-size:12.5px;background:var(--card)}
-.pc-names .p-chip.cur{border-color:var(--accent);color:var(--accent);font-weight:800}
+.pc-names .p-chip{padding:4px 11px;font-size:12.5px;background:var(--card)}
+.pc-names .p-chip.cur{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:850}
 @media(max-width:400px){
-  .player-count-bar{gap:8px;padding:10px 11px}
-  .pc-label{font-size:17px}
-  .pc-ctrl{gap:6px}
-  .pc-ctrl button{width:41px;height:41px}
-  .pc-ctrl b{font-size:28px;min-width:33px}
-  #pcRename{padding:7px 10px}
+  .player-count-bar{gap:8px;padding:9px 11px}
+  .pc-label{font-size:15.5px}
+  .pc-ctrl{gap:7px}
+  .pc-ctrl button{width:38px;height:38px;min-height:38px}
+  .pc-ctrl b{font-size:25px;min-width:30px}
+  #pcRename{padding:6px 10px}
 }
-.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 6px}
+
+/* 游戏卡：宝石渐变 + 斜光 + 右下光环，图标统一装进磨砂瓷砖 */
+.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:15px 0 6px}
 @media(max-width:380px){.game-grid{gap:9px}}
 .game-card{
-  text-align:left;border-radius:20px;padding:16px 15px 14px;color:#fff;position:relative;overflow:hidden;
-  box-shadow:var(--shadow);min-height:138px;display:flex;flex-direction:column;gap:4px;width:100%;
+  text-align:left;border-radius:var(--r-lg);padding:14px 14px 13px;color:#fff;position:relative;overflow:hidden;isolation:isolate;
+  box-shadow:0 10px 24px rgba(38,24,84,.2),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -14px 26px rgba(0,0,0,.16);
+  min-height:128px;display:flex;flex-direction:column;gap:3px;width:100%;
+  transition:transform .14s,filter .14s;
 }
-.game-card:active{transform:scale(.985)}
-.game-card .g-ico{width:44px;height:44px;margin-bottom:4px}
-.game-card h2{margin:0;font-size:20px}
-.game-card p{margin:0;font-size:12.5px;opacity:.88;line-height:1.5}
-.gc-xj{background:linear-gradient(140deg,#8e2f4f,#d93b4e 60%,#e8703a)}
-.gc-croc{background:linear-gradient(140deg,#14532d,#2e9e62 60%,#7bc950)}
-.gc-mine{background:linear-gradient(140deg,#1e3a5f,#2f6fb2 60%,#38a3c7)}
-.gc-poker{background:linear-gradient(140deg,#3b1d6e,#7b3fd4 55%,#e5488c)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin:14px 0;box-shadow:var(--shadow)}
-.panel h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.game-card::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 42%)}
+.game-card::after{content:"";position:absolute;z-index:0;pointer-events:none;
+  width:118px;height:118px;border-radius:50%;right:-46px;bottom:-58px;
+  border:17px solid rgba(255,255,255,.13)}
+.game-card:active{transform:scale(.982);filter:brightness(1.06)}
+.game-card .g-ico{
+  position:relative;z-index:1;width:44px;height:44px;padding:7px;margin-bottom:7px;flex:none;
+  background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.34);border-radius:13px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.14);
+}
+.game-card h2{position:relative;z-index:1;margin:0;font-size:19px;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 8px rgba(0,0,0,.22)}
+.game-card p{position:relative;z-index:1;margin:0;font-size:12.5px;opacity:.93;line-height:1.52;text-shadow:0 1px 6px rgba(0,0,0,.2)}
+.gc-xj{background:radial-gradient(300px 170px at 92% -30%,rgba(255,176,102,.55),transparent 62%),linear-gradient(140deg,#7e2447,#cf2f47 58%,#e8703a)}
+.gc-croc{background:radial-gradient(300px 170px at 92% -30%,rgba(190,242,150,.5),transparent 62%),linear-gradient(140deg,#0f4629,#238a4e 58%,#6fbf45)}
+.gc-mine{background:radial-gradient(300px 170px at 92% -30%,rgba(140,220,255,.5),transparent 62%),linear-gradient(140deg,#17345c,#2765a8 58%,#2f9dc4)}
+.gc-poker{background:radial-gradient(300px 170px at 92% -30%,rgba(255,150,210,.55),transparent 62%),linear-gradient(140deg,#331863,#6d34c4 55%,#d93d84)}
+.gc-wd{background:radial-gradient(300px 170px at 92% -30%,rgba(140,255,225,.45),transparent 62%),linear-gradient(140deg,#0c3538,#0f707c 58%,#25b598)}
+.gc-bomb{background:radial-gradient(300px 170px at 92% -30%,rgba(255,214,120,.6),transparent 62%),linear-gradient(140deg,#431106,#b23c0a 56%,#ec8f0a)}
+.gc-dice{background:radial-gradient(300px 170px at 92% -30%,rgba(255,205,120,.5),transparent 62%),linear-gradient(140deg,#0e2f20,#196b45 55%,#c98a26)}
+.gc-tod{background:radial-gradient(300px 170px at 92% -30%,rgba(255,170,150,.55),transparent 62%),linear-gradient(140deg,#4d0d3f,#b0146d 56%,#f46a4d)}
+/* 图标光学大小校准：原图留白多的少留内边距，八个瓷砖里视觉等大 */
+.gc-croc .g-ico{padding:2.5px}
+.gc-bomb .g-ico{padding:4px}
+.gc-mine .g-ico{padding:5px}
+.gc-tod .g-ico{padding:6px}
+
+/* 面板 / 筹码 / 记分 */
+.panel{background:var(--card);border:1px solid var(--line-soft);border-radius:18px;padding:14px 15px;margin:13px 0;box-shadow:var(--shadow-sm)}
+.panel h3{margin:0 0 10px;font-size:15.5px;font-weight:850;display:flex;align-items:center;gap:8px;letter-spacing:.02em}
 .panel h3 .sp{flex:1}
-.chip-row{display:flex;flex-wrap:wrap;gap:8px}
-.p-chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
-.p-chip.cur{border-color:var(--accent);color:var(--accent)}
+.chip-row{display:flex;flex-wrap:wrap;gap:7px}
+.p-chip{background:var(--card2);border:1px solid var(--line-soft);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:650}
+.p-chip.cur{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .loser-pick{flex-basis:100%;text-align:center}
-.loser-pick .lp-label{font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.loser-pick .lp-label{font-size:13.5px;font-weight:750;color:var(--muted);margin-bottom:8px}
 .loser-pick .chip-row{justify-content:center}
-.loser-pick .p-chip{padding:10px 16px;font-size:15px;font-weight:700;min-height:44px}
+.loser-pick .p-chip{padding:10px 16px;font-size:15px;font-weight:750;min-height:44px}
 .loser-pick .p-chip:active{border-color:var(--accent2);color:var(--accent2)}
 .score-list{display:flex;flex-direction:column}
-.score-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:15px}
+.score-row{display:flex;align-items:center;gap:10px;padding:7.5px 2px;border-bottom:1px dashed var(--line-soft);font-size:15px}
 .score-row:last-child{border-bottom:none}
-.score-row .rank{width:24px;height:24px;border-radius:8px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--muted);flex:none}
-.score-row .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.score-row .ct{font-weight:800;color:var(--accent2)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:13px;padding:10px 18px;font-weight:700;font-size:15px;background:var(--accent);color:#fff;box-shadow:var(--shadow)}
-.btn:active{transform:scale(.98)}
-.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
-.btn.pink{background:var(--accent2)}
-.btn.green{background:var(--green)}
-.btn.small{padding:7px 13px;font-size:13.5px;border-radius:11px;min-height:36px}
-.btn.danger{background:var(--red)}
+.score-row .rank{width:24px;height:24px;border-radius:8px;background:linear-gradient(145deg,var(--card2),var(--line-soft));
+  border:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:850;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.score-row .nm{flex:1;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-row .ct{font-weight:850;color:var(--accent2);font-variant-numeric:tabular-nums}
+
+/* 按钮体系 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:13px;padding:10px 18px;min-height:44px;
+  font-weight:800;font-size:15px;color:#fff;letter-spacing:.02em;
+  background:linear-gradient(145deg,#7d55e8,var(--accent-deep));
+  box-shadow:0 7px 18px rgba(106,69,216,.34),inset 0 1px 0 rgba(255,255,255,.32);
+  transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.97);filter:brightness(1.07)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.btn.pink{background:linear-gradient(145deg,#f0568f,var(--accent2-deep));box-shadow:0 7px 18px rgba(224,68,127,.36),inset 0 1px 0 rgba(255,255,255,.32)}
+.btn.green{background:linear-gradient(145deg,#2bb673,var(--green-deep));box-shadow:0 7px 18px rgba(31,148,87,.34),inset 0 1px 0 rgba(255,255,255,.32)}
+.btn.danger{background:linear-gradient(145deg,#ef5468,#b81f36);box-shadow:0 7px 18px rgba(217,59,78,.36),inset 0 1px 0 rgba(255,255,255,.32)}
+.btn.small{padding:6px 13px;font-size:13.5px;border-radius:11px;min-height:36px;box-shadow:0 4px 12px rgba(106,69,216,.26),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.small.ghost{box-shadow:var(--shadow-sm)}
+
+/* 署名：两行居中 */
 .credit{
-  width:100%;margin:26px auto 6px;padding:18px 12px;border-radius:18px;
+  width:100%;margin:24px auto 4px;padding:17px 16px 18px;border-radius:18px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  background:linear-gradient(135deg,rgba(108,75,216,.14),rgba(229,72,140,.14));
-  border:1px solid var(--line);
+  background:linear-gradient(135deg,var(--tint-a),var(--tint-b));
+  border:1px solid var(--line-soft);box-shadow:var(--shadow-sm);
 }
-.credit .c-label{width:100%;text-align:center;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.35em;text-indent:.35em;margin-bottom:5px}
-.credit .c-names{width:100%;text-align:center;font-size:21px;font-weight:900;letter-spacing:.06em;text-indent:.06em}
-.credit .c-names .x{color:var(--accent2);margin:0 6px}
-/* ---------- game views ---------- */
-.game-view{display:none;padding-top:14px}
+.credit .c-label{width:100%;display:flex;align-items:center;justify-content:center;gap:13px;
+  font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.42em;text-indent:.42em;margin-bottom:7px}
+.credit .c-label::before,.credit .c-label::after{content:"";flex:0 1 58px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--line));}
+.credit .c-label::after{background:linear-gradient(90deg,var(--line),transparent)}
+.credit .c-names{width:100%;text-align:center;font-size:20.5px;font-weight:900;letter-spacing:.08em;text-indent:.08em}
+.credit .c-names .x{color:var(--accent2);margin:0 7px;font-weight:800}
+
+/* ---------- 游戏页通用 ---------- */
+.game-view{display:none;padding-top:13px}
 .game-view.show{display:block}
-.g-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.g-head h2{margin:0;font-size:23px;flex:1}
-.mode-badge{font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;color:#fff;background:var(--green);white-space:nowrap}
-.mode-badge.adult{background:var(--accent2)}
-.mode-badge.drink{background:#b45309}
-.status-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:8px 13px;font-size:13.5px}
-.stat b{font-size:15.5px}
-.stat.hl{border-color:var(--accent);color:var(--accent);font-weight:700}
-.action-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
-.hint{color:var(--muted);font-size:13.5px;line-height:1.6;text-align:center}
-.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
-.seg button{border-radius:999px;padding:6px 15px;font-size:13.5px;font-weight:700;color:var(--muted);min-height:34px}
-.seg button.on{background:var(--accent);color:#fff}
-.seg-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:10px 0}
-/* ---------- playing cards ---------- */
+.g-head{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.g-head h2{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em;flex:1;min-width:0}
+.mode-badge{font-size:12px;font-weight:850;padding:5px 11px;border-radius:999px;color:#fff;white-space:nowrap;letter-spacing:.04em;
+  background:linear-gradient(135deg,#2bb673,var(--green-deep));box-shadow:0 4px 11px rgba(31,148,87,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+.mode-badge.adult{background:linear-gradient(135deg,#f0568f,var(--accent2-deep));box-shadow:0 4px 11px rgba(224,68,127,.38),inset 0 1px 0 rgba(255,255,255,.3)}
+.mode-badge.drink{background:linear-gradient(135deg,#e08a1e,#9a4a08);box-shadow:0 4px 11px rgba(180,83,9,.38),inset 0 1px 0 rgba(255,255,255,.3)}
+.status-bar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:7px 12px;font-size:13px;box-shadow:var(--shadow-sm)}
+.stat b{font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}
+.stat.hl{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:750}
+.action-row{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:15px 0}
+.hint{color:var(--muted);font-size:13.5px;line-height:1.65;text-align:center}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line-soft);border-radius:999px;padding:3px;gap:2px;
+  box-shadow:inset 0 1px 3px rgba(46,30,96,.08)}
+.seg button{border-radius:999px;padding:5px 14px;font-size:13.5px;font-weight:750;color:var(--muted);min-height:32px;transition:background .16s,color .16s}
+.seg button.on{background:linear-gradient(145deg,#7d55e8,var(--accent-deep));color:#fff;box-shadow:0 3px 9px rgba(106,69,216,.36),inset 0 1px 0 rgba(255,255,255,.3)}
+.seg-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:center;margin:10px 0}
+
+/* ---------- 扑克牌 ---------- */
 .pcard{
-  width:118px;height:166px;border-radius:14px;background:#fff;color:#1c1c28;position:relative;
-  box-shadow:0 14px 30px rgba(20,10,50,.35);flex:none;user-select:none;
+  width:118px;height:166px;border-radius:14px;color:#1c1a2c;position:relative;flex:none;user-select:none;
+  background:linear-gradient(160deg,#ffffff,#f2effc);
+  border:1px solid rgba(30,24,64,.14);
+  box-shadow:0 16px 34px rgba(24,14,58,.32),0 3px 8px rgba(24,14,58,.18),inset 0 0 0 3.5px #fff,inset 0 0 0 4.5px rgba(106,69,216,.16);
 }
-.pcard .corner{position:absolute;font-weight:800;line-height:1.05;text-align:center;font-size:19px}
+.pcard .corner{position:absolute;font-weight:850;line-height:1.04;text-align:center;font-size:18.5px}
 .pcard .corner.tl{top:8px;left:10px}
 .pcard .corner.br{bottom:8px;right:10px;transform:rotate(180deg)}
-.pcard .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px}
+.pcard .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px}
 .pcard.red{color:#d92b3a}
 .pcard.back{
   background:
-    repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 6px,transparent 6px 12px),
-    linear-gradient(150deg,#5b3ec4,#9333a8 60%,#e5488c);
-  border:5px solid #fff;
+    radial-gradient(circle at 50% 50%,rgba(255,209,102,.9) 0 3.2%,transparent 4.2%),
+    radial-gradient(circle at 50% 50%,transparent 0 10.5%,rgba(255,209,102,.75) 11.5% 13%,transparent 14%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px),
+    repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 5px,transparent 5px 11px),
+    linear-gradient(150deg,#5336b8,#8a2f9e 58%,#d93d84);
+  border:1px solid rgba(30,24,64,.2);
+  box-shadow:0 16px 34px rgba(24,14,58,.34),0 3px 8px rgba(24,14,58,.2),inset 0 0 0 5px #fff,inset 0 0 0 6.5px rgba(255,209,102,.65);
 }
-.pcard.small{width:62px;height:88px;border-radius:9px}
+.pcard.small{width:62px;height:88px;border-radius:9px;
+  box-shadow:0 9px 20px rgba(24,14,58,.3),inset 0 0 0 2.5px #fff,inset 0 0 0 3.5px rgba(106,69,216,.16)}
+.pcard.small.back{box-shadow:0 9px 20px rgba(24,14,58,.3),inset 0 0 0 3.5px #fff,inset 0 0 0 4.5px rgba(255,209,102,.65)}
 .pcard.small .corner{font-size:13px;top:5px;left:6px}
 .pcard.small .corner.br{bottom:5px;right:6px;top:auto;left:auto}
-.pcard.small .pip{font-size:30px}
-.pcard.mini{width:31px;height:44px;border-radius:6px}
+.pcard.small .pip{font-size:29px}
+.pcard.mini{width:31px;height:44px;border-radius:6px;
+  box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 0 0 1.5px #fff}
+.pcard.mini.back{box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 0 0 2.5px #fff,inset 0 0 0 3.5px rgba(255,209,102,.6)}
 .pcard.mini .corner{font-size:9.5px;top:2px;left:3px}
 .pcard.mini .corner.br{display:none}
 .pcard.mini .pip{font-size:15px}
 .seat{min-width:0}
 .flip-scene{perspective:900px;display:flex;justify-content:center}
-.flip-inner{position:relative;width:118px;height:166px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.flip-inner{position:relative;width:118px;height:166px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.35,.5,1)}
 .flip-inner.flipped{transform:rotateY(180deg)}
 .flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip-face.front{transform:rotateY(180deg)}
 .deck-stack{position:relative;width:118px;height:166px}
 .deck-stack .pcard{position:absolute;inset:0;z-index:2}
-.deck-stack::before,.deck-stack::after{content:"";position:absolute;inset:0;border-radius:14px;background:#e9e4f7;box-shadow:0 8px 18px rgba(20,10,50,.25)}
+.deck-stack::before,.deck-stack::after{content:"";position:absolute;inset:0;border-radius:14px;
+  background:linear-gradient(160deg,#f4f0fd,#ddd4f4);border:1px solid rgba(30,24,64,.1);
+  box-shadow:0 8px 18px rgba(24,14,58,.22)}
 .deck-stack::before{transform:translate(5px,5px)}
 .deck-stack::after{transform:translate(2.5px,2.5px)}
-.xj-stage{display:flex;gap:26px;justify-content:center;align-items:flex-start;padding:10px 0 4px;flex-wrap:wrap}
+.xj-stage{display:flex;gap:26px;justify-content:center;align-items:flex-start;padding:12px 0 4px;flex-wrap:wrap}
 .xj-col{display:flex;flex-direction:column;align-items:center;gap:9px}
-.xj-col .cap{font-size:13px;color:var(--muted);font-weight:700}
+.xj-col .cap{font-size:12.5px;color:var(--muted);font-weight:750;letter-spacing:.05em}
 .rule-callout{
-  max-width:520px;margin:14px auto 0;background:var(--card);border:1.5px solid var(--accent);
-  border-radius:16px;padding:13px 16px;text-align:center;font-size:15.5px;line-height:1.6;
+  max-width:520px;margin:14px auto 0;border:1px solid rgba(106,69,216,.42);border-radius:var(--r-md);
+  background:linear-gradient(140deg,var(--card),var(--accent-soft));
+  padding:13px 16px;text-align:center;font-size:15px;line-height:1.65;box-shadow:var(--shadow-sm);
 }
 .rule-callout b{color:var(--accent)}
-.history-row{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:14px}
-.hist-chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700}
+.history-row{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:13px}
+.hist-chip{background:var(--card);border:1px solid var(--line-soft);border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:750;box-shadow:var(--shadow-sm)}
 .hist-chip.red{color:var(--red)}
-table.rules{width:100%;border-collapse:collapse;font-size:14.5px}
-table.rules td{padding:7px 6px;border-bottom:1px dashed var(--line);vertical-align:top;line-height:1.5}
-table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-size:16px}
-/* ---------- croc (SVG 几何重画：铰链在后端 78,212，闭合线 y=212) ---------- */
-.croc-stage{max-width:560px;margin:2px auto 0}
+table.rules{width:100%;border-collapse:collapse;font-size:14px}
+table.rules td{padding:7px 6px;border-bottom:1px dashed var(--line-soft);vertical-align:top;line-height:1.55}
+table.rules tr:last-child td{border-bottom:none}
+table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-size:15.5px;color:var(--accent)}
+
+/* ---------- 鳄鱼牙齿 ---------- */
+.croc-stage{max-width:580px;margin:2px auto 0;border-radius:22px;padding:10px 6px 2px;
+  border:1px solid var(--line-soft);box-shadow:var(--shadow-sm);
+  background:
+    radial-gradient(420px 220px at 50% 0%,rgba(63,207,130,.16),transparent 70%),
+    linear-gradient(170deg,var(--card),var(--card2))}
 .croc-head{position:relative}
-#crocSvg{width:100%;height:auto;display:block}
-.croc-eye-g{transform-box:fill-box;transform-origin:center;transition:transform .2s}
+#crocSvg{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 16px rgba(18,64,38,.22))}
+.croc-eye-g{transform-box:fill-box;transform-origin:center;transition:transform .22s}
+.croc-head.bite .croc-eye-g{transform:scaleY(.94)}
+/* 合嘴时上眼睑半垂：瞳孔下半 + 高光仍露着，半睁有神，不压成一条死鱼眼 */
+.croc-lid{transform:translateY(-17px);transition:transform .22s ease}
+.croc-head.bite .croc-lid{transform:translateY(-3.5px)}
+.croc-brow{transition:transform .22s ease}
+.croc-head.bite .croc-brow{transform:translateY(2.5px)}
 .tooth-shape{
-  fill:url(#toothGrad);stroke:#c9bc92;stroke-width:2;stroke-linejoin:round;
+  fill:url(#toothGrad);stroke:#b39b64;stroke-width:1.3;stroke-linejoin:round;
+  filter:drop-shadow(0 1.5px 1.5px rgba(40,6,14,.25));
   transition:transform .25s ease,fill .25s ease;
 }
-.tooth-shape.pressed{fill:#8fae97;stroke:#68836e}
+.tooth-shape.pressed{fill:#dbe3ba;stroke:#55704c;stroke-width:1.6}
+.tooth-shadow{fill:rgba(14,42,24,.32);filter:blur(2px);transition:transform .25s ease}
+/* 按下的牙：压进颌里的低残桩，贴着颌线只露一截平头，
+   没有椭圆杯口，合嘴时与对面牙交错成自然咬合线 */
+.tooth-stump{transform-box:fill-box}
+.tooth-stump.stump-up{transform-origin:50% 0}
+.tooth-stump.stump-low{transform-origin:50% 100%}
+.tooth-stump.just{animation:stumpIn .3s ease}
+@keyframes stumpIn{0%{transform:scaleY(2.3)}60%{transform:scaleY(.9)}100%{transform:scaleY(1)}}
+.stump-cap{fill:#a9bc8d}
+.stump-side{fill:rgba(93,122,82,.28)}
+@media (prefers-reduced-motion:reduce){.tooth-stump.just{animation:none}}
 .tooth-shape.trap-hit{fill:#ff8296;stroke:#d93b4e}
 .tooth-hit{fill:rgba(255,255,255,0);stroke:none;cursor:pointer;outline:none}
-.tooth-hit:focus-visible{fill:rgba(108,75,216,.28)}
+.tooth-hit:focus-visible{fill:rgba(106,69,216,.28)}
 .tooth-hit.disabled{cursor:default;pointer-events:none}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .croc-head.shaking{animation:shake .45s}
 .tier-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
-.tier-pick button{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:13px 10px;text-align:left;min-height:64px}
-.tier-pick button b{display:block;font-size:16.5px;margin-bottom:3px}
-.tier-pick button span{font-size:12.5px;color:var(--muted);line-height:1.5;display:block}
-.tier-pick button.on{border-color:var(--accent2);background:rgba(229,72,140,.1)}
+.tier-pick button{border:1.5px solid var(--line-soft);background:var(--card2);border-radius:14px;padding:12px 10px;text-align:left;min-height:62px;transition:border-color .15s,background .15s}
+.tier-pick button b{display:block;font-size:16px;margin-bottom:3px;font-weight:850}
+.tier-pick button span{font-size:12px;color:var(--muted);line-height:1.5;display:block}
+.tier-pick button.on{border-color:var(--accent2);background:linear-gradient(150deg,rgba(224,68,127,.1),rgba(224,68,127,.04));box-shadow:0 5px 14px rgba(224,68,127,.16)}
 .tier-pick button.on b{color:var(--accent2)}
-/* ---------- mines ---------- */
-.mine-board{display:grid;gap:3px;max-width:500px;margin:0 auto;width:100%}
+
+/* ---------- 扫雷 ---------- */
+.mine-board{display:grid;gap:4px;max-width:488px;margin:0 auto;width:100%;padding:10px;border-radius:18px;
+  background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line-soft);box-shadow:var(--shadow-sm)}
 .mine-cell{
-  aspect-ratio:1;border-radius:7px;background:linear-gradient(150deg,var(--card2),var(--line));
-  border:1px solid var(--line);font-weight:900;font-size:clamp(13px,4.4vw,19px);
-  display:flex;align-items:center;justify-content:center;padding:0;min-height:0;user-select:none;
-  touch-action:manipulation;
+  aspect-ratio:1;border-radius:8px;padding:0;min-height:0;user-select:none;touch-action:manipulation;
+  background:linear-gradient(150deg,var(--card),color-mix(in srgb,var(--line) 78%,var(--card)));
+  border:1px solid var(--line);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(46,30,96,.1),0 2px 5px rgba(46,30,96,.12);
+  font-weight:900;font-size:clamp(13px,4.4vw,19px);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .1s,background .15s;
 }
-.mine-cell.open{background:var(--card);border-color:transparent;box-shadow:inset 0 0 0 1px var(--line)}
-.mine-cell.boom{background:var(--red);color:#fff}
+.mine-cell:active{transform:scale(.93)}
+.mine-cell.open{background:var(--card2);border-color:transparent;box-shadow:inset 0 0 0 1px var(--line-soft),inset 0 2px 5px rgba(46,30,96,.07)}
+.mine-cell.boom{background:linear-gradient(150deg,#ef5468,#b81f36);color:#fff;border-color:transparent;
+  box-shadow:0 5px 14px rgba(217,59,78,.45)}
 .mine-cell .flag{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:13px solid var(--red);position:relative}
-.mine-cell .flag::after{content:"";position:absolute;left:-14px;top:-7px;width:2.5px;height:17px;background:var(--ink)}
-.mine-cell .bomb{width:62%;height:62%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#8a8a9e,#23232e 65%);position:relative}
+.mine-cell .flag::after{content:"";position:absolute;left:-14px;top:-7px;width:2.5px;height:17px;background:var(--ink);border-radius:2px}
+.mine-cell .bomb{width:62%;height:62%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9a9ab2,#23232e 68%);position:relative;
+  box-shadow:0 3px 7px rgba(0,0,0,.35)}
 .mine-cell .bomb::after{content:"";position:absolute;left:50%;top:-22%;width:3px;height:30%;background:#23232e;transform:translateX(-50%) rotate(24deg);border-radius:2px}
-.n1{color:#2f6fb2}.n2{color:#2e9e62}.n3{color:#d93b4e}.n4{color:#6c4bd8}
+.n1{color:#2765a8}.n2{color:#1f9457}.n3{color:#d93b4e}.n4{color:#6a45d8}
 .n5{color:#c46a1b}.n6{color:#0e8a8a}.n7{color:#222}.n8{color:#777}
-@media(prefers-color-scheme:dark){.n7{color:#eee}.n1{color:#6db3f2}.n4{color:#b79aff}}
-.flag-toggle.on{background:var(--red);color:#fff;border-color:var(--red)}
-/* ---------- poker ---------- */
+@media(prefers-color-scheme:dark){.n7{color:#eee}.n1{color:#6db3f2}.n4{color:#b79aff}.n2{color:#35c47c}}
+.flag-toggle.on{background:linear-gradient(145deg,#ef5468,#b81f36);color:#fff;border-color:transparent}
+
+/* ---------- 梦幻炸金花 ---------- */
 .poker-table{
-  position:relative;border-radius:26px;padding:18px 12px 16px;color:#fff;overflow:hidden;
+  position:relative;border-radius:24px;padding:17px 12px 15px;color:#fff;overflow:hidden;
   background:
-    radial-gradient(ellipse at 50% -10%,rgba(255,150,210,.5),transparent 55%),
-    radial-gradient(ellipse at 85% 110%,rgba(120,90,255,.55),transparent 55%),
-    linear-gradient(160deg,#2a1454,#4a1d7e 55%,#6d2160);
-  box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.25);
+    radial-gradient(ellipse at 50% -8%,rgba(255,150,210,.5),transparent 55%),
+    radial-gradient(ellipse at 88% 112%,rgba(120,90,255,.55),transparent 55%),
+    radial-gradient(ellipse at 50% 46%,rgba(255,255,255,.07),transparent 62%),
+    linear-gradient(160deg,#28134f,#471b78 55%,#671f5a);
+  box-shadow:var(--shadow-lg),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 0 0 9px rgba(10,4,28,.18),inset 0 1px 0 rgba(255,255,255,.35);
 }
-.poker-table::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+.poker-table::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.85;
   background:
    radial-gradient(circle at 12% 22%,#fff 0 1.6px,transparent 2.4px),
    radial-gradient(circle at 32% 8%,#ffd9f2 0 1.4px,transparent 2.2px),
@@ -285,33 +437,42 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
    radial-gradient(circle at 22% 88%,#cfe0ff 0 1.4px,transparent 2.2px),
    radial-gradient(circle at 70% 92%,#fff 0 1.6px,transparent 2.4px)}
 .seats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}
-.seat{background:rgba(20,8,45,.45);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:9px 6px;text-align:center;transition:box-shadow .25s,border-color .25s}
-.seat.turn{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.55),0 0 22px rgba(255,209,102,.35)}
+.seat{background:rgba(16,6,38,.44);border:1px solid rgba(255,255,255,.17);border-radius:15px;padding:9px 6px;text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  transition:box-shadow .25s,border-color .25s,opacity .25s}
+.seat.turn{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.55),0 0 24px rgba(255,209,102,.38),inset 0 1px 0 rgba(255,255,255,.15)}
 .seat.folded{opacity:.45}
-.seat.winner{border-color:#3ecf82;box-shadow:0 0 0 2px rgba(62,207,130,.7),0 0 26px rgba(62,207,130,.45)}
-.seat .s-name{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seat .s-chips{font-size:12.5px;color:#ffd166;font-weight:700}
+.seat.winner{border-color:#3ecf82;box-shadow:0 0 0 2px rgba(62,207,130,.7),0 0 28px rgba(62,207,130,.48),inset 0 1px 0 rgba(255,255,255,.15)}
+.seat .s-name{font-weight:850;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .s-chips{font-size:12.5px;color:#ffd166;font-weight:750;font-variant-numeric:tabular-nums}
 .seat .s-state{font-size:11.5px;opacity:.85;min-height:15px}
 .seat-cards{display:flex;gap:4px;justify-content:center;margin:6px 0 4px}
 .pot-zone{text-align:center;padding:13px 0 4px;position:relative}
-.pot-zone .pot{font-size:27px;font-weight:900;color:#ffd166;text-shadow:0 2px 14px rgba(255,180,60,.5)}
-.pot-zone .pot-cap{font-size:12.5px;opacity:.85;letter-spacing:.2em}
-.chip-stack{display:flex;justify-content:center;gap:5px;margin-top:6px}
-.chip-stack i{width:26px;height:26px;border-radius:50%;border:3.5px dashed #fff;display:block}
+.pot-zone .pot{font-size:27px;font-weight:900;color:#ffd166;text-shadow:0 2px 16px rgba(255,180,60,.55);font-variant-numeric:tabular-nums;line-height:1.15}
+.pot-zone .pot-cap{font-size:11.5px;font-weight:800;opacity:.88;letter-spacing:.34em;text-indent:.34em}
+.chip-stack{display:flex;justify-content:center;gap:5px;margin-top:7px}
+.chip-stack i{width:25px;height:25px;border-radius:50%;border:3.5px dashed #fff;display:block;
+  box-shadow:0 4px 9px rgba(0,0,0,.35),inset 0 0 0 2.5px rgba(0,0,0,.14)}
 .my-zone{text-align:center;position:relative;padding-top:8px}
 .my-cards{display:flex;gap:10px;justify-content:center;margin:8px 0 4px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .my-cards .pcard{transition:transform .2s}
 .my-cards:active .pcard{transform:translateY(-4px)}
 .pk-controls{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:14px 0 4px}
-.pk-log{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 14px;font-size:13.5px;line-height:1.75;max-height:150px;overflow:auto}
-.pk-log div{border-bottom:1px dashed var(--line)}
+.pk-log{background:var(--card);border:1px solid var(--line-soft);border-radius:15px;padding:10px 14px;
+  font-size:13px;line-height:1.72;max-height:150px;overflow:auto;box-shadow:var(--shadow-sm)}
+.pk-log div{border-bottom:1px dashed var(--line-soft)}
 .pk-log div:last-child{border-bottom:none}
-.switch-row{display:flex;align-items:center;gap:10px;justify-content:center;font-size:14px;font-weight:600;margin:10px 0}
-.switch{width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s;padding:0}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.switch.on{background:var(--accent2)}
-.switch.on::after{left:25px}
-.rank-row{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.switch-row{display:flex;align-items:center;gap:10px;justify-content:center;font-size:14px;font-weight:650;margin:11px 0}
+.switch{width:50px;height:29px;min-height:29px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s;padding:0;
+  box-shadow:inset 0 1px 4px rgba(46,30,96,.22)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;
+  background:linear-gradient(160deg,#fff,#ece8fa);transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.switch.on{background:linear-gradient(135deg,#f0568f,var(--accent2-deep))}
+.switch.on::after{left:24px}
+.rank-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px dashed var(--line-soft);flex-wrap:wrap}
+.rank-row:last-child{border-bottom:none}
+.rank-row .r-cards{display:flex;gap:4px}
+.rank-row .r-name{font-weight:850;flex:1;min-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seats.many{gap:6px}
 .seats.many .seat{padding:7px 3px;border-radius:13px}
 .seats.many .s-name{font-size:12.5px}
@@ -321,157 +482,210 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
 .seats.many .pcard.mini{width:24px;height:34px;border-radius:5px}
 .seats.many .pcard.mini .corner{font-size:8px}
 .seats.many .pcard.mini .pip{font-size:12px}
-.seats.many .pcard.back{border-width:3px}
-.rank-row:last-child{border-bottom:none}
-.rank-row .r-cards{display:flex;gap:4px}
-.rank-row .r-name{font-weight:800;flex:1;min-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seats.many .pcard.back{box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 0 0 2px #fff,inset 0 0 0 3px rgba(255,209,102,.6)}
 .hold-zone{
-  border:2px dashed var(--accent);border-radius:18px;padding:20px 14px;text-align:center;
-  background:var(--card);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;
+  border:1.5px dashed rgba(106,69,216,.55);border-radius:18px;padding:19px 14px;text-align:center;
+  background:linear-gradient(155deg,var(--card),var(--accent-soft));
+  user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;box-shadow:var(--shadow-sm);
 }
+.hold-zone:active{border-color:var(--accent)}
 .hold-zone .hz-cards{display:flex;gap:9px;justify-content:center;margin:10px 0;min-height:88px;align-items:center}
-/* ---------- modals ---------- */
+.hold-zone .hz-word{min-height:62px;display:flex;align-items:center;justify-content:center;font-size:37px;font-weight:900;margin:6px 0;letter-spacing:.02em}
+
+/* ---------- 弹窗 ---------- */
 .overlay{
-  position:fixed;inset:0;background:rgba(14,8,30,.62);backdrop-filter:blur(3px);z-index:80;
+  position:fixed;inset:0;background:rgba(15,9,32,.6);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:80;
   display:none;align-items:flex-end;justify-content:center;padding:0;
 }
 .overlay.show{display:flex}
 @media(min-width:640px){.overlay{align-items:center;padding:20px}}
 .sheet{
   background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88dvh;overflow:auto;
-  border-radius:24px 24px 0 0;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  animation:sheetUp .28s cubic-bezier(.3,1.2,.5,1);
+  border-radius:24px 24px 0 0;padding:13px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 -18px 50px rgba(15,9,32,.35);
+  animation:sheetUp .28s cubic-bezier(.3,1.15,.5,1);
 }
-@media(min-width:640px){.sheet{border-radius:24px;padding-bottom:22px}}
+.sheet::before{content:"";display:block;width:40px;height:4.5px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+@media(min-width:640px){.sheet{border-radius:24px;padding:18px 22px 22px;box-shadow:var(--shadow-lg)}.sheet::before{display:none}}
 @keyframes sheetUp{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
-.sheet h3{margin:0 0 10px;font-size:20px}
-.sheet .sub{color:var(--muted);font-size:14px;line-height:1.65}
-.sheet-btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.sheet h3{margin:0 0 9px;font-size:19px;font-weight:900;letter-spacing:.02em}
+.sheet .sub{color:var(--muted);font-size:13.5px;line-height:1.68}
+.sheet-btns{display:flex;gap:9px;margin-top:17px;flex-wrap:wrap}
 .sheet-btns .btn{flex:1;min-width:100px}
 .punish-card{
-  border-radius:18px;padding:20px 16px;text-align:center;margin:14px 0;
-  background:linear-gradient(150deg,rgba(108,75,216,.14),rgba(229,72,140,.16));
-  border:1.5px solid var(--accent2);
+  border-radius:18px;padding:19px 16px;text-align:center;margin:14px 0;position:relative;overflow:hidden;
+  background:
+    radial-gradient(320px 150px at 50% -40%,rgba(224,68,127,.2),transparent 70%),
+    linear-gradient(150deg,rgba(106,69,216,.13),rgba(224,68,127,.15));
+  border:1.5px solid rgba(224,68,127,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 26px rgba(224,68,127,.16);
 }
-.punish-card .who{font-size:15px;font-weight:800;color:var(--accent2)}
-.punish-card .what{font-size:21px;font-weight:900;line-height:1.55;margin-top:8px}
-.punish-card .note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6}
-.punish-card.drink{background:linear-gradient(150deg,rgba(217,119,6,.14),rgba(232,161,58,.2));border-color:#d97706}
-.punish-card.drink .who{color:#b45309}
-@media(prefers-color-scheme:dark){.punish-card.drink .who{color:#ffb54d}}
+.punish-card .who{font-size:14px;font-weight:850;color:var(--accent2);letter-spacing:.07em}
+.punish-card .what{font-size:20.5px;font-weight:900;line-height:1.58;margin-top:8px}
+.punish-card .note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.62}
+.punish-card.drink{
+  background:
+    radial-gradient(320px 150px at 50% -40%,rgba(217,143,31,.24),transparent 70%),
+    linear-gradient(150deg,rgba(217,119,6,.13),rgba(232,161,58,.19));
+  border-color:rgba(217,143,31,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 26px rgba(217,143,31,.18)}
+.punish-card.drink .who{color:var(--amber)}
 .drink-glasses{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:14px 0 2px;flex-wrap:wrap}
-.drink-glass{width:58px;height:auto;display:block}
-.drink-amount{font-size:13px;font-weight:800;color:#b45309;letter-spacing:.06em}
-@media(prefers-color-scheme:dark){.drink-amount{color:#ffb54d}}
-.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.pick-grid button{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:14px 8px;font-weight:800;font-size:16px;min-height:52px}
-.pick-grid button:active{border-color:var(--accent);color:var(--accent)}
+.drink-glass{width:55px;height:auto;display:block;filter:drop-shadow(0 5px 8px rgba(154,74,8,.25))}
+.drink-amount{font-size:12.5px;font-weight:850;color:var(--amber);letter-spacing:.06em}
+.drink-cap{font-size:11.5px;color:var(--muted);margin-top:5px;text-align:center}
+.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.pick-grid button{border:1.5px solid var(--line-soft);background:var(--card2);border-radius:14px;padding:13px 8px;
+  font-weight:850;font-size:15.5px;min-height:50px;transition:border-color .14s,color .14s,background .14s}
+.pick-grid button:active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .name-row{display:flex;align-items:center;gap:10px;margin:9px 0}
-.name-row label{width:64px;font-size:13.5px;color:var(--muted);font-weight:700;flex:none}
-.name-row input{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 13px;font-size:15.5px;min-width:0}
+.name-row label{width:64px;font-size:13.5px;color:var(--muted);font-weight:750;flex:none}
+.name-row input{flex:1;border:1.5px solid var(--line-soft);background:var(--card2);border-radius:12px;padding:11px 13px;font-size:15.5px;min-width:0}
+.name-row input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px var(--accent-soft)}
 .count-ctrl{display:flex;align-items:center;gap:14px;justify-content:center;margin:6px 0 12px}
-.count-ctrl button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card2);font-size:21px;font-weight:900}
-.count-ctrl b{font-size:21px;min-width:74px;text-align:center}
-textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:12px;font-size:15px;min-height:110px;resize:vertical}
-.rules-body{font-size:14.5px;line-height:1.75}
-.rules-body h4{margin:16px 0 5px;font-size:15.5px}
+.count-ctrl button{width:40px;height:40px;min-height:40px;border-radius:50%;border:1.5px solid var(--line);
+  background:var(--card2);font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.count-ctrl button:active{transform:scale(.93);color:var(--accent);border-color:var(--accent)}
+.count-ctrl b{font-size:20px;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+textarea.fb{width:100%;border:1.5px solid var(--line-soft);background:var(--card2);border-radius:14px;padding:12px;font-size:15px;min-height:110px;resize:vertical}
+textarea.fb:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px var(--accent-soft)}
+.rules-body{font-size:14.5px;line-height:1.78}
+.rules-body h4{margin:17px 0 5px;font-size:15.5px;font-weight:850;position:relative;padding-left:11px}
+.rules-body h4::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3.5px;border-radius:99px;
+  background:linear-gradient(180deg,var(--accent),var(--accent2))}
 .rules-body p{margin:5px 0}
 .rules-body ul{margin:5px 0;padding-left:20px}
+.confirm-list{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.confirm-item{display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line-soft);
+  background:var(--card2);border-radius:13px;padding:12px 14px;font-size:14.5px;font-weight:650;width:100%;min-height:48px}
+.confirm-item .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);flex:none;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;transition:background .15s,border-color .15s}
+.confirm-item.on{border-color:var(--amber);background:rgba(217,143,31,.08)}
+.confirm-item.on .box{background:var(--amber);border-color:var(--amber)}
 .toast{
   position:fixed;left:50%;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  transform:translate(-50%,80px);background:#221d38;color:#fff;padding:12px 20px;border-radius:999px;
-  font-size:14.5px;font-weight:700;z-index:120;transition:transform .3s,opacity .3s;max-width:88vw;text-align:center;
-  box-shadow:0 12px 30px rgba(0,0,0,.4);pointer-events:none;opacity:0;visibility:hidden;
+  transform:translate(-50%,80px);background:rgba(28,21,52,.94);color:#fff;padding:11px 19px;border-radius:999px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.16);
+  font-size:14px;font-weight:750;z-index:120;transition:transform .3s,opacity .3s,visibility .3s;
+  max-width:88vw;text-align:center;box-shadow:0 14px 34px rgba(10,6,28,.45);
+  pointer-events:none;opacity:0;visibility:hidden;
 }
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
-.gc-wd{background:linear-gradient(140deg,#0f3d3e,#12808a 60%,#2ec4a6)}
-.gc-bomb{background:linear-gradient(140deg,#4a1408,#c2410c 58%,#f59e0b)}
-.gc-dice{background:linear-gradient(140deg,#123524,#1d7a4f 55%,#e8a13a)}
-.gc-tod{background:linear-gradient(140deg,#5b1049,#c2187a 58%,#ff7a59)}
-.drink-cap{font-size:11.5px;color:var(--muted);margin-top:5px;text-align:center}
-.confirm-list{display:flex;flex-direction:column;gap:8px;margin:14px 0}
-.confirm-item{display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--card2);border-radius:13px;padding:12px 14px;font-size:14.5px;font-weight:600;width:100%}
-.confirm-item .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px}
-.confirm-item.on{border-color:#b45309}
-.confirm-item.on .box{background:#b45309;border-color:#b45309}
-/* 新游戏共用 */
-.big-stage{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 15px;box-shadow:var(--shadow);margin:12px 0;text-align:center}
-.big-stage .stage-cap{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.08em}
-.big-word{font-size:40px;font-weight:900;margin:12px 0;line-height:1.25;word-break:break-all}
-.big-num{font-size:56px;font-weight:900;line-height:1.1}
-.hold-zone .hz-word{min-height:64px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;margin:6px 0}
-.player-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;margin:12px 0}
-.player-grid button{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:13px 6px;font-weight:800;font-size:15px;min-height:52px;word-break:break-all}
-.player-grid button.sel{border-color:var(--red);background:rgba(217,59,78,.1);color:var(--red)}
+
+/* ---------- 卧底 / 炸弹 / 骰盅 / 真心话共用舞台 ---------- */
+.big-stage{background:linear-gradient(168deg,var(--card),var(--card2));border:1px solid var(--line-soft);
+  border-radius:var(--r-lg);padding:17px 15px;box-shadow:var(--shadow-sm);margin:12px 0;text-align:center}
+.big-stage .stage-cap{font-size:12px;color:var(--muted);font-weight:850;letter-spacing:.16em;text-indent:.16em}
+.big-word{font-size:38px;font-weight:900;margin:11px 0;line-height:1.28;word-break:break-all;letter-spacing:.02em}
+.big-num{font-size:54px;font-weight:900;line-height:1.12;font-variant-numeric:tabular-nums}
+.player-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:12px 0}
+.player-grid button{border:1.5px solid var(--line-soft);background:var(--card2);border-radius:14px;padding:12px 6px;
+  font-weight:850;font-size:15px;min-height:50px;word-break:break-all;transition:border-color .14s,background .14s,color .14s}
+.player-grid button:active{transform:scale(.97)}
+.player-grid button.sel{border-color:var(--red);background:rgba(217,59,78,.09);color:var(--red)}
 .player-grid button.out{opacity:.42;text-decoration:line-through}
-.player-grid button.cur{border-color:var(--accent);color:var(--accent)}
-.player-grid button .sub{display:block;font-size:11.5px;font-weight:600;color:var(--muted);text-decoration:none;margin-top:2px}
+.player-grid button.cur{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.player-grid button .sub{display:block;font-size:11.5px;font-weight:650;color:var(--muted);text-decoration:none;margin-top:2px}
 .speak-list{display:flex;flex-direction:column;gap:7px;margin:12px 0;text-align:left}
-.speak-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 13px;font-weight:700}
-.speak-row.cur{border-color:var(--accent);color:var(--accent)}
+.speak-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line-soft);background:var(--card2);
+  border-radius:12px;padding:10px 13px;font-weight:750}
+.speak-row.cur{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .speak-row.out{opacity:.42;text-decoration:line-through}
-.speak-row .tag{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700;text-decoration:none}
-.range-track{position:relative;height:22px;border-radius:999px;background:var(--card2);border:1px solid var(--line);margin:16px 4px 8px;overflow:hidden}
-.range-live{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:999px;transition:left .35s,right .35s}
+.speak-row .tag{margin-left:auto;font-size:12px;color:var(--muted);font-weight:750;text-decoration:none}
+.range-track{position:relative;height:20px;border-radius:999px;background:var(--card2);border:1px solid var(--line-soft);
+  margin:16px 4px 8px;overflow:hidden;box-shadow:inset 0 2px 5px rgba(46,30,96,.1)}
+.range-live{position:absolute;top:0;bottom:0;border-radius:999px;transition:left .35s,right .35s;
+  background:linear-gradient(90deg,#f0b84a,var(--red));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(217,59,78,.35)}
 .bomb-input{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px 0;flex-wrap:wrap}
-.bomb-input input{width:150px;text-align:center;font-size:30px;font-weight:900;border:2px solid var(--line);background:var(--card2);border-radius:15px;padding:10px 6px}
-.bomb-input input:focus{outline:none;border-color:var(--accent)}
+.bomb-input input{width:148px;text-align:center;font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;
+  border:1.5px solid var(--line);background:var(--card2);border-radius:15px;padding:9px 6px;
+  box-shadow:inset 0 2px 5px rgba(46,30,96,.07)}
+.bomb-input input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px var(--accent-soft)}
 .hist-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
-.dice-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px 0;min-height:62px;align-items:center}
-.die{width:56px;height:56px;border-radius:13px;background:linear-gradient(150deg,#fff,#e9e4f7);box-shadow:0 6px 16px rgba(20,10,50,.3),inset 0 0 0 1.5px #cfc6ea;position:relative;flex:none}
-.die i{position:absolute;width:11px;height:11px;border-radius:50%;background:#2a2145;transform:translate(-50%,-50%)}
-.die.red i{background:#d92b3a}
-.die.hit{outline:3px solid var(--gold);outline-offset:2px}
+
+/* 骰子：象牙釉面 + 凹点 */
+.dice-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px 0;min-height:60px;align-items:center}
+.die{width:54px;height:54px;border-radius:14px;position:relative;flex:none;
+  background:linear-gradient(150deg,#ffffff,#e7e1f6);
+  border:1px solid rgba(30,24,64,.12);
+  box-shadow:0 9px 20px rgba(24,14,58,.26),inset 0 1.5px 0 #fff,inset 0 -4px 8px rgba(106,69,216,.14)}
+.die i{position:absolute;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 38% 32%,#4a3d78,#211a3e 72%);
+  box-shadow:inset 0 1.5px 3px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.7)}
+.die.red i{background:radial-gradient(circle at 38% 32%,#f0566a,#b81f36 72%)}
+.die.hit{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 9px 22px rgba(217,143,31,.45),inset 0 1.5px 0 #fff}
 .die.small{width:38px;height:38px;border-radius:10px}
 .die.small i{width:8px;height:8px}
-.die.mini{width:34px;height:34px;border-radius:8px}
+.die.mini{width:34px;height:34px;border-radius:9px}
 .die.mini i{width:7px;height:7px}
 .face-pick{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:8px 0}
-.face-pick button{padding:2px;border-radius:13px;border:2px solid transparent;min-height:0}
-.face-pick button.on{border-color:var(--accent);background:rgba(108,75,216,.1)}
-.bid-line{font-size:24px;font-weight:900;margin:8px 0}
-.reveal-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:9px 12px;margin:8px 0;text-align:left;flex-wrap:wrap}
-.reveal-row .r-nm{font-weight:800;min-width:64px;word-break:break-all}
+.face-pick button{padding:2px;border-radius:13px;border:2px solid transparent;min-height:0;transition:border-color .14s,background .14s}
+.face-pick button.on{border-color:var(--accent);background:var(--accent-soft)}
+.bid-line{font-size:23px;font-weight:900;margin:8px 0;font-variant-numeric:tabular-nums}
+.reveal-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line-soft);background:var(--card2);
+  border-radius:14px;padding:9px 12px;margin:8px 0;text-align:left;flex-wrap:wrap}
+.reveal-row .r-nm{font-weight:850;min-width:64px;word-break:break-all}
 .reveal-row .dice-row{margin:0;min-height:0;justify-content:flex-start}
-.reveal-row .r-ct{margin-left:auto;font-weight:800;color:var(--accent2);font-size:13.5px}
-.tod-wheel{width:190px;height:190px;border-radius:50%;margin:8px auto;position:relative;display:flex;align-items:center;justify-content:center;
-  background:conic-gradient(#e5488c 0 45deg,#e8a13a 45deg 90deg,#2e9e62 90deg 135deg,#2f6fb2 135deg 180deg,#7b3fd4 180deg 225deg,#12808a 225deg 270deg,#c2410c 270deg 315deg,#c2187a 315deg 360deg);
-  box-shadow:var(--shadow)}
-.tod-wheel::after{content:"";position:absolute;inset:17px;border-radius:50%;background:var(--card)}
-.tod-wheel .tod-name{position:relative;z-index:1;font-size:26px;font-weight:900;text-align:center;padding:0 30px;word-break:break-all;line-height:1.3}
+.reveal-row .r-ct{margin-left:auto;font-weight:850;color:var(--accent2);font-size:13.5px;font-variant-numeric:tabular-nums}
+
+/* 真心话转盘 */
+.tod-wheel{width:186px;height:186px;border-radius:50%;margin:10px auto;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  background:conic-gradient(#e0447f 0 45deg,#e8a13a 45deg 90deg,#25a862 90deg 135deg,#2f7fc2 135deg 180deg,#7b3fd4 180deg 225deg,#12808a 225deg 270deg,#d9550f 270deg 315deg,#c2187a 315deg 360deg);
+  box-shadow:0 18px 40px rgba(38,24,84,.32),inset 0 0 0 5px rgba(255,255,255,.85),inset 0 0 34px rgba(0,0,0,.22)}
+.tod-wheel::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,255,255,.95) 0 1.6deg,transparent 1.6deg 45deg);
+  -webkit-mask:radial-gradient(circle,transparent 63%,#000 64%);
+  mask:radial-gradient(circle,transparent 63%,#000 64%)}
+.tod-wheel::after{content:"";position:absolute;inset:17px;border-radius:50%;background:linear-gradient(160deg,var(--card),var(--card2));
+  box-shadow:0 6px 18px rgba(24,14,58,.3),inset 0 0 0 1px var(--line-soft)}
+.tod-wheel .tod-name{position:relative;z-index:1;font-size:25px;font-weight:900;text-align:center;padding:0 30px;word-break:break-all;line-height:1.32}
 .tod-wheel.spinning{animation:todspin .55s linear infinite}
 @keyframes todspin{to{transform:rotate(360deg)}}
 .tod-wheel.spinning .tod-name{animation:todspin .55s linear infinite reverse}
-.q-card{border-radius:18px;padding:22px 16px;margin:14px 0;background:linear-gradient(150deg,rgba(194,24,122,.12),rgba(255,122,89,.14));border:1.5px solid var(--accent2)}
-.q-card .q-type{font-size:13px;font-weight:900;color:var(--accent2);letter-spacing:.2em}
-.q-card .q-text{font-size:21px;font-weight:900;line-height:1.6;margin-top:9px}
-@media(max-width:400px){.big-word{font-size:34px}.die{width:50px;height:50px}.tod-wheel{width:168px;height:168px}}
-/* ---------- 回到顶部悬浮按钮 ---------- */
+.q-card{border-radius:18px;padding:21px 16px;margin:14px 0;position:relative;overflow:hidden;
+  background:
+    radial-gradient(320px 150px at 50% -40%,rgba(224,68,127,.18),transparent 70%),
+    linear-gradient(150deg,rgba(194,24,122,.11),rgba(255,122,89,.13));
+  border:1.5px solid rgba(224,68,127,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 26px rgba(224,68,127,.14)}
+.q-card .q-type{font-size:12.5px;font-weight:900;color:var(--accent2);letter-spacing:.24em;text-indent:.24em}
+.q-card .q-text{font-size:20.5px;font-weight:900;line-height:1.62;margin-top:9px}
+@media(max-width:400px){.big-word{font-size:33px}.die{width:50px;height:50px}.tod-wheel{width:170px;height:170px}.big-num{font-size:48px}}
+
+/* ---------- 回到顶部（40px） ---------- */
 .to-top{
-  position:fixed;right:14px;z-index:49;width:40px;height:40px;border-radius:50%;
+  position:fixed;right:14px;z-index:49;width:40px;height:40px;min-height:40px;border-radius:50%;
   bottom:calc(68px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   display:none;align-items:center;justify-content:center;
-  background:var(--bar);backdrop-filter:blur(10px);color:var(--muted);
-  border:1px solid var(--line);box-shadow:0 4px 14px rgba(30,20,70,.16);
+  background:var(--bar);backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5);
+  color:var(--muted);border:1px solid var(--line-soft);
+  box-shadow:0 6px 18px rgba(30,20,70,.18);
 }
-@keyframes toTopIn{from{opacity:0;transform:translateY(8px)}to{opacity:.92;transform:none}}
-.to-top.show{display:flex;opacity:.92;animation:toTopIn .25s ease}
-.to-top:active{transform:scale(.94);color:var(--accent)}
+@keyframes toTopIn{from{opacity:0;transform:translateY(8px)}to{opacity:.95;transform:none}}
+.to-top.show{display:flex;opacity:.95;animation:toTopIn .25s ease}
+.to-top:active{transform:scale(.93);color:var(--accent)}
 .to-top svg{width:17px;height:17px}
-/* ---------- 底部导航 ---------- */
+
+/* ---------- 底部导航：9 入口，选中态胶囊 ---------- */
 .tabbar{
-  flex:none;z-index:50;background:var(--bar);backdrop-filter:blur(14px);
-  border-top:1px solid var(--line);
+  flex:none;z-index:50;background:var(--bar);
+  backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+  border-top:1px solid var(--line-soft);
+  box-shadow:0 -6px 20px rgba(46,30,96,.05);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
-.tabbar-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr)}
+.tabbar-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr);padding:3px 4px}
 .tabbar button{
-  display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;
-  font-size:10.5px;font-weight:700;color:var(--muted);min-height:54px;border-radius:0;
-  white-space:nowrap;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5px;
+  padding:5px 0 4px;margin:1px 1.5px;border-radius:12px;
+  font-size:10.5px;font-weight:700;color:var(--muted);min-height:50px;
+  white-space:nowrap;min-width:0;transition:background .16s,color .16s;
 }
 .tabbar button svg{width:20px;height:20px;flex:none}
-.tabbar button.on{color:var(--accent);font-weight:900;box-shadow:inset 0 3px 0 var(--accent);background:rgba(108,75,216,.08)}
+.tabbar button:active{background:var(--accent-soft)}
+.tabbar button.on{color:var(--accent);font-weight:900;background:var(--accent-soft);
+  box-shadow:inset 0 0 0 1px rgba(106,69,216,.16)}
 .tabbar button.on svg{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -526,7 +740,7 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
         <p>52 张轮流抽，抽到 2 当小姐陪罚，A 到 K 张张有说法</p>
       </button>
       <button class="game-card gc-croc" data-go="croc">
-        <svg class="g-ico" viewBox="0 0 48 48" fill="none"><path d="M4 16 Q24 6 44 15 L42 24 Q24 18 6 24 Z" fill="#14532d"/><path d="M10 23l3 9 3-8M19 21l3 10 3-9M28 21l3 9 3-8M36 22l2.6 7 2.8-6" fill="#fff"/><path d="M6 38 Q24 30 42 37 L40 44 Q24 40 8 44 Z" fill="#14532d"/><circle cx="13" cy="12" r="4.4" fill="#f4c542"/><circle cx="13" cy="12" r="2" fill="#17301f"/></svg>
+        <svg class="g-ico" viewBox="0 0 48 48" fill="none"><path d="M11,25.5 L42.5,17.5 L43.5,30.5 L12,31.5 Z" fill="#5e1f2e"/><ellipse cx="27" cy="30.1" rx="10.5" ry="1.9" fill="#7c3f4c"/><path d="M20,31.5 L22.6,24.8 L25.2,31.5 M28.6,31.3 L31.2,24.4 L33.8,31.2 M36.8,31 L39.2,25 L41.4,30.8" fill="#fff6df"/><path d="M8,31 L43,30 C45.2,30 45.8,33.8 43.2,36.6 C38.5,41 28,42.3 18.5,41.4 C11.5,40.7 7.2,36.4 8,31 Z" fill="#5fb46a"/><path d="M14.8,26.2 L17.6,29.6 L20.4,24.6 M23.6,23.9 L26.4,29.2 L29.2,22.5 M32.4,21.7 L35.2,28.6 L38,20.4" fill="#fff6df"/><path d="M7,25 C5.2,16.8 8.6,10.2 14.6,8.6 C21,6.9 32.5,9.2 41,12.2 C44.8,13.5 45.8,16.6 43,18.6 L14,26.8 C10.2,27.8 7.6,27.6 7,25 Z" fill="#93d47e"/><path d="M24,11.8 q2.2,-1.8 4.4,-.6 M32,13.4 q2.2,-1.6 4.2,-.3" stroke="#3d8a4c" stroke-width="1.7" stroke-linecap="round" fill="none"/><circle cx="14.6" cy="15.2" r="3.7" fill="#f4c542" stroke="#2c6b3a" stroke-width="1.1"/><ellipse cx="15" cy="15.2" rx="1.25" ry="2.4" fill="#17301f"/><circle cx="13.2" cy="13.6" r=".9" fill="#fff"/><ellipse cx="40.6" cy="15.6" rx="1.3" ry=".85" fill="#2c6b3a" transform="rotate(18 40.6 15.6)"/></svg>
         <h2>鳄鱼牙齿</h2>
         <p>13 颗牙轮流按，藏着一颗机关牙，咬到谁谁受罚</p>
       </button>
@@ -645,51 +859,173 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
     <div class="status-bar" id="crocStatus"></div>
     <div class="croc-stage">
       <div class="croc-head" id="crocHead">
-        <svg id="crocSvg" viewBox="0 0 560 340" role="img" aria-label="鳄鱼牙齿：点一颗牙，按到机关牙鳄鱼就会合嘴">
+        <svg id="crocSvg" viewBox="58 66 472 256" role="img" aria-label="鳄鱼牙齿：点一颗牙，按到机关牙鳄鱼就会合嘴">
           <defs>
             <linearGradient id="snoutGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#4cb56e"/><stop offset="1" stop-color="#2f8a4e"/>
+              <stop offset="0" stop-color="#97d48e"/><stop offset=".45" stop-color="#5cab67"/><stop offset=".8" stop-color="#3c8a50"/><stop offset="1" stop-color="#2a7040"/>
             </linearGradient>
             <linearGradient id="jawGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#3da35d"/><stop offset="1" stop-color="#276b3e"/>
+              <stop offset="0" stop-color="#7cc483"/><stop offset=".55" stop-color="#4b995c"/><stop offset="1" stop-color="#2c6e3e"/>
             </linearGradient>
-            <radialGradient id="cavityGrad" cx="0.68" cy="0.72" r="0.85">
-              <stop offset="0" stop-color="#93263c"/><stop offset="1" stop-color="#571020"/>
+            <radialGradient id="cavityGrad" cx="0.58" cy="0.62" r="0.95">
+              <stop offset="0" stop-color="#77313f"/><stop offset=".45" stop-color="#55202e"/><stop offset=".78" stop-color="#35131f"/><stop offset="1" stop-color="#1d0811"/>
             </radialGradient>
-            <linearGradient id="toothGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#e6dcbc"/>
+            <!-- 腭壁渐隐：沿唇线法向由深到透，不留硬边线 -->
+            <linearGradient id="palateGrad" gradientUnits="userSpaceOnUse" x1="86" y1="249" x2="93" y2="270">
+              <stop offset="0" stop-color="#260c15" stop-opacity=".96"/><stop offset=".55" stop-color="#4e1e2b" stop-opacity=".72"/><stop offset="1" stop-color="#6e303e" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="frontWallGrad" gradientUnits="userSpaceOnUse" x1="498" y1="0" x2="466" y2="0">
+              <stop offset="0" stop-color="#120309" stop-opacity=".66"/><stop offset="1" stop-color="#120309" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#632b38"/><stop offset="1" stop-color="#33121d"/>
+            </linearGradient>
+            <linearGradient id="tongueGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7c404c"/><stop offset=".6" stop-color="#5f2f3a"/><stop offset="1" stop-color="#45222c"/>
+            </linearGradient>
+            <linearGradient id="toothGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#f4e7c4"/><stop offset="1" stop-color="#d6bd87"/>
+            </linearGradient>
+            <radialGradient id="eyeGrad" cx="0.42" cy="0.36" r="0.85">
+              <stop offset="0" stop-color="#ffe082"/><stop offset=".65" stop-color="#f0b93c"/><stop offset="1" stop-color="#d9931a"/>
+            </radialGradient>
+            <radialGradient id="shadowGrad" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="rgba(18,64,38,.26)"/><stop offset="1" stop-color="rgba(18,64,38,0)"/>
+            </radialGradient>
+            <!-- 鳞片纹：交错弧鳞，只许待在头/颌轮廓内 -->
+            <pattern id="scalePat" width="30" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(4)">
+              <path d="M-15,18 A15,12.5 0 0 1 15,18 M15,18 A15,12.5 0 0 1 45,18" fill="none" stroke="rgba(16,66,34,.13)" stroke-width="2.4"/>
+              <path d="M0,9 A15,12.5 0 0 1 30,9" fill="none" stroke="rgba(16,66,34,.13)" stroke-width="2.4"/>
+            </pattern>
+            <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+            <filter id="softBlurS" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
+            <clipPath id="mouthClip"><path id="mouthClipPath" d="M140.7,230.2 L471.6,116.2 Q471.8,177.1 496,238 L142,238 Q122,224 140.7,230.2 Z"/></clipPath>
+            <clipPath id="headClip"><path d="M96,238 C78,224 70,196 78,172 C86,148 108,134 136,132 C160,130 182,137 204,147 C268,160 348,176 425,192 C463,200 497,206 510,215 C518,222 515,233 504,237 L150,238 C124,238 106,240 96,238 Z"/></clipPath>
+            <clipPath id="jawClip"><path d="M104,238 L492,238 C508,238 516,247 511,259 C504,273 484,282 446,288 C355,297 238,299 170,293 C126,289 99,276 94,257 C90,245 94,238 104,238 Z"/></clipPath>
+            <!-- 牙根锚进颌内：下牙只在颌面上露头 -->
+            <clipPath id="teethLowerClip"><rect x="120" y="178" width="420" height="61.5"/></clipPath>
+            <!-- 上牙遮挡裁剪（上颌坐标系）：上边是唇线 y=237，下边是下颌顶面
+                 在上颌坐标系里的位置，随开合由 setJaw 更新。上牙尖一碰到下颌
+                 顶面就被颌体挡住、收进嘴线内，绝不压在绿色颌面上穿模；
+                 合嘴时裁剪收成唇线处一条细缝，牙齿全藏进嘴里 -->
+            <clipPath id="teethUpperOccClip"><polygon id="teethUpperOccPoly" points="120,237 540,237 540,382.5 120,237.8"/></clipPath>
+            <clipPath id="eyeClip"><circle cx="163" cy="167" r="15.5"/></clipPath>
+            <!-- 合嘴咬合缝：上颌压在下颌上的接触阴影，向下渐隐 -->
+            <linearGradient id="biteSeamGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(10,40,22,.44)"/><stop offset="1" stop-color="rgba(10,40,22,0)"/>
             </linearGradient>
           </defs>
-          <!-- 后脑/脸颊：连接上下颌的铰链区 -->
-          <ellipse cx="94" cy="210" rx="42" ry="72" fill="#2f8a4e"/>
-          <!-- 口腔：三角形顶点随上颌角度由 JS 同步，合嘴时收进闭合线不外露 -->
-          <polygon id="mouthCavity" points="78,212 473,68 518,212" fill="url(#cavityGrad)"/>
-          <ellipse cx="312" cy="207" rx="148" ry="16" fill="#d95d78"/>
-          <!-- 下排牙 -->
-          <g id="teethLowerG"></g>
-          <!-- 上颌整体绕后端铰链 (78,212) 开合：眼睛长在头骨凸起内，随头一起动 -->
-          <g id="jawUpper" transform="rotate(-20 78 212)">
-            <g id="teethUpperG"></g>
-            <path d="M58 212 L498 212 Q545 212 542 172 Q538 132 478 124 L242 108 Q206 104 189 84 Q169 57 128 55 Q84 53 66 92 Q52 122 54 168 Q55 196 58 212 Z" fill="url(#snoutGrad)"/>
-            <path d="M214 117 L468 133" stroke="rgba(255,255,255,.32)" stroke-width="6" stroke-linecap="round" fill="none"/>
-            <circle cx="252" cy="144" r="10" fill="rgba(0,0,0,.13)"/>
-            <circle cx="322" cy="136" r="11" fill="rgba(0,0,0,.13)"/>
-            <circle cx="394" cy="144" r="10" fill="rgba(0,0,0,.13)"/>
-            <ellipse cx="464" cy="147" rx="7" ry="5" fill="#1f5c33"/>
-            <ellipse cx="493" cy="153" rx="7" ry="5" fill="#1f5c33"/>
-            <g class="croc-eye-g">
-              <circle cx="118" cy="103" r="26" fill="#f4c542" stroke="#1f5c33" stroke-width="5"/>
-              <ellipse cx="118" cy="103" rx="9" ry="15" fill="#17301f"/>
-              <circle cx="110" cy="94" r="5" fill="#fff"/>
+          <ellipse cx="302" cy="310" rx="215" ry="13" fill="url(#shadowGrad)"/>
+          <!-- 口腔内腔：上缘贴上颌唇线、前缘收在吻尖内、喉部被脸颊盖住；合嘴收成线不外露 -->
+          <path id="mouthCavity" d="M140.7,230.2 L471.6,116.2 Q471.8,177.1 496,238 L142,238 Q122,224 140.7,230.2 Z" fill="url(#cavityGrad)"/>
+          <g clip-path="url(#mouthClip)">
+            <!-- 内腔深度：喉部暗窝 + 折痕、内壁暖光、上下壁投影，不是一块平板 -->
+            <ellipse cx="168" cy="226" rx="72" ry="36" fill="rgba(8,2,5,.62)" filter="url(#softBlur)"/>
+            <ellipse cx="370" cy="196" rx="155" ry="54" fill="rgba(190,92,104,.27)" filter="url(#softBlur)"/>
+            <ellipse cx="415" cy="208" rx="95" ry="36" fill="rgba(205,110,116,.18)" filter="url(#softBlur)"/>
+            <ellipse cx="345" cy="140" rx="190" ry="30" fill="rgba(0,0,0,.34)" filter="url(#softBlur)" transform="rotate(-19 345 140)"/>
+            <ellipse cx="325" cy="252" rx="205" ry="24" fill="rgba(0,0,0,.42)" filter="url(#softBlur)"/>
+            <path d="M150,238 Q158,214 182,202" stroke="rgba(0,0,0,.4)" stroke-width="5" stroke-linecap="round" fill="none" filter="url(#softBlurS)"/>
+            <path d="M176,238 Q186,220 206,210" stroke="rgba(0,0,0,.3)" stroke-width="4" stroke-linecap="round" fill="none" filter="url(#softBlurS)"/>
+            <!-- 上腭壁：贴上颌唇线内侧的暗带，上牙从腭壁里长出来（随开合由 setJaw 更新） -->
+            <path id="palateBand" d="M140.7,230.2 L471.6,116.2 L474,140 Q300,204 146,242 Z" fill="url(#palateGrad)"/>
+            <path id="palateEdge" d="M146,242 Q300,204 474,140" stroke="rgba(255,176,176,.1)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <!-- 吻尖内前壁：右缘内收的暗带，口腔不是竖直截断的盒子 -->
+            <path id="frontWall" d="M471.6,116.2 Q472,177 496,238 L468,238 Q446,178 447,124 Z" fill="url(#frontWallGrad)"/>
+            <path id="frontWallEdge" d="M447,124 Q446,178 468,238" stroke="rgba(255,176,176,.1)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- 下颌：颌角圆润、向吻尖收窄，喉部浅色腹面 -->
+          <g>
+            <path d="M104,238 L492,238 C508,238 516,247 511,259 C504,273 484,282 446,288 C355,297 238,299 170,293 C126,289 99,276 94,257 C90,245 94,238 104,238 Z" fill="url(#jawGrad)"/>
+            <rect x="80" y="232" width="450" height="76" fill="url(#scalePat)" clip-path="url(#jawClip)" opacity=".42"/>
+            <g clip-path="url(#jawClip)">
+              <ellipse cx="310" cy="240" rx="210" ry="17" fill="rgba(220,245,190,.34)" filter="url(#softBlur)"/>
+              <ellipse cx="300" cy="302" rx="205" ry="24" fill="rgba(13,52,28,.34)" filter="url(#softBlur)"/>
+              <ellipse cx="128" cy="262" rx="42" ry="34" fill="rgba(13,52,28,.26)" filter="url(#softBlur)"/>
+              <ellipse cx="478" cy="256" rx="46" ry="20" fill="rgba(220,245,190,.2)" filter="url(#softBlur)"/>
             </g>
-            <path d="M87 85 Q118 66 149 85" stroke="#1f5c33" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <path d="M118,252 Q300,244 488,253" stroke="rgba(255,255,255,.13)" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M128,278 Q280,293 432,284" stroke="rgba(16,66,34,.24)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- 口腔底 + 下牙龈脊：下牙从牙龈脊里立起来，底面与内腔连成一体 -->
+          <g clip-path="url(#mouthClip)">
+            <path d="M146,239 L490,239 Q496,233 484,229 Q400,221 300,221 Q196,221 158,230 Q144,234 146,239 Z" fill="url(#floorGrad)"/>
+          </g>
+          <!-- 舌面低贴口腔底、收在下牙之后：两端收进喉部与嘴角阴影，颜色压暗，
+               只留一层暗玫瑰色底面；随合嘴压扁藏进口腔，不外漏 -->
+          <g id="crocTongue">
+            <path d="M188,238.5 C202,230.5 250,225.5 308,225 C366,224.5 420,228 440,233 C450,235.5 446,238.5 432,238.8 L208,238.8 C196,238.8 182,238.8 188,238.5 Z" fill="url(#tongueGrad)"/>
+            <path d="M240,229.5 Q322,224.8 408,230.5" stroke="rgba(255,196,196,.1)" stroke-width="3.5" stroke-linecap="round" fill="none" filter="url(#softBlurS)"/>
+            <path d="M284,232.5 Q336,230 388,232.5" stroke="rgba(46,14,22,.3)" stroke-width="2.6" stroke-linecap="round" fill="none" filter="url(#softBlurS)"/>
+          </g>
+          <!-- 下牙龈脊压在舌面前缘，下牙根部埋进脊里 -->
+          <g clip-path="url(#mouthClip)">
+            <path d="M196,239 C206,233.5 250,231.5 302,231.5 C362,231.5 428,232.8 458,235.2 C468,236.2 466,239 454,239 Z" fill="#5c2733"/>
+            <path d="M216,234.8 Q330,231.2 442,235.5" stroke="rgba(255,176,176,.16)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </g>
+          <g clip-path="url(#mouthClip)">
+            <ellipse cx="182" cy="233" rx="46" ry="15" fill="rgba(12,3,7,.5)" filter="url(#softBlur)"/>
+            <ellipse cx="464" cy="235" rx="34" ry="12" fill="rgba(12,3,7,.38)" filter="url(#softBlur)"/>
+          </g>
+          <!-- 下排牙立在颌面上（舌头之前），合嘴时牙尖藏进上颌内侧 -->
+          <g id="teethLowerG" clip-path="url(#teethLowerClip)"></g>
+          <!-- 下唇线绕牙根起伏，不是直尺线 -->
+          <path d="M140,238.6 Q191,242 242,238.6 Q263,242 285,238.6 Q306,242 328,238.6 Q349,242 371,238.6 Q392,242 414,238.6 Q434,242 455,238.6 Q478,241.5 498,238.4" stroke="#1e5c33" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".75"/>
+          <!-- 合嘴咬合缝阴影 + 嘴线：随合嘴淡入（setJaw 控制），
+               牙齿全收在嘴线内咬合，合嘴只剩这条干净的嘴缝 -->
+          <g id="biteSeam" opacity="0" pointer-events="none">
+            <path d="M118,238 Q310,241.5 502,238 L502,247 Q310,252 118,247 Z" fill="url(#biteSeamGrad)"/>
+            <path d="M120,239.3 Q310,242.8 500,239.3" stroke="#173d24" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".55"/>
+          </g>
+          <!-- 上颌整体绕颌关节 (118,238) 开合：头骨、眼、长吻、上牙一起动；
+               上牙被下颌顶面遮挡裁剪、下牙被上颌盖住，牙齿只在口腔里交错，
+               不穿颌、不压绿色颌面 -->
+          <g id="jawUpper" transform="rotate(-19 118 238)">
+            <!-- 背脊骨板与鼻孔隆起先画，头形盖住下半，只露脊峰 -->
+            <g fill="#5cab67" stroke="rgba(16,66,34,.22)" stroke-width="1.4">
+              <ellipse cx="245" cy="157" rx="12" ry="4.6" transform="rotate(10 245 157)"/>
+              <ellipse cx="305" cy="167" rx="12.5" ry="4.8" transform="rotate(11 305 167)"/>
+              <ellipse cx="365" cy="179" rx="12.5" ry="4.8" transform="rotate(12 365 179)"/>
+              <ellipse cx="420" cy="191" rx="12" ry="4.6" transform="rotate(13 420 191)"/>
+              <ellipse cx="462" cy="199" rx="11" ry="4.4" transform="rotate(14 462 199)"/>
+            </g>
+            <path d="M96,238 C78,224 70,196 78,172 C86,148 108,134 136,132 C160,130 182,137 204,147 C268,160 348,176 425,192 C463,200 497,206 510,215 C518,222 515,233 504,237 L150,238 C124,238 106,240 96,238 Z" fill="url(#snoutGrad)"/>
+            <rect x="60" y="122" width="470" height="122" fill="url(#scalePat)" clip-path="url(#headClip)" opacity=".46"/>
+            <g clip-path="url(#headClip)">
+              <ellipse cx="295" cy="148" rx="205" ry="36" fill="rgba(235,255,205,.3)" filter="url(#softBlur)" transform="rotate(8 295 148)"/>
+              <ellipse cx="122" cy="208" rx="40" ry="48" fill="rgba(13,52,28,.24)" filter="url(#softBlur)"/>
+              <ellipse cx="330" cy="242" rx="215" ry="20" fill="rgba(13,52,28,.3)" filter="url(#softBlur)"/>
+              <ellipse cx="478" cy="204" rx="52" ry="22" fill="rgba(235,255,205,.2)" filter="url(#softBlur)"/>
+              <path d="M228,165 Q345,185 452,204" stroke="rgba(255,255,255,.18)" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M150,231 L502,231" stroke="rgba(16,66,34,.16)" stroke-width="10" fill="none"/>
+            </g>
+            <!-- 眼眶隆起 + 琥珀竖瞳 + 眉脊 -->
+            <ellipse cx="166" cy="170" rx="27" ry="22" fill="rgba(13,52,28,.3)" filter="url(#softBlurS)" transform="rotate(-8 166 170)"/>
+            <ellipse cx="162" cy="165" rx="26" ry="22" fill="#74bd7c" stroke="rgba(16,66,34,.22)" stroke-width="2" transform="rotate(-8 162 165)"/>
+            <g class="croc-eye-g">
+              <circle cx="163" cy="167" r="15.5" fill="url(#eyeGrad)" stroke="#1e5c33" stroke-width="3"/>
+              <ellipse cx="165" cy="167" rx="4.6" ry="9.5" fill="#17301f"/>
+              <circle cx="157" cy="160" r="3.6" fill="#fff"/>
+              <circle cx="158" cy="173.5" r="1.7" fill="rgba(255,255,255,.85)"/>
+              <circle cx="170" cy="175" r="1.8" fill="rgba(255,255,255,.75)"/>
+              <!-- 上眼睑：平时收在眼上缘，合嘴时半垂下来 -->
+              <g clip-path="url(#eyeClip)">
+                <g class="croc-lid">
+                  <path d="M145,150 L181,150 L181,163 Q163,171.5 145,163 Z" fill="#63ad6e"/>
+                  <path d="M145,163 Q163,171.5 181,163" stroke="#1e5c33" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                  <path d="M149,159.5 Q163,166.5 177,159.5" stroke="rgba(235,255,205,.35)" stroke-width="2" stroke-linecap="round" fill="none"/>
+                </g>
+              </g>
+            </g>
+            <path class="croc-brow" d="M136,146 Q162,132 190,144" stroke="#256b3c" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M147,157 Q163,149 179,157" stroke="rgba(23,48,31,.45)" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <ellipse cx="492" cy="211" rx="4" ry="2.6" fill="#173d24" transform="rotate(18 492 211)"/>
+            <path d="M104,176 Q96,208 112,232" stroke="rgba(16,66,34,.25)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <g id="teethUpperG" clip-path="url(#teethUpperOccClip)"></g>
+            <!-- 上唇线绕牙根起伏，合嘴时就是收住牙齿的那条嘴线 -->
+            <path d="M138,237.4 Q179,241.2 220,237.6 Q241,241.2 263,237.6 Q284,241.2 306,237.6 Q327,241.2 349,237.6 Q370,241.2 392,237.6 Q413,241.2 435,237.6 Q455,241.2 475,237.6 Q492,240.5 504,236.8" stroke="#1e5c33" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".85"/>
             <g id="teethUpperHit"></g>
           </g>
-          <!-- 下颌：上缘即闭合线 y=212，盖住上牙尖与下牙根，合嘴不穿模 -->
-          <path d="M60 212 L492 212 Q540 212 542 248 Q544 300 486 308 L118 308 Q58 308 50 262 Q44 226 60 212 Z" fill="url(#jawGrad)"/>
-          <circle cx="180" cy="272" r="9" fill="rgba(0,0,0,.1)"/>
-          <circle cx="300" cy="282" r="11" fill="rgba(0,0,0,.1)"/>
-          <circle cx="420" cy="270" r="9" fill="rgba(0,0,0,.1)"/>
           <g id="teethLowerHit"></g>
         </svg>
       </div>
@@ -863,7 +1199,7 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
       <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="19" rx="2.5" stroke="currentColor" stroke-width="2" transform="rotate(-6 12 13)"/><text x="12" y="16.5" font-size="9" font-weight="900" fill="currentColor" text-anchor="middle">2</text></svg>
       小姐牌</button>
     <button data-tab="croc">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M2.5 8.5Q12 4 21.5 8l-1 4Q12 9.5 3.5 12Z" fill="currentColor"/><path d="M6 11.5l1.6 4.5L9.2 12M11 11l1.6 5 1.6-4.8M16 11.3l1.5 4.2 1.5-3.8" fill="currentColor"/><path d="M3.5 19.5Q12 16.5 20.5 19l-.8 3H4.3Z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" d="M3,13.2 C2.2,8.6 4.6,5.2 8.2,4.7 C12.4,4.1 18.2,5.7 21.2,7.3 C22.5,8 22.4,9.7 20.9,10.2 L16.2,11.4 L17.4,15 L15.2,11.7 L13.4,15.4 L11.6,12 L9.8,15.2 L8.2,12.4 L6.4,14.8 L5,12.9 Z M7.6,8.2 a1.55,1.55 0 1,0 3.1,0 a1.55,1.55 0 1,0 -3.1,0 Z" fill="currentColor"/><path d="M4.6,17.6 L6.6,14.9 L8.4,17.5 L10.4,14.7 L12.2,17.4 L14.2,15 L16,17.2 L20.6,16.8 C21.9,16.8 22.1,18.5 20.8,19.7 C16.8,21.9 8.2,22.1 5.4,20.4 C4,19.6 3.7,18.1 4.6,17.6 Z" fill="currentColor"/></svg>
       鳄鱼</button>
     <button data-tab="mine">
       <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="6.5" stroke="currentColor" stroke-width="2"/><circle cx="9.8" cy="10.8" r="1.6" fill="currentColor"/><path d="M12 4V2.5M5 6L3.8 4.8M19 6l1.2-1.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -1962,15 +2298,59 @@ function rebindXjActions(){
   };
 }
 /* ================= 鳄鱼牙齿 ================= */
-var croc={trap:-1,pressed:{},over:false,player:0,safeLeft:12};
-/* 上颌绕后端铰链 (78,212) 开合；口腔三角形同步跟随，闭合线 y=212 */
-var jawAngle=-20,jawAnim=null;
+var croc={trap:-1,pressed:{},over:false,player:0,safeLeft:12,lastPressed:-1};
+/* 上颌绕颌关节 (118,238) 开合，张嘴 -19°、合嘴 0°，咬合线 y=238。
+   口腔轮廓随角度同步：上缘贴上颌唇线，前缘收在吻尖内侧，
+   后缘是喉部并被脸颊盖住；合嘴时整块收成闭合线，内腔不外露。 */
+var jawAngle=-19,jawAnim=null;
 function setJaw(deg){
   jawAngle=deg;
-  $("#jawUpper").setAttribute("transform","rotate("+deg+" 78 212)");
-  var rad=deg*Math.PI/180;
-  var ux=78+420*Math.cos(rad),uy=212+420*Math.sin(rad);
-  $("#mouthCavity").setAttribute("points","78,212 "+ux.toFixed(1)+","+uy.toFixed(1)+" 518,212");
+  $("#jawUpper").setAttribute("transform","rotate("+deg+" 118 238)");
+  var rad=deg*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
+  function rot(x,y){var dx=x-118,dy=y-238;return [118+dx*cos-dy*sin,238+dx*sin+dy*cos]}
+  var tb=rot(142,238),tf=rot(492,238);
+  var open=Math.min(1,Math.max(0,-deg/19));
+  var d="M"+tb[0].toFixed(1)+","+tb[1].toFixed(1)+" L"+tf[0].toFixed(1)+","+tf[1].toFixed(1)+
+    " Q"+((tf[0]+496)/2-12).toFixed(1)+","+((tf[1]+238)/2).toFixed(1)+" 496,238 L142,238"+
+    " Q122,"+(238-14*open).toFixed(1)+" "+tb[0].toFixed(1)+","+tb[1].toFixed(1)+" Z";
+  $("#mouthCavity").setAttribute("d",d);
+  $("#mouthClipPath").setAttribute("d",d);
+  /* 上腭壁贴唇线内侧：沿唇线法向往口腔里偏移，后薄前厚，合嘴收没 */
+  var dx=tf[0]-tb[0],dy=tf[1]-tb[1],dl=Math.hypot(dx,dy)||1;
+  var nx=-dy/dl,ny=dx/dl; /* 指向口腔内部的法向 */
+  var pb=[tb[0]+nx*13*open,tb[1]+ny*13*open];
+  var pf=[tf[0]+nx*25*open-dx/dl*7*open,tf[1]+ny*25*open-dy/dl*7*open];
+  var pm=[(pb[0]+pf[0])/2+nx*6*open,(pb[1]+pf[1])/2+ny*6*open];
+  $("#palateBand").setAttribute("d",
+    "M"+tb[0].toFixed(1)+","+tb[1].toFixed(1)+" L"+tf[0].toFixed(1)+","+tf[1].toFixed(1)+
+    " L"+pf[0].toFixed(1)+","+pf[1].toFixed(1)+
+    " Q"+pm[0].toFixed(1)+","+pm[1].toFixed(1)+" "+pb[0].toFixed(1)+","+pb[1].toFixed(1)+" Z");
+  $("#palateEdge").setAttribute("d",
+    "M"+pb[0].toFixed(1)+","+pb[1].toFixed(1)+
+    " Q"+pm[0].toFixed(1)+","+pm[1].toFixed(1)+" "+pf[0].toFixed(1)+","+pf[1].toFixed(1));
+  /* 吻尖内前壁：右缘内收暗带，合嘴收没 */
+  var fc=[(tf[0]+496)/2-12,(tf[1]+238)/2];
+  var fi=[tf[0]-25*open,tf[1]+8*open],fb=496-28*open;
+  $("#frontWall").setAttribute("d",
+    "M"+tf[0].toFixed(1)+","+tf[1].toFixed(1)+
+    " Q"+fc[0].toFixed(1)+","+fc[1].toFixed(1)+" 496,238 L"+fb.toFixed(1)+",238"+
+    " Q"+(fc[0]-28*open).toFixed(1)+","+fc[1].toFixed(1)+" "+fi[0].toFixed(1)+","+fi[1].toFixed(1)+" Z");
+  $("#frontWallEdge").setAttribute("d",
+    "M"+fi[0].toFixed(1)+","+fi[1].toFixed(1)+
+    " Q"+(fc[0]-28*open).toFixed(1)+","+fc[1].toFixed(1)+" "+fb.toFixed(1)+",238");
+  /* 合嘴咬合：牙齿收在嘴线内，不穿颌、不压绿色颌面。
+     上牙靠遮挡裁剪——下颌顶面（全局 y=238，留 0.8px 余量）在上颌
+     坐标系里是一条随角度转的斜线，牙尖碰到就被颌体挡住；
+     下牙画在上颌之后，合嘴时自然被吻面盖住。
+     咬合缝阴影在最后三成行程淡入，上颌压住下颌的接触面才立得住 */
+  function occY(x){return 238+(-0.8-sin*(x-118))/cos}
+  $("#teethUpperOccPoly").setAttribute("points",
+    "120,237 540,237 540,"+occY(540).toFixed(1)+" 120,"+occY(120).toFixed(1));
+  var seamOp=Math.min(1,Math.max(0,(0.3-open)/0.3));
+  $("#biteSeam").setAttribute("opacity",(seamOp*seamOp).toFixed(3));
+  /* 舌头贴着下颌面，随合嘴压扁藏进口腔，不外漏 */
+  $("#crocTongue").setAttribute("transform",
+    "translate(0 238) scale(1 "+Math.max(.06,open).toFixed(3)+") translate(0 -238)");
 }
 function animateJaw(to,dur){
   if(jawAnim)cancelAnimationFrame(jawAnim);
@@ -1989,45 +2369,86 @@ function animateJaw(to,dur){
 }
 function crocReset(){
   croc.trap=Math.floor(Math.random()*13);
-  croc.pressed={};croc.over=false;croc.safeLeft=12;
+  croc.pressed={};croc.over=false;croc.safeLeft=12;croc.lastPressed=-1;
   croc.player=state.turn;
   $("#crocHead").classList.remove("bite","shaking");
-  animateJaw(-20,340);
+  animateJaw(-19,340);
   $("#crocHint").textContent="轮流按一颗牙，按到机关牙鳄鱼就会合嘴咬人。";
   renderCroc();
 }
-/* 牙位几何：闭合线 y=212，上牙根 y=196 埋进上颌、下牙根 y=228 埋进下颌，
-   牙尖朝口腔；上下交错半个牙距。已按的牙沿牙轴沉进自己颌骨，只留 7px 灰色牙根。 */
-var UPPER_TEETH=[{x:196,len:30},{x:244,len:34},{x:292,len:38},{x:340,len:42},{x:388,len:44},{x:436,len:46},{x:484,len:46}];
-var LOWER_TEETH=[{x:220,len:34},{x:268,len:38},{x:316,len:40},{x:364,len:42},{x:412,len:42},{x:460,len:42}];
-function toothShapePoints(t,upper){
-  var x=t.x;
-  if(upper)return (x-18)+",196 "+(x+18)+",196 "+(x+8)+","+(212+t.len-8)+" "+x+","+(212+t.len)+" "+(x-8)+","+(212+t.len-8);
-  return (x-18)+",228 "+(x+18)+",228 "+(x+8)+","+(212-t.len+8)+" "+x+","+(212-t.len)+" "+(x-8)+","+(212-t.len+8);
+/* 牙位几何：咬合线 y=238，上下交错半个牙距，锥形尖牙沿颌缘排布，
+   中段獠牙最长、向两端渐短。牙根锚进颌内被唇线盖住，只在口腔里露头。
+   已按的牙压进颌里，只在颌线外留一截低平残桩贴合颌线，颜色压暗，
+   张嘴时与整牙长短分明、一眼认出按过。合嘴时上下牙都收在嘴线内：
+   上牙被下颌顶面遮挡裁剪、下牙被上颌盖住，不穿颌、不压绿色颌面。 */
+var UPPER_TEETH=[{x:220,len:21,w:11.5},{x:263,len:25,w:12.5},{x:306,len:29,w:13},{x:349,len:31,w:13.5},{x:392,len:29,w:13},{x:435,len:25,w:12.5},{x:475,len:21,w:11.5}];
+var LOWER_TEETH=[{x:242,len:19,w:11.5},{x:285,len:23,w:12.5},{x:328,len:26,w:13},{x:371,len:26,w:13},{x:414,len:23,w:12.5},{x:455,len:20,w:11.5}];
+/* 锥形牙：根部宽、两侧弧线收向圆润牙尖，略带后弯 */
+function toothPath(t,upper){
+  var x=t.x,w=t.w;
+  if(upper){
+    var tip=238+t.len;
+    return "M"+(x-w)+",230 C"+(x-w+1)+","+(238+t.len*.4).toFixed(1)+" "+(x-w*.42).toFixed(1)+","+(tip-7)+" "+(x-2.2)+","+(tip-2)+
+      " Q"+(x+.4)+","+(tip+2.2)+" "+(x+3)+","+(tip-5)+
+      " C"+(x+w*.55).toFixed(1)+","+(238+t.len*.38).toFixed(1)+" "+(x+w-1)+","+(238+t.len*.18).toFixed(1)+" "+(x+w)+",230 Z";
+  }
+  var tip2=238-t.len;
+  return "M"+(x-w)+",246 C"+(x-w+1)+","+(238-t.len*.4).toFixed(1)+" "+(x-w*.42).toFixed(1)+","+(tip2+7)+" "+(x-2.2)+","+(tip2+2)+
+    " Q"+(x+.4)+","+(tip2-2.2)+" "+(x+3)+","+(tip2+5)+
+    " C"+(x+w*.55).toFixed(1)+","+(238-t.len*.38).toFixed(1)+" "+(x+w-1)+","+(238-t.len*.18).toFixed(1)+" "+(x+w)+",246 Z";
+}
+/* 按下的残桩：沿原牙身两侧收向平头，只在颌线外露约 9px，
+   桩顶一层压暗的平切面 + 侧面暗面，贴着颌线像真压下去的牙。 */
+function stumpShape(t,upper,just){
+  var x=t.x,w=t.w;
+  if(upper){
+    return '<g class="tooth-stump stump-up'+(just?" just":"")+'">'+
+      '<ellipse cx="'+x+'" cy="238.6" rx="'+(w+1)+'" ry="2.7" fill="rgba(16,34,20,.34)"/>'+
+      '<path class="tooth-shape pressed" d="M'+(x-w+1)+',236.5 C'+(x-w+2)+',240.6 '+(x-w+3.4)+',243.2 '+(x-w+4.6)+',245.2 Q'+x+',247.2 '+(x+w-4.6)+',245.2 C'+(x+w-3.4)+',243.2 '+(x+w-2)+',240.6 '+(x+w-1)+',236.5 Z"/>'+
+      '<path class="stump-cap" d="M'+(x-w+4.6)+',245.2 Q'+x+',247.2 '+(x+w-4.6)+',245.2 L'+(x+w-5.6)+',243.4 Q'+x+',245.2 '+(x-w+5.6)+',243.4 Z"/>'+
+      '<path class="stump-side" d="M'+(x+w-4.6)+',245.2 C'+(x+w-3.4)+',243.2 '+(x+w-2)+',240.6 '+(x+w-1)+',236.5 L'+(x+w-4.4)+',236.5 C'+(x+w-5)+',240 '+(x+w-5.6)+',242.6 '+(x+w-6.4)+',244.4 Z"/></g>';
+  }
+  return '<g class="tooth-stump stump-low'+(just?" just":"")+'">'+
+    '<ellipse cx="'+x+'" cy="237.6" rx="'+(w+1)+'" ry="2.7" fill="rgba(16,8,12,.38)"/>'+
+    '<path class="tooth-shape pressed" d="M'+(x-w+1)+',239.5 C'+(x-w+2)+',235.4 '+(x-w+3.4)+',232.8 '+(x-w+4.6)+',230.8 Q'+x+',228.8 '+(x+w-4.6)+',230.8 C'+(x+w-3.4)+',232.8 '+(x+w-2)+',235.4 '+(x+w-1)+',239.5 Z"/>'+
+    '<path class="stump-cap" d="M'+(x-w+4.6)+',230.8 Q'+x+',228.8 '+(x+w-4.6)+',230.8 L'+(x+w-5.6)+',232.6 Q'+x+',230.8 '+(x-w+5.6)+',232.6 Z"/>'+
+    '<path class="stump-side" d="M'+(x+w-4.6)+',230.8 C'+(x+w-3.4)+',232.8 '+(x+w-2)+',235.4 '+(x+w-1)+',239.5 L'+(x+w-4.4)+',239.5 C'+(x+w-5)+',236 '+(x+w-5.6)+',233.4 '+(x+w-6.4)+',231.6 Z"/></g>';
 }
 function toothHitPoints(t,upper){
   var x=t.x;
-  if(upper)return (x-17)+",210 "+(x+17)+",210 "+(x+7)+","+(212+t.len-7)+" "+x+","+(212+t.len)+" "+(x-7)+","+(212+t.len-7);
-  return (x-17)+",214 "+(x+17)+",214 "+(x+7)+","+(212-t.len+7)+" "+x+","+(212-t.len)+" "+(x-7)+","+(212-t.len+7);
+  if(upper)return (x-20)+",234 "+(x+20)+",234 "+(x+11)+","+(236+t.len)+" "+x+","+(242+t.len)+" "+(x-11)+","+(236+t.len);
+  return (x-20)+",242 "+(x+20)+",242 "+(x+11)+","+(240-t.len)+" "+x+","+(234-t.len)+" "+(x-11)+","+(240-t.len);
 }
 function renderCroc(){
   var upShape="",upHit="",lowShape="",lowHit="";
   UPPER_TEETH.forEach(function(t,i){
     var pressed=!!croc.pressed[i],trap=croc.over&&i===croc.trap,dis=pressed||croc.over;
-    upShape+='<polygon class="tooth-shape'+(pressed?" pressed":"")+(trap?" trap-hit":"")+'" points="'+toothShapePoints(t,true)+'"'+(pressed?' style="transform:translateY(-'+(t.len-7)+'px)"':"")+'/>';
+    if(pressed&&!trap){
+      upShape+=stumpShape(t,true,croc.lastPressed===i);
+    }else{
+      upShape+='<ellipse cx="'+t.x+'" cy="239" rx="'+(t.w+3)+'" ry="3.4" fill="rgba(20,36,24,.2)"/>'+
+        '<path class="tooth-shadow" d="'+toothPath(t,true)+'" style="transform:translate(3px,4px)"/>'+
+        '<path class="tooth-shape'+(trap?" trap-hit":"")+'" d="'+toothPath(t,true)+'"/>';
+    }
     upHit+='<polygon class="tooth-hit'+(dis?" disabled":"")+'" data-tooth="'+i+'" points="'+toothHitPoints(t,true)+'" role="button" aria-label="上排牙 '+(i+1)+'"'+(dis?' aria-disabled="true"':' tabindex="0"')+'/>';
   });
   LOWER_TEETH.forEach(function(t,j){
     var idx=7+j,pressed=!!croc.pressed[idx],trap=croc.over&&idx===croc.trap,dis=pressed||croc.over;
-    lowShape+='<polygon class="tooth-shape'+(pressed?" pressed":"")+(trap?" trap-hit":"")+'" points="'+toothShapePoints(t,false)+'"'+(pressed?' style="transform:translateY('+(t.len-7)+'px)"':"")+'/>';
+    if(pressed&&!trap){
+      lowShape+=stumpShape(t,false,croc.lastPressed===idx);
+    }else{
+      lowShape+='<ellipse cx="'+t.x+'" cy="237.5" rx="'+(t.w+3)+'" ry="3.4" fill="rgba(20,10,14,.26)"/>'+
+        '<path class="tooth-shadow" d="'+toothPath(t,false)+'" style="transform:translate(3px,3px)"/>'+
+        '<path class="tooth-shape'+(trap?" trap-hit":"")+'" d="'+toothPath(t,false)+'"/>';
+    }
     lowHit+='<polygon class="tooth-hit'+(dis?" disabled":"")+'" data-tooth="'+idx+'" points="'+toothHitPoints(t,false)+'" role="button" aria-label="下排牙 '+(j+1)+'"'+(dis?' aria-disabled="true"':' tabindex="0"')+'/>';
   });
   $("#teethUpperG").innerHTML=upShape;
   $("#teethUpperHit").innerHTML=upHit;
   $("#teethLowerG").innerHTML=lowShape;
   $("#teethLowerHit").innerHTML=lowHit;
-  /* 合嘴后上下颌在 y=212 贴合，所有牙尖都藏进口腔里：上牙尖被下颌盖住、
-     下牙尖被上颌盖住，机关牙的红色也只在张嘴时看得见，不往外穿。 */
+  /* 合嘴时上下牙收在嘴线内咬合，不穿颌；
+     咬完回弹半张，红色机关牙露出来标出咬点。 */
   $$("[data-tooth]").forEach(function(b){
     b.addEventListener("click",function(){pressTooth(+b.dataset.tooth)});
     b.addEventListener("keydown",function(e){
@@ -2042,22 +2463,24 @@ function renderCroc(){
 }
 function pressTooth(i){
   if(croc.over||croc.pressed[i])return;
-  croc.pressed[i]=true;
+  croc.pressed[i]=true;croc.lastPressed=i;
   if(i===croc.trap){
     croc.over=true;
     renderCroc();
     var head=$("#crocHead");
     head.classList.add("bite","shaking");
-    animateJaw(0,240);
+    animateJaw(0,220);
     vibrate([120,60,180]);
     $("#crocHint").textContent="咬到了！"+pname(croc.player)+" 按到了机关牙。";
     var loser=croc.player;
+    /* 合嘴停留一秒多，牙齿收在嘴线内咬合看得清，再回弹半张露机关牙 */
+    setTimeout(function(){head.classList.remove("bite");animateJaw(-15,380)},1120);
     setTimeout(function(){
       showPunish(loser,{onDone:function(){
         state.turn=(loser+1)%state.players.length;save();
         $("#crocHint").textContent="点「再来一局」重新随机机关牙，下一局从 "+pname(state.turn)+" 开始。";
       }});
-    },800);
+    },1780);
   }else{
     croc.safeLeft--;
     vibrate(25);
