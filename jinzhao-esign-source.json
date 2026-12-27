@@ -1,0 +1,31 @@
+{
+  "name": "今朝软件源",
+  "identifier": "com.kit.source",
+  "sourceURL": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/jinzhao-esign-source.json",
+  "apps": [
+    {
+      "name": "今朝影视",
+      "bundleIdentifier": "com.kit.movieplayer",
+      "developerName": "Kit",
+      "version": "1.1.5",
+      "versionDate": "2026-12-27",
+      "versionDescription": "退出播放恢复竖屏；标题清洗；大图顶栏；教父解析修复；豆花线路；分类翻页；广告预告过滤；Jable兜底；继续观看缩小；观看历史上移。",
+      "downloadURL": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.5.ipa",
+      "localizedDescription": "今朝影视",
+      "iconURL": "",
+      "size": 1165095
+    },
+    {
+      "name": "无唱助眠相声",
+      "bundleIdentifier": "com.kit.sleepcrosstalk",
+      "developerName": "Kit",
+      "version": "1.1.3",
+      "versionDate": "2026-12-27",
+      "versionDescription": "新增手动关闭定时按钮，手动关定时同步停止睡眠检测释放麦克风。",
+      "downloadURL": "https://cdn.jsdmirror.com/gh/joker9885y-del/jinzhao-cloud@main/sleep-crosstalk-v1.1.3.ipa",
+      "localizedDescription": "郭德纲于谦无唱相声助眠，睡眠检测、睡着自动停、定时渐弱。",
+      "size": 381311
+    }
+  ],
+  "news": []
+}
