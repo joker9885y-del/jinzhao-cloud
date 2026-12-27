@@ -72,6 +72,31 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .mode-banner b{font-size:15px}
 .mode-banner.adult{border-color:var(--accent2)}
 .mode-banner.drink{border-color:#d97706}
+.player-count-bar{
+  margin:12px 0 2px;border-radius:16px;padding:11px 14px;border:1.5px solid var(--accent);
+  background:linear-gradient(135deg,rgba(108,75,216,.13),rgba(229,72,140,.1));
+  display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);
+}
+.pc-label{font-size:19px;font-weight:900;white-space:nowrap;line-height:1.2}
+.pc-label span{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.pc-ctrl{display:flex;align-items:center;gap:8px;margin:0 auto}
+.pc-ctrl button{
+  width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:25px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;
+}
+.pc-ctrl button:active{transform:scale(.94)}
+.pc-ctrl button:disabled{background:var(--line);color:var(--muted);opacity:1}
+.pc-ctrl b{font-size:31px;font-weight:900;min-width:38px;text-align:center;line-height:1}
+.pc-ctrl .pc-unit{font-size:14px;font-weight:800;color:var(--muted);margin-left:-4px}
+#pcRename{flex:none}
+@media(max-width:400px){
+  .player-count-bar{gap:8px;padding:10px 11px}
+  .pc-label{font-size:17px}
+  .pc-ctrl{gap:6px}
+  .pc-ctrl button{width:41px;height:41px}
+  .pc-ctrl b{font-size:28px;min-width:33px}
+  #pcRename{padding:7px 10px}
+}
 .game-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 6px}
 @media(max-width:380px){.game-grid{gap:9px}}
 .game-card{
@@ -92,6 +117,11 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .chip-row{display:flex;flex-wrap:wrap;gap:8px}
 .p-chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
 .p-chip.cur{border-color:var(--accent);color:var(--accent)}
+.loser-pick{flex-basis:100%;text-align:center}
+.loser-pick .lp-label{font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.loser-pick .chip-row{justify-content:center}
+.loser-pick .p-chip{padding:10px 16px;font-size:15px;font-weight:700;min-height:44px}
+.loser-pick .p-chip:active{border-color:var(--accent2);color:var(--accent2)}
 .score-list{display:flex;flex-direction:column}
 .score-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:15px}
 .score-row:last-child{border-bottom:none}
@@ -402,19 +432,32 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
 .q-card .q-type{font-size:13px;font-weight:900;color:var(--accent2);letter-spacing:.2em}
 .q-card .q-text{font-size:21px;font-weight:900;line-height:1.6;margin-top:9px}
 @media(max-width:400px){.big-word{font-size:34px}.die{width:50px;height:50px}.tod-wheel{width:168px;height:168px}}
-/* ---------- 底部导航（小程序式） ---------- */
+/* ---------- 回到顶部悬浮按钮 ---------- */
+.to-top{
+  position:fixed;right:14px;z-index:49;width:40px;height:40px;border-radius:50%;
+  bottom:calc(68px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:none;align-items:center;justify-content:center;
+  background:var(--bar);backdrop-filter:blur(10px);color:var(--muted);
+  border:1px solid var(--line);box-shadow:0 4px 14px rgba(30,20,70,.16);
+}
+@keyframes toTopIn{from{opacity:0;transform:translateY(8px)}to{opacity:.92;transform:none}}
+.to-top.show{display:flex;opacity:.92;animation:toTopIn .25s ease}
+.to-top:active{transform:scale(.94);color:var(--accent)}
+.to-top svg{width:17px;height:17px}
+/* ---------- 底部导航 ---------- */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bar);backdrop-filter:blur(14px);
   border-top:1px solid var(--line);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
-.tabbar-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabbar-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr)}
 .tabbar button{
-  display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;
-  font-size:11.5px;font-weight:700;color:var(--muted);min-height:56px;border-radius:0;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;
+  font-size:10.5px;font-weight:700;color:var(--muted);min-height:54px;border-radius:0;
+  white-space:nowrap;min-width:0;
 }
-.tabbar button svg{width:23px;height:23px}
-.tabbar button.on{color:var(--accent)}
+.tabbar button svg{width:20px;height:20px;flex:none}
+.tabbar button.on{color:var(--accent);font-weight:900;box-shadow:inset 0 3px 0 var(--accent);background:rgba(108,75,216,.08)}
 .tabbar button.on svg{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -450,6 +493,16 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
     </div>
 
     <div class="mode-banner" id="modeBanner"></div>
+
+    <div class="player-count-bar">
+      <div class="pc-label">玩家人数<span>2–10 人</span></div>
+      <div class="pc-ctrl">
+        <button id="pcMinus" aria-label="减少玩家">−</button>
+        <b id="pcNum">4</b><span class="pc-unit">人</span>
+        <button id="pcPlus" aria-label="增加玩家">＋</button>
+      </div>
+      <button class="btn small ghost" id="pcRename">改名字</button>
+    </div>
 
     <div class="game-grid">
       <button class="game-card gc-xj" data-go="xj">
@@ -576,7 +629,7 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
           <!-- 口腔：三角形顶点随上颌角度由 JS 同步，合嘴时收进闭合线不外露 -->
           <polygon id="mouthCavity" points="78,212 473,68 518,212" fill="url(#cavityGrad)"/>
           <ellipse cx="312" cy="207" rx="148" ry="16" fill="#d95d78"/>
-          <!-- 下排牙（牙根埋进下颌，稍后被下颌盖住根部） -->
+          <!-- 下排牙 -->
           <g id="teethLowerG"></g>
           <!-- 上颌整体绕后端铰链 (78,212) 开合：眼睛长在头骨凸起内，随头一起动 -->
           <g id="jawUpper" transform="rotate(-20 78 212)">
@@ -631,7 +684,7 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
       <button class="btn ghost flag-toggle" id="flagToggle">插旗模式：关</button>
       <button class="btn" id="mineRestart">重开一局</button>
     </div>
-    <p class="hint">点格子翻开，长按（或开插旗模式后点）插旗。数字是周围 8 格里的雷数。首次点击必安全。</p>
+    <p class="hint">点格子翻开，长按插旗。数字是周围 8 格里的雷数。首次点击必安全。</p>
   </section>
 
   <!-- ================= 炸金花 ================= -->
@@ -667,7 +720,6 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
     <div class="switch-row">
       <span>最小者抽惩罚</span>
       <button class="switch on" id="pkPunishSwitch" aria-label="最小者抽惩罚开关"></button>
-      <span style="color:var(--muted);font-size:12.5px">（弃牌不算）</span>
     </div>
     <div id="pkRank"></div>
     <div class="pk-log" id="pkLog"></div>
@@ -724,15 +776,31 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
       小姐牌</button>
     <button data-tab="croc">
       <svg viewBox="0 0 24 24" fill="none"><path d="M2.5 8.5Q12 4 21.5 8l-1 4Q12 9.5 3.5 12Z" fill="currentColor"/><path d="M6 11.5l1.6 4.5L9.2 12M11 11l1.6 5 1.6-4.8M16 11.3l1.5 4.2 1.5-3.8" fill="currentColor"/><path d="M3.5 19.5Q12 16.5 20.5 19l-.8 3H4.3Z" fill="currentColor"/></svg>
-      鳄鱼牙齿</button>
+      鳄鱼</button>
     <button data-tab="mine">
       <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="6.5" stroke="currentColor" stroke-width="2"/><circle cx="9.8" cy="10.8" r="1.6" fill="currentColor"/><path d="M12 4V2.5M5 6L3.8 4.8M19 6l1.2-1.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       扫雷</button>
     <button data-tab="poker">
       <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 3.4"/><path d="M12 8.2l1.2 2.4 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4Z" fill="currentColor"/></svg>
       炸金花</button>
+    <button data-tab="wd">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.5" r="3.6" stroke="currentColor" stroke-width="2"/><path d="M5.8 8.5h6.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3.5 20c.7-3.4 2.8-5 5.5-5s4.8 1.6 5.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9.5" r="2.7" fill="currentColor" opacity=".45"/><path d="M15.8 15.2c2.4.2 4 1.8 4.7 4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/></svg>
+      卧底</button>
+    <button data-tab="bomb">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="14.5" r="7" stroke="currentColor" stroke-width="2"/><path d="M15 9q2.5-3.5 6-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 2.5v3M17.8 3.8l2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><text x="10.5" y="18" font-size="9" font-weight="900" fill="currentColor" text-anchor="middle">?</text></svg>
+      炸弹</button>
+    <button data-tab="dice">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="8.5" cy="8.5" r="1.7"/><circle cx="15.5" cy="8.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8.5" cy="15.5" r="1.7"/><circle cx="15.5" cy="15.5" r="1.7"/></g></svg>
+      骰盅</button>
+    <button data-tab="tod">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.6" stroke-dasharray="6.7 6.7"/><path d="M12 15.6s-3.4-2-3.4-4.2c0-1.1.8-1.9 1.8-1.9.7 0 1.3.4 1.6 1 .3-.6.9-1 1.6-1 1 0 1.8.8 1.8 1.9 0 2.2-3.4 4.2-3.4 4.2Z" fill="currentColor"/></svg>
+      真心话</button>
   </div>
 </nav>
+
+<button class="to-top" id="toTopBtn" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V6M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
 
 <!-- ================= modals ================= -->
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
@@ -776,7 +844,7 @@ function nextTurn(){state.turn=(state.turn+1)%state.players.length;save()}
 
 /* ================= 惩罚池 ================= */
 var PUNISH_NORMAL=[
-"喝一口（酒或饮料自己选，量力而行）",
+"喝一口",
 "深蹲 10 个，边蹲边大声报数",
 "俯卧撑 8 个，做不了换靠墙俯卧撑 12 个",
 "唱一句大家都熟的歌的副歌，要带感情，跑调也没关系",
@@ -804,7 +872,7 @@ var PUNISH_NORMAL=[
 "用非惯用手写自己的名字，给大家看",
 "闭眼原地踏步 30 秒，看看偏出去多远",
 "学猫叫并做招财猫动作 10 秒",
-"给左边的人捶背 30 秒（对方同意才做）",
+"给左边的人捶背 30 秒",
 "一口气说出 10 种水果，不许重复不许停",
 "倒着念自己的名字三遍，念错重来",
 "摆出你最丑的表情保持 10 秒，拍照存证",
@@ -814,7 +882,7 @@ var PUNISH_NORMAL=[
 "无实物表演吃一碗面 30 秒，要有吸溜声",
 "学机器人走路，绕桌子走一圈，动作和声音都要像",
 "倒着说一句话：大家出题，你把整句倒过来念，念错重来",
-"选一个你觉得合适的联系人，发一句「想你了」（自己愿意、确认合适再发，不想发就换一条）",
+"选一个你觉得合适的联系人，发一句「想你了」",
 "用最夸张的语气把这条惩罚大声朗读一遍",
 "和右边的人石头剪刀布，三局两胜，输的人做 5 个深蹲",
 "当新闻主播，播报今晚这局游戏的战况 30 秒",
@@ -826,126 +894,242 @@ var PUNISH_NORMAL=[
 "下一轮你当裁判兼发牌员，负责发牌和判定输赢"
 ];
 var PUNISH_ADULT=[
-"和你选的指定对象对视 10 秒，先笑的再来一轮（双方同意）",
-"在指定对象耳边说一句你最撩的话（对方同意才做）",
-"牵指定对象的手一分钟（对方同意才做）",
-"拥抱指定对象 10 秒（对方同意才做）",
-"和指定对象交杯喝一口（酒或饮料自选，对方同意才做）",
-"亲指定对象的脸颊一下（对方同意才做，不同意换一条）",
-"坐到指定对象腿上 10 秒（对方同意才做）",
-"用嘴叼着一颗水果或零食，喂给指定对象（对方同意才做）",
-"给指定对象按摩肩膀 1 分钟（对方同意才做）",
-"在指定对象耳边轻轻吹一口气（对方同意才做）",
-"解开自己一颗纽扣，或脱一件外衣 / 配饰（只到外衣和配饰为止）",
+"和你选的指定对象对视 10 秒，先笑的再来一轮",
+"在指定对象耳边说一句你最撩的话",
+"牵指定对象的手一分钟",
+"拥抱指定对象 10 秒",
+"和指定对象交杯喝一口",
+"亲指定对象的脸颊一下",
+"坐到指定对象腿上 10 秒",
+"用嘴叼着一颗水果或零食，喂给指定对象",
+"给指定对象按摩肩膀 1 分钟",
+"在指定对象耳边轻轻吹一口气",
+"解开自己一颗纽扣，或脱一件外衣 / 配饰",
 "说出最想和在场谁单独待一晚，并说原因",
-"摆一个性感姿势拍照留念（自己愿意才拍）",
+"摆一个性感姿势拍照留念",
 "咬一口指定对象递来的食物，慢慢吃完",
-"贴着指定对象的耳朵说一句情话（对方同意才做）",
-"和指定对象十指相扣 30 秒（对方同意才做）",
+"贴着指定对象的耳朵说一句情话",
+"和指定对象十指相扣 30 秒",
 "用你最性感的声音念一句广告词",
 "对指定对象做一个飞吻，再眨一下眼",
-"让指定对象喂你喝一口，你不许用手（对方同意才做）",
-"和指定对象贴脸自拍一张（对方同意才做）",
+"让指定对象喂你喝一口，你不许用手",
+"和指定对象贴脸自拍一张",
 "说出你觉得自己最性感的一个部位和原因",
 "用电影里撩人的眼神看指定对象 10 秒",
-"给指定对象捏肩或捶腿 1 分钟（对方同意才做）",
-"在指定对象耳边从 1 数到 10，声音越来越轻（对方同意才做）",
-"和指定对象鼻尖碰鼻尖 5 秒（对方同意才做）",
-"解开外衣一颗纽扣，保持到下一轮结束（只限外衣）",
+"给指定对象捏肩或捶腿 1 分钟",
+"在指定对象耳边从 1 数到 10，声音越来越轻",
+"和指定对象鼻尖碰鼻尖 5 秒",
+"解开外衣一颗纽扣，保持到下一轮结束",
 "说一句你最想听对方对你说的话，要看着他说",
-"用手指在指定对象手心写一个字，让他猜（对方同意才做）",
-"和指定对象靠着肩坐一分钟（对方同意才做）",
-"和指定对象用一根吸管两头传递一颗糖（对方同意才做，可用手防掉）",
-"对指定对象跳 10 秒慢舞，可以保持距离（接触需对方同意）",
+"用手指在指定对象手心写一个字，让他猜",
+"和指定对象靠着肩坐一分钟",
+"和指定对象用一根吸管两头传递一颗糖",
+"对指定对象跳 10 秒慢舞，可以保持距离",
 "说出今晚到现在最让你心动的一个瞬间",
-"让指定对象在你耳边说一句情话，你再大声复述出来（对方同意才做）",
-"和指定对象额头贴额头 10 秒（对方同意才做）",
-"用嘴唇轻碰指定对象的手背一下（对方同意才做）",
+"让指定对象在你耳边说一句情话，你再大声复述出来",
+"和指定对象额头贴额头 10 秒",
+"用嘴唇轻碰指定对象的手背一下",
 "选一个人，告诉他如果今晚只剩你们两个，你想带他去做什么",
 "用最撩人的语气，叫指定对象的名字三遍",
 "说一段你最心动的经历，只讲心动不讲细节",
-"和指定对象借位模仿一次吻别，不真碰到（对方同意才做）",
+"和指定对象借位模仿一次吻别，不真碰到",
 "看着指定对象，说出他最吸引你的一个点",
 "用气声把这条惩罚慢慢朗读一遍，读给指定对象听",
 "对指定对象抛三次媚眼，一次比一次夸张",
-"和指定对象背靠背坐 30 秒（对方同意才做）",
-"说一个你能接受的亲密小要求，让指定对象决定做不做（对方同意才做）",
-"让指定对象从拥抱、牵手、对视里选一个，你照做（对方同意才做）",
+"和指定对象背靠背坐 30 秒",
+"说一个你能接受的亲密小要求，让指定对象决定做不做",
+"让指定对象从拥抱、牵手、对视里选一个，你照做",
 "对指定对象撒娇求原谅，直到他说「原谅你了」为止",
-"和指定对象耳语交换一个小秘密（对方同意才做）",
-"帮指定对象整理衣领和头发，动作要慢（对方同意才做）",
-"和指定对象一起比心拍照一张（对方同意才做）",
-"指定在场一对人，让他们各做一条正常版惩罚"
+"和指定对象耳语交换一个小秘密",
+"帮指定对象整理衣领和头发，动作要慢",
+"和指定对象一起比心拍照一张",
+"指定在场一对人，让他们各做一条正常版惩罚",
+"和指定对象手心贴手心，比一比谁的手大，保持十秒",
+"双手轻轻捧住指定对象的脸，看着他五秒",
+"轻捏指定对象的脸颊一下，再夸他一句",
+"帮指定对象按摩手指和手腕一分钟",
+"用掌心捂住指定对象的手十秒，帮他暖手",
+"和指定对象击掌后握住他的手不放五秒",
+"挽着指定对象的胳膊绕桌子走一圈",
+"帮指定对象把袖口整理好，动作放慢",
+"给指定对象倒一杯水或饮料，双手递过去并说一句关心的话",
+"用手喂指定对象吃一颗水果或一口零食",
+"唱一句情歌的副歌，全程看着指定对象",
+"把一句情话写在纸条上折好递给指定对象，看不看由他决定",
+"给指定对象起一个只有今晚用的昵称，用这个昵称叫他三遍",
+"说出指定对象今天穿搭里最吸引你的一个细节",
+"闭上眼睛，听指定对象在耳边说三个词，再一字不差复述出来",
+"和指定对象手背贴手背保持十秒，不许躲",
+"让指定对象的脸颊轻轻贴在你的手心上五秒",
+"和指定对象共用一副耳机听一首歌三十秒，肩膀靠着肩膀",
+"和指定对象轮流说对方一个优点，说满三个都不许笑场",
+"用指尖轻轻点一下指定对象的鼻尖",
+"让指定对象靠在你肩上，你轻拍他的背十秒",
+"张开手臂等指定对象主动抱你，他不愿意就改成击掌",
+"说出你最想和指定对象一起完成的一件小事",
+"模仿指定对象笑起来的样子，让他评价像不像",
+"和指定对象面对面坐着，膝盖轻轻碰着聊三十秒",
+"在指定对象耳边哼一句情歌",
+"看着指定对象的眼睛，夸一句他的眼睛",
+"在指定对象头顶用双手比一个心，不碰到他",
+"让指定对象三选一：听你讲笑话、唱歌还是夸他，他选哪个你做哪个",
+"说出指定对象身上最让你有安全感的一个特质",
+"闭上眼睛伸出手，让指定对象轻碰你的手背、手心或指尖，猜他碰的是哪里",
+"和指定对象手拉手像跳舞一样转一圈",
+"用最温柔的语气问指定对象今天累不累，认真听他把话说完",
+"帮指定对象擦掉嘴角的食物残渣，动作要轻",
+"模仿偶像剧主角撩一下头发，深情地看着指定对象",
+"说出你觉得指定对象笑起来最好看的一个时刻",
+"和指定对象借位摆一个靠肩拍照的姿势，不真贴上",
+"轻轻拉住指定对象的衣角撒娇说一句「陪我一会儿」",
+"让指定对象决定下一轮你坐他左边还是右边，贴着他坐",
+"半蹲下来看着指定对象，说一句告白台词",
+"帮指定对象系好鞋带或整理好鞋面，站起来时对他笑一下",
+"说出如果带指定对象去约会，你会安排的三个地方，按顺序说",
+"像睡前一样对指定对象说一句晚安，声音放轻",
+"帮指定对象摘下或戴好一件配饰，只限他自愿摘戴的那件",
+"让指定对象选一首情歌，你跟着哼副歌给他听",
+"和指定对象一起看同一块手机屏幕三十秒，头靠得近一点",
+"说出今晚指定对象做过的哪件小事最让你心动",
+"给指定对象递一张纸巾或一杯水，凑近时在他耳边说一句悄悄话",
+"说一句你平时不好意思当面说的话，只对指定对象说",
+"和指定对象交换一个今晚的小约定，说好谁输下一轮谁兑现"
 ];
 var PUNISH_HOT=[
-"亲指定对象的脖子、锁骨或耳垂，位置由对方选，停留三秒（对方同意才做）",
-"坐到指定对象大腿上，贴身拥抱十秒（对方同意才做）",
-"贴身和指定对象热舞一分钟，手放在对方腰上（对方同意才做）",
-"用嘴叼着一颗水果或含一口饮料，喂到指定对象嘴边（对方同意才做）",
-"轻咬指定对象的耳垂或下唇一下，咬哪由对方选（对方同意才做）",
-"把手放在指定对象大腿上十秒不动，看着他的眼睛（对方同意才做）",
-"解开指定对象一颗外衣扣子，再慢慢给他系上（对方同意才做，只限外衣）",
-"脱掉自己一件外套披到指定对象身上，贴近帮他整理好领口（对方同意才做）",
-"蒙上眼睛，摸指定对象的脸和脖子猜他是谁（对方同意被摸才做）",
-"壁咚指定对象，鼻尖贴鼻尖、嘴唇停在他唇边三秒不亲（对方同意才做）",
-"按摩指定对象的大腿或腰背一分钟，位置由对方选（对方同意才做）",
-"公主抱指定对象转一圈，或背着他贴身走一圈（对方同意才做）",
-"在指定对象耳边低声说一句最想对他做的事，说完轻吹一下耳朵（对方同意才做）",
-"贴身拥抱指定对象三十秒，感受他的心跳并数出来（对方同意才做）",
-"在指定对象耳边或脖子边留一个口红印或贴纸印记（对方同意才做）",
-"和指定对象额头贴额头、十指相扣，呼吸同步十秒（对方同意才做）",
-"喂指定对象吃东西时故意凑近到他嘴边，停住三秒再喂进去（对方同意才做）",
-"说出指定对象身上最性感的部位，并轻碰一下那个位置（对方同意才做）",
-"亲指定对象的嘴唇一下，停留三秒（对方同意才做）",
-"坐到指定对象大腿上正对着他，双手搭他肩上对视十秒（对方同意才做）",
-"从背后环抱指定对象的腰，下巴搭在他肩上二十秒（对方同意才做）",
-"亲指定对象的手腕内侧，再顺着小臂亲一下（对方同意才做）",
-"在指定对象耳边说一句最撩的话，说完轻咬一下耳垂（对方同意才做）",
-"手掌贴在指定对象腰侧，贴身慢慢晃二十秒（对方同意才做）",
-"解开自己一颗外衣扣子，让指定对象亲手给你系上（对方同意才做，只限外衣）",
-"蒙眼让指定对象喂你一口吃的，猜是什么，猜错亲他脸颊一下（对方同意才做）",
-"和指定对象从两头共咬一颗水果，咬到中间停住对视（对方同意才做）",
-"给指定对象按摩肩颈一分钟，最后在他耳边轻轻吹一口气（对方同意才做）",
-"拉指定对象坐到你大腿上，喂他喝一口（对方同意才做）",
-"贴着指定对象的耳朵，说出最想和他单独去的地方和想做的事（对方同意才做）",
-"亲指定对象的锁骨一下，停留三秒（对方同意才做）",
-"用手指从指定对象手腕慢慢划到手心，再和他十指相扣（对方同意才做）",
-"贴身抱着指定对象，在他耳边从 1 数到 10，声音越来越轻（对方同意才做）",
-"让指定对象三选一：亲脖子、咬耳垂、坐大腿，他选哪个你做哪个（对方同意才做）",
-"脸贴脸蹭指定对象三下，嘴唇擦过他的脸颊（对方同意才做）",
-"在指定对象脖子边轻吹一口气，再亲一下刚才吹过的位置（对方同意才做）"
+"亲指定对象的脖子、锁骨或耳垂，位置由对方选，停留三秒",
+"坐到指定对象大腿上，贴身拥抱十秒",
+"贴身和指定对象热舞一分钟，手放在对方腰上",
+"用嘴叼着一颗水果或含一口饮料，喂到指定对象嘴边",
+"轻咬指定对象的耳垂或下唇一下，咬哪由对方选",
+"把手放在指定对象大腿上十秒不动，看着他的眼睛",
+"解开指定对象一颗外衣扣子，再慢慢给他系上",
+"脱掉自己一件外套披到指定对象身上，贴近帮他整理好领口",
+"蒙上眼睛，摸指定对象的脸和脖子猜他是谁",
+"壁咚指定对象，鼻尖贴鼻尖、嘴唇停在他唇边三秒不亲",
+"按摩指定对象的大腿或腰背一分钟，位置由对方选",
+"公主抱指定对象转一圈，或背着他贴身走一圈",
+"在指定对象耳边低声说一句最想对他做的事，说完轻吹一下耳朵",
+"贴身拥抱指定对象三十秒，感受他的心跳并数出来",
+"在指定对象耳边或脖子边留一个口红印或贴纸印记",
+"和指定对象额头贴额头、十指相扣，呼吸同步十秒",
+"喂指定对象吃东西时故意凑近到他嘴边，停住三秒再喂进去",
+"说出指定对象身上最性感的部位，并轻碰一下那个位置",
+"亲指定对象的嘴唇一下，停留三秒",
+"坐到指定对象大腿上正对着他，双手搭他肩上对视十秒",
+"从背后环抱指定对象的腰，下巴搭在他肩上二十秒",
+"亲指定对象的手腕内侧，再顺着小臂亲一下",
+"在指定对象耳边说一句最撩的话，说完轻咬一下耳垂",
+"手掌贴在指定对象腰侧，贴身慢慢晃二十秒",
+"解开自己一颗外衣扣子，让指定对象亲手给你系上",
+"蒙眼让指定对象喂你一口吃的，猜是什么，猜错亲他脸颊一下",
+"和指定对象从两头共咬一颗水果，咬到中间停住对视",
+"给指定对象按摩肩颈一分钟，最后在他耳边轻轻吹一口气",
+"拉指定对象坐到你大腿上，喂他喝一口",
+"贴着指定对象的耳朵，说出最想和他单独去的地方和想做的事",
+"亲指定对象的锁骨一下，停留三秒",
+"用手指从指定对象手腕慢慢划到手心，再和他十指相扣",
+"贴身抱着指定对象，在他耳边从 1 数到 10，声音越来越轻",
+"让指定对象三选一：亲脖子、咬耳垂、坐大腿，他选哪个你做哪个",
+"脸贴脸蹭指定对象三下，嘴唇擦过他的脸颊",
+"在指定对象脖子边轻吹一口气，再亲一下刚才吹过的位置",
+"拉住指定对象衣领轻轻拉近，嘴唇停在他耳边说一句情话",
+"亲指定对象的下颌线一下，停留三秒",
+"吻指定对象的手心，停留三秒",
+"用鼻尖蹭指定对象的耳后",
+"用手指慢慢划过指定对象的锁骨",
+"亲指定对象的肩膀一下",
+"给指定对象按摩小腿一分钟",
+"摸指定对象的头发，顺势亲他的额头",
+"双手扶住指定对象的腰，把他拉近到贴身，停住对视十秒",
+"亲指定对象的手臂内侧一下",
+"帮指定对象卷起袖子，手指擦过他的小臂",
+"坐到指定对象身边大腿贴着大腿，手搭在他膝盖上十秒",
+"从侧面抱住指定对象，亲他脸颊靠近嘴角的位置",
+"用嘴唇轻碰指定对象的耳垂，不咬，停留三秒",
+"把指定对象的手放在你腰上，贴着他慢慢晃二十秒",
+"喂指定对象吃一颗水果，手指轻轻碰到他的嘴唇",
+"从背后抱住指定对象，双手扣在他腰前保持三十秒",
+"坐到指定对象大腿上，帮他按摩肩颈一分钟",
+"贴身拥抱指定对象，轻拍他的后背，在他耳边说一句晚安",
+"用手指从指定对象耳垂滑到下巴，轻轻抬起他的下巴对视",
+"亲指定对象的鼻尖一下",
+"让指定对象靠进你怀里，你环抱着他一分钟",
+"轻捏指定对象的腰侧一下，看他的反应",
+"帮指定对象摘下手表或手链，手指擦过他的手腕，只摘他自愿摘的那件",
+"贴身站在指定对象面前，双手搭他肩上，慢慢靠近到能听见彼此呼吸时停住",
+"侧坐在指定对象大腿上，手臂环住他的脖子十秒",
+"蒙上眼睛，靠闻指定对象身上的味道猜他是谁，猜错亲他脸颊一下",
+"双手捧住指定对象的脸，亲他的额头",
+"拉指定对象的手放在你心口，让他感受你的心跳十秒",
+"帮指定对象按摩手掌和手指，最后亲他的手背",
+"和指定对象额头贴额头，手扶在他的后颈上十秒",
+"把一条腿搭在指定对象腿上十秒，看着他说话",
+"用手指轻轻刮指定对象的掌心，看着他的反应",
+"亲指定对象耳后的位置，停留三秒",
+"和指定对象贴身站着，你的手放在他后腰，他的手放在你肩上，保持二十秒",
+"让指定对象三选一：亲下颌线、吻手心、扶腰贴近，他选哪个你做哪个"
 ];
 var PUNISH_XHOT=[
-"和指定对象舌吻十秒（对方同意才做）",
-"在指定对象脖子或锁骨上种一颗草莓，位置由对方选（对方同意才做）",
-"脱掉自己一件衣服，到内衣为止停，自愿选脱哪件（自己愿意才做）",
-"隔着衣服摸指定对象的腹肌、腰或臀十秒，部位由对方选（对方同意才做）",
-"坐到指定对象大腿上，贴身扭腰十秒（对方同意才做）",
-"嘴对嘴喂指定对象一口饮料（对方同意才做）",
-"蒙上眼睛摸指定对象的身体猜部位，猜错再摸一次，范围由对方划定（对方同意才做）",
-"咬指定对象的锁骨、耳垂或下唇，留一个轻印，位置由对方选（对方同意才做）",
-"贴着指定对象的耳朵模仿喘息声十秒（对方同意才做）",
-"说出自己一个性幻想，指定对象可以指定你讲细一点（不想讲可换一条）",
-"选一位同意的人进小房间独处三分钟，出来不许问发生了什么（对方同意才做）",
-"用脚蹭指定对象的小腿十秒（对方同意才做）",
-"解开指定对象两颗外衣扣子，手贴在他胸口感受心跳（对方同意才做，只限外衣）",
-"贴身和指定对象热舞一分钟，手放在对方臀上（对方同意才做）",
-"亲指定对象的大腿，隔着裤子或裙边，位置由对方选（对方同意才做）",
-"和指定对象交换一件外层衣物，穿到游戏结束（对方同意才做）",
-"在指定对象耳边说一句最露骨的情话（对方同意才做）",
-"坐到指定对象大腿上正对着他贴身拥抱，嘴唇停在他耳边说一句想对他做的事（对方同意才做）",
-"亲吻指定对象的脖子一路到锁骨，停留五秒（对方同意才做）",
-"隔着衣服摸指定对象的大腿十秒，手不许乱动，位置由对方选（对方同意才做）",
-"蒙眼让指定对象亲你的脸、脖子或手背，猜他亲在哪（对方同意才做）",
-"脱掉自己一件外套或上衣给指定对象穿上，再亲他一下，到内衣为止停（对方同意才做）",
-"和指定对象贴身慢舞一分钟，额头相抵，手放在对方腰臀上（对方同意才做）",
-"咬指定对象一根手指，慢慢松口，全程看着他（对方同意才做）",
-"隔着衣服贴在指定对象胸口听心跳三十秒，数出来（对方同意才做）",
-"让指定对象三选一：舌吻、种草莓、坐大腿扭腰，他选哪个你做哪个（对方同意才做）",
-"隔着衣服亲指定对象的腰侧，停留三秒（对方同意才做）",
-"背对着坐到指定对象大腿上，靠进他怀里十秒（对方同意才做）",
-"用嘴唇从指定对象耳垂慢慢滑到脖子边停住（对方同意才做）",
-"说出最想和指定对象尝试的亲密事，对方可以当场决定做不做（对方同意才做）"
+"和指定对象舌吻十秒",
+"在指定对象脖子或锁骨上种一颗草莓，位置由对方选",
+"脱掉自己一件衣服，到内衣为止停，自愿选脱哪件",
+"摸指定对象的腹肌、腰或臀十秒，部位由对方选",
+"坐到指定对象大腿上，贴身扭腰十秒",
+"嘴对嘴喂指定对象一口饮料",
+"蒙上眼睛摸指定对象的身体猜部位，猜错再摸一次，范围由对方划定",
+"咬指定对象的锁骨、耳垂或下唇，留一个轻印，位置由对方选",
+"贴着指定对象的耳朵模仿喘息声十秒",
+"说出自己一个性幻想，指定对象可以指定你讲细一点",
+"选一位同意的人进小房间独处五分钟，出来不许问发生了什么",
+"用脚蹭指定对象的小腿十秒",
+"解开指定对象两颗外衣扣子，手贴在他胸口感受心跳",
+"贴身和指定对象热舞一分钟，手放在对方臀上",
+"亲指定对象的大腿，位置由对方选",
+"和指定对象交换一件外层衣物，穿到游戏结束",
+"在指定对象耳边说一句最露骨的情话",
+"坐到指定对象大腿上正对着他贴身拥抱，嘴唇停在他耳边说一句想对他做的事",
+"亲吻指定对象的脖子一路到锁骨，停留五秒",
+"摸指定对象的大腿十秒，手不许乱动，位置由对方选",
+"蒙眼让指定对象亲你的脸、脖子或手背，猜他亲在哪",
+"脱掉自己一件外套或上衣给指定对象穿上，再亲他一下，到内衣为止停",
+"和指定对象贴身慢舞一分钟，额头相抵，手放在对方腰臀上",
+"咬指定对象一根手指，慢慢松口，全程看着他",
+"贴在指定对象胸口听心跳三十秒，数出来",
+"让指定对象三选一：舌吻、种草莓、坐大腿扭腰，他选哪个你做哪个",
+"亲指定对象的腰侧，停留三秒",
+"背对着坐到指定对象大腿上，靠进他怀里十秒",
+"用嘴唇从指定对象耳垂慢慢滑到脖子边停住",
+"说出最想和指定对象尝试的亲密事，对方可以当场决定做不做",
+"用嘴解开指定对象一颗外衣扣子",
+"亲指定对象的胸口，停留三秒",
+"亲指定对象的后颈，停留三秒",
+"用嘴唇沿着指定对象的下颌线慢慢滑到耳垂",
+"脱掉鞋袜，把脚搭在指定对象腿上让他帮你按摩脚一分钟",
+"手从指定对象腰侧慢慢滑到臀部停住",
+"轻咬指定对象的肩膀，留一个轻印",
+"蒙上眼睛，让指定对象牵着你的手放到他选定的位置，范围由他定",
+"和指定对象约定一个只属于今晚的亲密暗号，说出暗号的人要亲对方一下",
+"让指定对象决定接下来十秒亲你哪里，脸、脖子、手背或锁骨，你不许躲",
+"壁咚指定对象后和他舌吻十秒",
+"用手指勾住指定对象的衣领把他拉近，亲他的脖子",
+"让指定对象说一个他的亲密幻想，你复述一遍并告诉他你愿不愿意尝试",
+"当面邀请指定对象散场后单独待一会儿，他可以拒绝，拒绝不许生气",
+"用命令的语气在指定对象耳边说一句让他心跳加速的话",
+"亲指定对象的耳后并在那里种一颗草莓",
+"抱起指定对象贴身转一圈，放下后亲他的脖子",
+"坐到指定对象大腿上双手环住他的脖子，嘴唇贴在他耳边说一句想对他做的事",
+"用手掌慢慢摸过指定对象的背脊线",
+"亲指定对象的小腹，停留三秒",
+"用脚趾轻轻勾住指定对象的脚踝十秒",
+"让指定对象亲手解开你一颗外衣扣子，再亲你的锁骨",
+"背对着坐到指定对象大腿上靠进他怀里，他的手扶在你大腿上十秒",
+"亲指定对象的手指，一根一根慢慢亲",
+"用脚背蹭指定对象的小腿，一路蹭到膝盖",
+"蒙上眼睛品尝指定对象喂你的食物，猜错就和他舌吻十秒",
+"说出你最想在指定对象身上留印记的位置，他同意你就种一颗草莓",
+"和指定对象约定一个今晚有效的亲密惩罚，谁输下一轮谁执行，双方都可以改或拒绝",
+"站着贴身抱住指定对象，双手放在他臀上十秒",
+"让指定对象三选一：用嘴解扣子、亲小腹、蒙眼猜亲吻位置，他选哪个你做哪个"
 ];
 
 /* 喝酒版：只有喝的量，没有文字任务。glasses 是每杯的满杯比例，图形照着画 */
@@ -1015,7 +1199,6 @@ function showPunish(playerIdx,opts){
   var modeLabel=isDrink?"喝酒版":opts._tier==="normal"?"正常版":"成人版 · "+tierName(opts._tier)+"档";
   var who=pname(playerIdx)+" 受罚";
   if(opts.companionIdx!=null&&opts.companionIdx!==playerIdx)who+="，小姐 "+pname(opts.companionIdx)+" 陪同";
-  if(opts.double)who+=isDrink?"（国王牌加倍：量翻倍）":"（国王牌加倍：做两遍或双倍量）";
   var note=isDrink
     ?"量力而行，不许硬撑、不许劝酒。酒一律可用饮料或水代替，未成年和要开车的人请直接用饮料。喝不下就换一条或跳过。"
     :opts._tier==="xhot"
@@ -1064,14 +1247,6 @@ function showPunish(playerIdx,opts){
     if(opts.onDone)opts.onDone(false);
   };
 }
-/* 选人弹窗 */
-function pickPlayer(title,cb){
-  var btns=state.players.map(function(p,i){return '<button data-pick="'+i+'">'+esc(p.name)+'</button>'}).join("");
-  openSheet('<h3>'+esc(title)+'</h3><div class="pick-grid">'+btns+'</div>'+
-    '<div class="sheet-btns"><button class="btn ghost" id="pickCancel">取消</button></div>');
-  $$("[data-pick]").forEach(function(b){b.onclick=function(){var i=+b.dataset.pick;closeSheet();cb(i)}});
-  $("#pickCancel").onclick=closeSheet;
-}
 /* ================= 模式切换 ================= */
 function renderMode(){
   var adult=state.mode==="adult",drink=state.mode==="drink";
@@ -1089,8 +1264,8 @@ function renderMode(){
   banner.innerHTML=adult
     ?"<b>当前惩罚：成人版 · "+tierName(state.adultTier)+"档</b>　仅限成年且全员自愿；涉及接触先征得对方同意，任何人可换一条或跳过。点右上角「成人版」可换档，「正常版」随时切回。"
     :drink
-    ?"<b>当前惩罚：喝酒版</b>　输了只抽喝的量：小半杯、半杯、一杯、分三次小口喝完，弹窗里有酒杯图（容量示意）照着喝。<b>量力而行，酒一律可用饮料或水代替</b>，未成年和要开车的人请用饮料；喝不下可换一条或跳过。点右上角随时切回「正常版」。"
-    :"<b>当前惩罚：正常版</b>　搞笑不伤人，全家都能玩。只想喝酒定输赢，点右上角切「喝酒版」；想玩亲密向，切到「成人版」（需成年且全员自愿，分暧昧、火辣、极辣三档）。";
+    ?"<b>当前惩罚：喝酒版</b>　输了只抽喝的量：小半杯、半杯、一杯、分三次小口喝完，弹窗里有酒杯图照着喝。<b>量力而行，酒一律可用饮料或水代替</b>，未成年和要开车的人请用饮料；喝不下可换一条或跳过。点右上角随时切回「正常版」。"
+    :"<b>当前惩罚：正常版</b>　搞笑不伤人，全家都能玩。只想喝酒定输赢，点右上角切「喝酒版」；想玩亲密向，切到「成人版」。";
   try{renderTod()}catch(e){}
 }
 $("#modeNormalBtn").onclick=function(){
@@ -1110,7 +1285,7 @@ function openDrinkSheet(){
     '<div class="drink-glasses">'+drinkGlassSVG(0.35,0)+drinkGlassSVG(0.5,1)+drinkGlassSVG(1,2)+'</div>'+
     '<div class="drink-cap">容量示意，量力而行</div>'+
     '<p class="sub">喝酒版<b>只有喝的量，没有文字任务</b>：输了随机抽小半杯、半杯、一杯，或分几次小口喝完，也可以邀请一位自愿陪喝，弹窗里用酒杯图显示量。八款游戏共用这一套，弹窗里随时可换一条或跳过。</p>'+
-    (first?'<p class="sub"><b>首次启用请逐项确认（点选打勾）：</b></p><div class="confirm-list">'+
+    (first?'<p class="sub"><b>首次启用请逐项确认：</b></p><div class="confirm-list">'+
       checks.map(function(c,i){return '<button class="confirm-item" data-dcheck="'+i+'"><span class="box"></span>'+c+'</button>'}).join("")+
       '</div>'
     :'<p class="sub"><b>量力而行，不许硬撑、不许劝酒。</b>已成年、不驾车、全员自愿，酒一律可用饮料或水代替；喝不下随时换一条或跳过，不需要理由。</p>')+
@@ -1142,9 +1317,9 @@ function openAdultSheet(){
     '<h3>'+(already?"成人版换一档":"切换到成人版惩罚？")+'</h3>'+
     '<p class="sub">成人版分三档，选一档再确认：</p>'+
     '<div class="tier-pick">'+
-      '<button data-tier="soft"><b>暧昧档</b><span>对视、耳边情话、拥抱、交杯，暧昧但克制（'+PUNISH_ADULT.length+' 条）</span></button>'+
-      '<button data-tier="hot"><b>火辣档</b><span>亲吻、坐大腿、贴身慢舞，真成人聚会尺度（'+PUNISH_HOT.length+' 条）</span></button>'+
-      '<button data-tier="xhot"><b>极辣档</b><span>舌吻、种草莓、脱一件，成人聚会上限尺度（'+PUNISH_XHOT.length+' 条）</span></button>'+
+      '<button data-tier="soft"><b>暧昧档</b><span>对视、耳边情话、拥抱、交杯，暧昧但克制</span></button>'+
+      '<button data-tier="hot"><b>火辣档</b><span>亲吻、坐大腿、贴身慢舞，真成人聚会尺度</span></button>'+
+      '<button data-tier="xhot"><b>极辣档</b><span>舌吻、种草莓、脱一件，成人聚会上限尺度</span></button>'+
     '</div>'+
     '<p class="sub"><b>适龄提示：成人版仅限 18 岁以上、全员自愿时启用。</b>启用前请确认在场所有人都已满 18 岁并且全员自愿；涉及身体接触的条目，必须先得到对方明确同意才能做，对方不同意可降一档。任何人随时可以跳过或换一条，不需要理由。<br><br>'+
     '分享链接不携带成人版状态：别人打开链接默认是正常版，成人版只在这台设备上、由你手动确认后开启。</p>'+
@@ -1168,8 +1343,12 @@ function openAdultSheet(){
 
 /* ================= 导航 ================= */
 var currentView="home";
+var homeScrollY=0; /* 离开首页时的滚动位置，返回时恢复，不强制回顶 */
+if("scrollRestoration" in history)history.scrollRestoration="manual";
 var VIEW_TITLES={home:"聚会游戏合集",xj:"小姐牌",croc:"鳄鱼牙齿",mine:"扫雷",poker:"梦幻炸金花",wd:"谁是卧底",bomb:"数字炸弹",dice:"吹牛骰盅",tod:"真心话大冒险"};
 function go(view){
+  if(view===currentView)return; /* 已在当前页点导航不滚动 */
+  if(currentView==="home")homeScrollY=window.scrollY||window.pageYOffset||0;
   currentView=view;
   ["home","xj","croc","mine","poker","wd","bomb","dice","tod"].forEach(function(v){
     $("#view-"+v).classList.toggle("show",v===view);
@@ -1178,7 +1357,6 @@ function go(view){
   $("#backBtn").classList.toggle("show",view!=="home");
   $("#topTitle").textContent=VIEW_TITLES[view];
   $$("[data-tab]").forEach(function(b){b.classList.toggle("on",b.dataset.tab===view)});
-  window.scrollTo(0,0);
   if(view==="xj"){if(!xj.history.length)xj.drawer=state.turn;renderXj()}
   if(view==="croc"){if(!Object.keys(croc.pressed).length&&!croc.over)croc.player=state.turn;renderCroc()}
   if(view==="mine"){if(!mine.started)mine.player=state.turn;renderMine()}
@@ -1187,14 +1365,40 @@ function go(view){
   if(view==="bomb")renderBomb();
   if(view==="dice")renderDice();
   if(view==="tod")renderTod();
-  if(view==="home")renderHome();
+  if(view==="home"){
+    renderHome();
+    window.scrollTo(0,homeScrollY);
+  }else{
+    window.scrollTo(0,0);
+  }
+  if(typeof updateToTop==="function")updateToTop();
 }
 $$("[data-go]").forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
 $$("[data-tab]").forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
 $("#backBtn").onclick=function(){go("home")};
 
+/* 回到顶部：滚动超过一屏才出现，到顶自动隐藏；首页和各游戏页通用 */
+var toTopBtn=$("#toTopBtn"),toTopTicking=false;
+function updateToTop(){
+  var y=window.scrollY||window.pageYOffset||0;
+  toTopBtn.classList.toggle("show",y>window.innerHeight);
+}
+window.addEventListener("scroll",function(){
+  if(toTopTicking)return;
+  toTopTicking=true;
+  requestAnimationFrame(function(){toTopTicking=false;updateToTop()});
+},{passive:true});
+window.addEventListener("resize",updateToTop);
+toTopBtn.onclick=function(){
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+};
+
 /* ================= 首页渲染 ================= */
 function renderHome(){
+  $("#pcNum").textContent=state.players.length;
+  $("#pcMinus").disabled=state.players.length<=2;
+  $("#pcPlus").disabled=state.players.length>=10;
   $("#homePlayers").innerHTML=state.players.map(function(p,i){
     return '<span class="p-chip'+(i===state.turn?" cur":"")+'">'+(i+1)+". "+esc(p.name)+(i===state.turn?" · 轮到":"")+"</span>";
   }).join("");
@@ -1245,11 +1449,30 @@ function openPlayers(){
 }
 $("#playersBtn").onclick=openPlayers;
 $("#editPlayersBtn").onclick=openPlayers;
+$("#pcRename").onclick=openPlayers;
+function setPlayerCount(delta){
+  var n=state.players.length+delta;
+  if(n<2){toast("至少 2 人");return}
+  if(n>10){toast("最多 10 人");return}
+  if(delta>0){
+    var num=n;
+    while(state.players.some(function(p){return p.name==="玩家"+num}))num++;
+    state.players.push({name:"玩家"+num,score:0});
+  }else{
+    state.players.pop();
+  }
+  if(state.turn>=state.players.length)state.turn=0;
+  save();renderHome();
+  wdReset();diceReset();todReset();bomb.started=false;
+  toast("玩家人数："+state.players.length+" 人");
+}
+$("#pcMinus").onclick=function(){setPlayerCount(-1)};
+$("#pcPlus").onclick=function(){setPlayerCount(1)};
 
 /* ================= 意见反馈 ================= */
 function openFeedback(){
   openSheet(
-    '<h3>意见反馈</h3><p class="sub">写下你的想法（哪个游戏、什么问题、想要什么），点「复制反馈」就能粘贴发给制作者。</p>'+
+    '<h3>意见反馈</h3><p class="sub">写下你的想法，点「复制反馈」就能粘贴发给制作者。</p>'+
     '<textarea class="fb" id="fbText" placeholder="例如：鳄鱼牙齿想加双人对战……"></textarea>'+
     '<div class="sheet-btns"><button class="btn" id="fbCopy">复制反馈</button><button class="btn ghost" id="fbClose">关闭</button></div>'
   );
@@ -1312,29 +1535,29 @@ var XJ_RULES=[
 ["8","厕所牌：留着自己用，之后轮到自己受罚时可免罚一次。"],
 ["9","自罚：抽到的人自己受罚。"],
 ["10","神经病：抽到的人成为「神经病」，谁跟他说话谁受罚，直到下一张 10 交接。"],
-["J","左边受罚：抽到者左手边的人受罚（按名单顺序，左边 = 上一位）。"],
-["Q","右边受罚：抽到者右手边的人受罚（按名单顺序，右边 = 下一位）。"],
+["J","左边受罚：抽到者左手边的人受罚。"],
+["Q","右边受罚：抽到者右手边的人受罚。"],
 ["K","国王牌：第一张 K 由抽到者定一条全场规则；之后再抽到 K，抽到者按规则执行并受罚加倍。"]
 ];
 var RULES={
 xj:'<h3>小姐牌规则</h3><div class="rules-body"><p>2–10 人玩。52 张牌洗匀，按玩家顺序轮流抽一张，翻开后按牌面执行。抽完可重洗再来。当前「小姐」陪同所有受罚者，直到下一张 2 交接。</p>'+
   '<table class="rules">'+XJ_RULES.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("")+"</table>"+
-  '<p>抽到直接定输家的牌（A 指定、9、J、Q、后续 K）会自动弹惩罚；靠现场判定输赢的牌（3 / 4 / 5 / 6 / 7 / 10），玩完点「选输家受罚」选人弹惩罚。</p></div>',
+  '<p>抽到直接定输家的牌会自动弹惩罚；靠现场判定输赢的牌，玩完点「选输家受罚」选人弹惩罚。</p></div>',
 croc:'<h3>鳄鱼牙齿规则</h3><div class="rules-body"><p>2–10 人玩。鳄鱼嘴里上下共 13 颗牙，每局随机藏 1 颗机关牙，中途不会变，咬中只触发一次。玩家按顺序轮流按一颗没按过的牙：</p><ul><li>安全牙会下沉变色，换下一位继续按；</li><li>按到机关牙，鳄鱼合嘴咬人，按的人抽惩罚；</li><li>已按过的牙不能重复按；</li><li>一局结束后点「再来一局」，机关牙重新随机。</li></ul><p>越往后剩的安全牙越少，越刺激。</p></div>',
-mine:'<h3>扫雷规则</h3><div class="rules-body"><p>翻开所有没有雷的格子获胜，踩到雷输。格子上的数字表示它周围 8 格里雷的数量。</p><ul><li><b>简单</b> 9×9 共 10 雷；<b>普通</b> 12×12 共 24 雷。</li><li>首次点击必安全，空格会自动展开一片。</li><li>长按格子插旗，或打开「插旗模式」后点格子插旗；旗子数会从剩余雷数里扣。</li><li><b>单人挑战</b>：踩雷自己受罚。<b>多人轮流</b>（2–10 人）：每人翻一格（插旗不算一手），踩雷的人受罚。</li></ul></div>',
+mine:'<h3>扫雷规则</h3><div class="rules-body"><p>翻开所有没有雷的格子获胜，踩到雷输。格子上的数字表示它周围 8 格里雷的数量。</p><ul><li><b>简单</b> 9×9 共 10 雷；<b>普通</b> 12×12 共 24 雷。</li><li>首次点击必安全，空格会自动展开一片。</li><li>长按格子插旗，或打开「插旗模式」后点格子插旗；旗子数会从剩余雷数里扣。</li><li><b>单人挑战</b>：踩雷自己受罚。<b>多人轮流</b>：每人翻一格，踩雷的人受罚。</li></ul></div>',
 poker:'<h3>梦幻炸金花规则</h3><div class="rules-body">'+
   '<h4>牌型大小</h4><p>豹子 ＞ 顺金 ＞ 金花 ＞ 顺子 ＞ 对子 ＞ 单张。同牌型比点数，花色不分大小；点数完全相同，先比牌 / 先开牌的人输。</p>'+
-  '<p><b>特殊规则：</b>杂色 2、3、5 专吃豹子（只对豹子有效，对其他牌型按单张比）。A、2、3 是最小的顺子，Q、K、A 最大。</p>'+
-  '<h4>多人同屏（2–10 名真人）</h4><p>每人 1000 筹码，每局底注 10，轮流把手机交给当前玩家行动：</p><ul>'+
+  '<p><b>特殊规则：</b>杂色 2、3、5 专吃豹子。A、2、3 是最小的顺子，Q、K、A 最大。</p>'+
+  '<h4>多人同屏</h4><p>每人 1000 筹码，每局底注 10，轮流把手机交给当前玩家行动：</p><ul>'+
   '<li><b>看牌</b>：按住自己的牌面看牌，松手自动盖住。看过牌后跟注付双倍，闷牌跟注付单倍。</li>'+
   '<li><b>跟注</b>：补齐本轮注额；<b>加注</b>：抬高注额，别人要跟更多。</li>'+
-  '<li><b>比牌</b>：看过牌后可选一个对手比大小，输的弃牌（相同点数比牌者输）。</li>'+
-  '<li><b>开牌</b>：全场摊牌排名，最大者拿走奖池，最小者抽惩罚（可关开关）。最多打 4 轮，第 4 轮跟齐自动开牌。</li>'+
+  '<li><b>比牌</b>：看过牌后可选一个对手比大小，输的弃牌。</li>'+
+  '<li><b>开牌</b>：全场摊牌排名，最大者拿走奖池，最小者抽惩罚。最多打 4 轮，第 4 轮跟齐自动开牌。</li>'+
   '<li><b>弃牌</b>：放弃本局，不受惩罚。筹码不够时点「补码」补到 1000。</li></ul></div>',
-wd:'<h3>谁是卧底规则</h3><div class="rules-body"><p>3–10 人玩。系统随机发词：平民拿到同一个词，卧底拿到一个相近但不同的词（7 人以上可选 2 名卧底；可选加入 1 名白板，白板没有词、全靠听）。</p><ul><li>轮流把手机交给每位玩家，<b>按住看自己的词，松手盖住</b>，别让别人看见。</li><li>每轮按顺序发言，用一句话描述自己的词，不能直接说出词，也别说得太明显。</li><li>发言完投票，点选最像卧底的人确认出局，出局者身份当场公布。</li><li>卧底全部出局，平民胜；场上只剩 2 人且卧底还在，卧底胜。输方依次抽惩罚。</li></ul><p>卧底要装平民混过去，平民既要抓卧底、又不能把词说漏给卧底听。</p></div>',
-bomb:'<h3>数字炸弹规则</h3><div class="rules-body"><p>2–10 人玩。系统在选定范围（1–50 / 1–100 / 1–200）里随机藏一个炸弹数字，玩家按顺序轮流猜：</p><ul><li>猜小了，范围下限抬到你的数字 +1；猜大了，范围上限降到你的数字 −1。</li><li>只能猜当前范围内的整数，范围会越收越窄。</li><li>猜中炸弹数字的人受罚；范围只剩一个数时，轮到的人只能猜中。</li></ul><p>猜中间最稳，贴边猜最容易把下家逼进死角。</p></div>',
-dice:'<h3>吹牛骰盅规则</h3><div class="rules-body"><p>2–10 人玩，每人 5 颗骰子。轮流按住看自己的骰子记住点数，然后按顺序叫数：</p><ul><li><b>叫数</b>「几个几点」指全场所有骰子加起来至少有几个该点数。首叫至少叫到人数个；之后叫数必须递增：个数比上家多，或个数相同、点数更大。</li><li><b>飞</b>：1 点是万能点，可以当任何点数（但叫 1 时只算 1）。<b>斋</b>：1 点只算 1，不万能。开局前选好，全局不变。</li><li>轮到你时如果觉得上家在吹牛，点<b>开盅</b>：全场该点数达到叫数，叫数成立、开盅者输；达不到，叫数者输。输家抽惩罚。</li><li>叫数时可以按住偷看自己的骰子，松手盖住。</li></ul></div>',
-tod:'<h3>真心话大冒险规则</h3><div class="rules-body"><p>2–10 人玩。点「转盘抽人」随机选一位（也可以直接点名字指定），被选中的人选真心话或大冒险：</p><ul><li><b>正常版</b>：正常向题库，真心话和大冒险各 40 多条。</li><li><b>成人版</b>：换成成人向暧昧题库，仅限成年且全员自愿；涉及接触先征得对方同意，可换一条、可跳过。</li><li><b>喝酒版</b>：真心话照常，大冒险改为抽喝的量（酒杯图显示，容量示意），可用饮料代替。</li><li>拒绝回答或做不到，就抽当前版本的惩罚；换一条不罚。</li></ul></div>'
+wd:'<h3>谁是卧底规则</h3><div class="rules-body"><p>3–10 人玩。系统随机发词：平民拿到同一个词，卧底拿到一个相近但不同的词。</p><ul><li>轮流把手机交给每位玩家，<b>按住看自己的词，松手盖住</b>，别让别人看见。</li><li>每轮按顺序发言，用一句话描述自己的词，不能直接说出词，也别说得太明显。</li><li>发言完点「发言完毕，开始投票」，商量好直接点最像卧底的人名字出局，出局者身份当场公布。</li><li>卧底全部出局，平民胜；场上只剩 2 人且卧底还在，卧底胜。输方依次抽惩罚。</li></ul><p>卧底要装平民混过去，平民既要抓卧底、又不能把词说漏给卧底听。</p></div>',
+bomb:'<h3>数字炸弹规则</h3><div class="rules-body"><p>2–10 人玩。系统在选定范围里随机藏一个炸弹数字，玩家按顺序轮流猜：</p><ul><li>猜小了，范围下限抬到你的数字 +1；猜大了，范围上限降到你的数字 −1。</li><li>只能猜当前范围内的整数，范围会越收越窄。</li><li>猜中炸弹数字的人受罚；范围只剩一个数时，轮到的人只能猜中。</li></ul><p>猜中间最稳，贴边猜最容易把下家逼进死角。</p></div>',
+dice:'<h3>吹牛骰盅规则</h3><div class="rules-body"><p>2–10 人玩，每人 5 颗骰子。轮流按住看自己的骰子记住点数，然后按顺序叫数：</p><ul><li><b>叫数</b>「几个几点」指全场所有骰子加起来至少有几个该点数。首叫至少叫到人数个；之后叫数必须递增：个数比上家多，或个数相同、点数更大。</li><li><b>飞</b>：1 点是万能点，可以当任何点数。<b>斋</b>：1 点只算 1，不万能。开局前选好，全局不变。</li><li>轮到你时如果觉得上家在吹牛，点<b>开盅</b>：全场该点数达到叫数，叫数成立、开盅者输；达不到，叫数者输。输家抽惩罚。</li><li>叫数时可以按住偷看自己的骰子，松手盖住。</li></ul></div>',
+tod:'<h3>真心话大冒险规则</h3><div class="rules-body"><p>2–10 人玩。点「转盘抽人」随机选一位，被选中的人选真心话或大冒险：</p><ul><li><b>正常版</b>：正常向题库，真心话和大冒险各 40 多条。</li><li><b>成人版</b>：换成成人向暧昧题库，仅限成年且全员自愿；涉及接触先征得对方同意，可换一条、可跳过。</li><li><b>喝酒版</b>：真心话照常，大冒险改为抽喝的量，可用饮料代替。</li><li>拒绝回答或做不到，就抽当前版本的惩罚；换一条不罚。</li></ul></div>'
 };
 function openRules(key){
   openSheet(RULES[key]+CREDIT_HTML+'<div class="sheet-btns"><button class="btn" id="rulesClose">知道了</button></div>');
@@ -1343,8 +1566,8 @@ function openRules(key){
 $$("[data-rules]").forEach(function(b){b.onclick=function(){openRules(b.dataset.rules)}});
 $("#aboutBtn").onclick=function(){
   openSheet('<h3>关于聚会游戏合集</h3><div class="rules-body">'+
-    '<p>八款聚会游戏：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险，共用一套惩罚系统。底部导航放常用四款，其余从首页进入。</p>'+
-     '<h4>惩罚版本</h4><p><b>正常版</b>搞笑不伤人；<b>喝酒版</b>只有喝的量（小半杯到分三次小口喝完，弹窗有酒杯图，容量示意），首次启用需确认已成年、不驾车、全员自愿；量力而行、可用饮料或水代替，陪喝只邀请自愿者，不勉强；<b>成人版</b>分暧昧、火辣、极辣三档（点右上角「成人版」选档或换档），<b>仅限 18 岁以上、全员自愿</b>时启用。涉及身体接触的条目必须先得到对方明确同意，任何人随时可跳过或换一条，不需要理由。右上角随时切换，各游戏页都能看到当前版本。</p>'+
+    '<p>八款聚会游戏：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险，共用一套惩罚系统。底部导航有首页和八款游戏共九个入口，点哪个进哪个。</p>'+
+     '<h4>惩罚版本</h4><p><b>正常版</b>搞笑不伤人；<b>喝酒版</b>只有喝的量，首次启用需确认已成年、不驾车、全员自愿；量力而行、可用饮料或水代替，陪喝只邀请自愿者，不勉强；<b>成人版</b>分暧昧、火辣、极辣三档，<b>仅限 18 岁以上、全员自愿</b>时启用。涉及身体接触的条目必须先得到对方明确同意，任何人随时可跳过或换一条，不需要理由。右上角随时切换，各游戏页都能看到当前版本。</p>'+
     '<p>分享链接不携带成人版状态：别人打开链接默认是正常版，成人版只在开启它的那台设备上生效，且需手动确认后才开启。</p>'+
     '<h4>记分</h4><p>惩罚弹窗点「完成」才计入记分板；换一条、跳过不计分。玩家、模式、记分保存在这台设备上。</p>'+
     '<h4>隐私与免责</h4><p>玩家名字、记分和惩罚模式只存在本机浏览器里，不上传、不收集个人信息，换设备不会同步。意见反馈只是把你写的内容复制成文本，由你自己决定发给谁，本页不会替你发送。聚会游戏请量力而行，喝酒类惩罚一律可用饮料代替，不劝酒、不硬撑。</p>'+
@@ -1371,10 +1594,10 @@ function cardHTML(c,size){
 function cardBackHTML(size){return '<div class="pcard back '+(size||"")+'"></div>'}
 
 /* ================= 小姐牌 ================= */
-var xj={deck:[],drawer:0,miss:-1,neuro:-1,camera:-1,kingRule:"",kingCount:0,toilet:{},history:[],last:null,busy:false};
+var xj={deck:[],drawer:0,miss:-1,neuro:-1,camera:-1,kingCount:0,toilet:{},history:[],last:null,busy:false};
 function xjReset(){
   xj.deck=makeDeck();xj.drawer=state.turn;xj.miss=-1;xj.neuro=-1;xj.camera=-1;
-  xj.kingRule="";xj.kingCount=0;xj.toilet={};xj.history=[];xj.last=null;xj.busy=false;
+  xj.kingCount=0;xj.toilet={};xj.history=[];xj.last=null;xj.busy=false;
   state.players.forEach(function(_,i){xj.toilet[i]=0});
   $("#xjFlip").classList.remove("flipped");
   $("#xjCardCap").textContent="还没抽牌";
@@ -1394,9 +1617,8 @@ function renderXj(){
   var stats='<span class="stat hl">轮到 <b>'+esc(pname(xj.drawer))+'</b> 抽牌</span>'+
     '<span class="stat">剩余 <b>'+left+'</b> 张</span>'+
     '<span class="stat">小姐 <b>'+(xj.miss>=0?esc(pname(xj.miss)):"暂无")+'</b></span>';
-  if(xj.neuro>=0)stats+='<span class="stat">神经病 <b>'+esc(pname(xj.neuro))+'</b>（别跟他说话）</span>';
-  if(xj.camera>=0)stats+='<span class="stat">照相机 <b>'+esc(pname(xj.camera))+'</b>（喊定格的人）</span>';
-  if(xj.kingRule)stats+='<span class="stat">国王规则：<b>'+esc(xj.kingRule)+'</b></span>';
+  if(xj.neuro>=0)stats+='<span class="stat">神经病 <b>'+esc(pname(xj.neuro))+'</b></span>';
+  if(xj.camera>=0)stats+='<span class="stat">照相机 <b>'+esc(pname(xj.camera))+'</b></span>';
   var toiletHolders=state.players.map(function(p,i){return xj.toilet[i]>0?p.name+"×"+xj.toilet[i]:null}).filter(Boolean);
   if(toiletHolders.length)stats+='<span class="stat">厕所牌：<b>'+esc(toiletHolders.join("、"))+'</b></span>';
   $("#xjStatus").innerHTML=stats;
@@ -1413,12 +1635,7 @@ function renderXj(){
     act.innerHTML='<button class="btn pink" id="xjDraw" style="font-size:17px;padding:13px 30px">'+esc(pname(xj.drawer))+' 抽牌</button>'+
       '<button class="btn ghost" id="xjReshuffle2">重洗</button>';
     $("#xjDraw").onclick=xjDraw;
-    $("#xjReshuffle2").onclick=function(){
-      openSheet('<h3>重洗牌堆？</h3><p class="sub">小姐、神经病、国王规则和厕所牌都会重置，记分保留。</p>'+
-      '<div class="sheet-btns"><button class="btn" id="xjReYes">重洗</button><button class="btn ghost" id="xjReNo">取消</button></div>');
-      $("#xjReYes").onclick=function(){closeSheet();xjReset();toast("已重洗，"+curName()+" 先抽")};
-      $("#xjReNo").onclick=closeSheet;
-    };
+    $("#xjReshuffle2").onclick=function(){xjReset();toast("已重洗，"+curName()+" 先抽")};
   }
 }
 function xjCallout(html,extraBtns){
@@ -1433,11 +1650,15 @@ function xjCallout(html,extraBtns){
   var rb=$("#xjReshuffle");if(rb)rb.onclick=xjReset;
 }
 function xjLoserBtn(label){
-  return '<button class="btn" id="xjPickLoser">'+(label||"选输家受罚")+'</button>';
+  /* 现场判定一步到位：直接点输家名字就受罚，不再开选人弹窗 */
+  return '<div class="loser-pick"><div class="lp-label">'+(label||"谁输了？直接点他受罚")+'</div><div class="chip-row">'+
+    state.players.map(function(p,i){return '<button class="p-chip" data-xjloser="'+i+'">'+esc(p.name)+'</button>'}).join("")+
+    '</div></div>';
 }
 function bindXjLoser(){
-  var b=$("#xjPickLoser");if(!b)return;
-  b.onclick=function(){pickPlayer("谁输了？选他受罚",function(i){xjPunish(i)})};
+  $$("[data-xjloser]").forEach(function(b){
+    b.onclick=function(){xjPunish(+b.dataset.xjloser)};
+  });
 }
 function xjDraw(){
   if(xj.busy||!xj.deck.length)return;
@@ -1469,7 +1690,7 @@ function xjDraw(){
         "。之后谁受罚，小姐都陪同一起做，直到下一张 2 交接。");
       renderXjStatsOnly();
     }else if(r===2){
-      xjCallout("<b>3 · 逛三园</b><br>"+esc(pname(drawer))+" 起头：「动物园（植物园/水果园）里有什么？」轮流接词，接不上或重复的人受罚。",xjLoserBtn());
+      xjCallout("<b>3 · 逛三园</b><br>"+esc(pname(drawer))+" 起头：「动物园里有什么？」轮流接词，接不上或重复的人受罚。",xjLoserBtn());
       bindXjLoser();
     }else if(r===3){
       xjCallout("<b>4 · 摸鼻子</b><br>"+esc(pname(drawer))+" 悄悄摸鼻子，其他人赶紧跟着摸，最后一个摸到的人受罚。",xjLoserBtn());
@@ -1493,7 +1714,7 @@ function xjDraw(){
       xjCallout("<b>6 · 柳树扭</b><br>"+esc(pname(drawer))+" 先说「1 棵柳树扭 1 扭」并扭 1 下，下一位 2 棵扭 2 下，依次加下去，说错或扭错的人受罚。",xjLoserBtn());
       bindXjLoser();
     }else if(r===6){
-      xjCallout("<b>7 · 逢 7 过</b><br>从 "+esc(pname(drawer))+" 开始报数：1、2、3……遇到 7 和 7 的倍数（7、14、21…）要喊「过」，喊错的人受罚。",xjLoserBtn());
+      xjCallout("<b>7 · 逢 7 过</b><br>从 "+esc(pname(drawer))+" 开始报数：1、2、3……遇到 7 和 7 的倍数要喊「过」，喊错的人受罚。",xjLoserBtn());
       bindXjLoser();
     }else if(r===7){
       xj.toilet[drawer]=(xj.toilet[drawer]||0)+1;
@@ -1518,21 +1739,10 @@ function xjDraw(){
     }else if(r===12){
       xj.kingCount++;
       if(xj.kingCount===1){
-        xjCallout("<b>K · 国王牌</b><br>"+esc(pname(drawer))+" 是国王，定一条全场规则（比如：说话前先拍手）。");
-        setTimeout(function(){
-          openSheet('<h3>国王定规则</h3><p class="sub">'+esc(pname(drawer))+' 定一条全场都要遵守的规则，之后再抽到 K 的人要执行并受罚加倍。</p>'+
-            '<div class="name-row"><input id="kingInput" maxlength="30" placeholder="例如：说话前先拍一下手"></div>'+
-            '<div class="sheet-btns"><button class="btn pink" id="kingSave">就这条</button></div>');
-          $("#kingSave").onclick=function(){
-            xj.kingRule=$("#kingInput").value.trim()||"说话前先拍一下手";
-            closeSheet();renderXjStatsOnly();
-            $("#xjCallout").innerHTML="<b>K · 国王牌</b><br>国王规则已定：<b>"+esc(xj.kingRule)+"</b>，全场遵守！";
-            toast("国王规则："+xj.kingRule);
-          };
-        },450);
+        xjCallout("<b>K · 国王牌</b><br>"+esc(pname(drawer))+" 是国王，当场口头定一条全场规则，大家记住并遵守。");
       }else{
-        xjCallout("<b>K · 国王牌（第 "+xj.kingCount+" 张）</b><br>"+esc(pname(drawer))+
-          " 执行国王规则「"+esc(xj.kingRule||"（未定）")+"」，并受罚加倍。");
+        xjCallout("<b>K · 国王牌</b><br>"+esc(pname(drawer))+
+          " 执行国王刚定的规则，并受罚加倍。");
         setTimeout(function(){xjPunish(drawer,true)},450);
       }
     }
@@ -1541,7 +1751,7 @@ function xjDraw(){
   renderXjStatsOnly();
 }
 function renderXjStatsOnly(){
-  /* 只刷新状态条和历史，不动操作按钮（避免冲掉选输家按钮） */
+  /* 只刷新状态条和历史，不动操作按钮 */
   var keepActions=$("#xjActions").innerHTML;
   var keepCallout=$("#xjCallout").innerHTML;
   var keepDisplay=$("#xjCallout").style.display;
@@ -1756,7 +1966,7 @@ function renderMine(){
     '<span class="stat">剩余雷 <b>'+(mine.mines-mine.flags)+'</b></span>'+
     '<span class="stat">用时 <b>'+mine.seconds+'</b> 秒</span>'+stateTxt;
   var ft=$("#flagToggle");
-  ft.textContent="插旗模式："+(mine.flagMode?"开（点格插旗）":"关");
+  ft.textContent="插旗模式："+(mine.flagMode?"开":"关");
   ft.classList.toggle("on",mine.flagMode);
 }
 function mineToggleFlag(r,c){
@@ -1797,13 +2007,8 @@ function mineClick(r,c){
     mine.over=true;mine.won=true;clearInterval(mine.timer);
     mine.flags=mine.mines;
     renderMine();
-    setTimeout(function(){
-      openSheet('<h3>扫雷成功！</h3><p class="sub">'+esc(pname(clicker))+' 用时 '+mine.seconds+' 秒，把 '+
-        mine.mines+' 颗雷全避开了'+(mine.mode==="multi"?"，最后一手是他点的":"")+'。不用受罚，换个难度或重开再来。</p>'+
-        '<div class="sheet-btns"><button class="btn green" id="mineWinAgain">再来一局</button><button class="btn ghost" id="mineWinClose">先看看棋盘</button></div>');
-      $("#mineWinAgain").onclick=function(){closeSheet();mineReset()};
-      $("#mineWinClose").onclick=closeSheet;
-    },400);
+    vibrate([60,40,60]);
+    toast("扫雷成功！用时 "+mine.seconds+" 秒，不用受罚。点「重开一局」再来");
     return;
   }
   if(mine.mode==="multi"){
@@ -1867,12 +2072,12 @@ function compareHands(a,b){
 }
 function handName(cards){
   var e=evalHand(cards);
-  if(e.special)return "235（专吃豹子）";
+  if(e.special)return "235";
   var top=e.tie[0]===14?"A":e.tie[0]===13?"K":e.tie[0]===12?"Q":e.tie[0]===11?"J":e.tie[0];
   return CAT_NAMES[e.cat]+" · "+top+" 大";
 }
 
-/* ================= 炸金花：多人同屏（2–10 名真人） ================= */
+/* ================= 炸金花：多人同屏 ================= */
 var pk={hand:null,dealer:-1,count:3,comparePicking:false};
 function pkLog(msg){
   if(!pk.hand)return;
@@ -1916,7 +2121,7 @@ function pkRanked(openerIdx){
   return pkActive().slice().sort(function(a,b){
     var cmp=compareHands(b.cards,a.cards);
     if(cmp!==0)return cmp;
-    if(a.idx===openerIdx)return 1;  /* 完全相同，先开牌者靠后（输） */
+    if(a.idx===openerIdx)return 1;  /* 完全相同，先开牌者靠后 */
     if(b.idx===openerIdx)return -1;
     return a.idx-b.idx;
   });
@@ -1926,7 +2131,7 @@ function pkFinish(winnerIdx,reason){
   h.over=true;h.winner=winnerIdx;h.peeking=false;
   var w=h.players[winnerIdx];
   w.chips+=h.pot;state.pkChips[winnerIdx]=w.chips;save();
-  pkLog(w.name+" 赢下奖池 "+h.pot+"（"+reason+"）");
+  pkLog(w.name+" 赢下奖池 "+h.pot);
   h.pot=0;
   renderPoker();
   if(h.showdown&&state.pkPunish&&h.loser>=0&&h.loser!==winnerIdx){
@@ -1951,7 +2156,7 @@ function pkAdvance(){
     h.round++;h.base=10;
     active.forEach(function(p){p.committed=0;p.acted=false});
     h.turn=active[0].idx;
-    pkLog("第 "+h.round+" 轮开始，注额重置为 10（看过牌的跟注 20）。轮到 "+h.players[h.turn].name+"。");
+    pkLog("第 "+h.round+" 轮开始，注额重置为 10。轮到 "+h.players[h.turn].name+"。");
     renderPoker();return;
   }
   var t=h.turn,n=h.players.length;
@@ -1966,7 +2171,7 @@ function pkAct(action,arg){
   pk.comparePicking=false;
   if(action==="call"){
     var amt=pkPay(me,pkToCall(me),true);me.acted=true;
-    pkLog(me.name+(amt===0?" 过牌（已跟齐）":" 跟注 "+amt)+(me.chips===0?"，全下了":""));
+    pkLog(me.name+(amt===0?" 过牌":" 跟注 "+amt)+(me.chips===0?"，全下了":""));
   }else if(action==="raise"){
     h.base+=arg;
     var pay=pkPay(me,pkToCall(me),true);me.acted=true;
@@ -2031,7 +2236,7 @@ function renderPoker(){
     $("#pkMyHand").textContent=handName(h.players[h.winner].cards);
   }else{
     $("#pkMyName").textContent="请把手机交给 "+cur.name;
-    $("#pkMyChips").textContent="筹码 "+cur.chips+(cur.seen?" · 已看牌（跟注双倍）":" · 闷牌（跟注单倍）");
+    $("#pkMyChips").textContent="筹码 "+cur.chips+(cur.seen?" · 已看牌":" · 闷牌");
     $("#pkMyCards").innerHTML=cur.cards.map(function(c){
       return h.peeking?cardHTML(c,"small"):cardBackHTML("small");
     }).join("");
@@ -2054,7 +2259,7 @@ function renderPoker(){
   for(var k=0;k<pk.count;k++)if(state.pkChips[k]<10)needRebuy=true;
   if(!h||h.over){
     ctl+='<button class="btn pink" id="pkDeal" style="font-size:16px;padding:12px 28px">'+(h?"再来一局":"发牌开始")+'</button>';
-    if(needRebuy)ctl+='<button class="btn green" id="pkRebuy">补码（补到 1000）</button>';
+    if(needRebuy)ctl+='<button class="btn green" id="pkRebuy">补码</button>';
   }else if(pk.comparePicking){
     ctl+='<span style="font-weight:700;align-self:center">'+esc(cur.name)+' 选比牌对象：</span>';
     pkActive().filter(function(p){return p.idx!==cur.idx}).forEach(function(p){
@@ -2095,8 +2300,8 @@ function pkPeek(show){
   var cur=h.players[h.turn];if(cur.folded)return;
   if(show&&!cur.seen){
     cur.seen=true;
-    pkLog(cur.name+" 看牌了（之后跟注双倍）");
-    $("#pkMyChips").textContent="筹码 "+cur.chips+" · 已看牌（跟注双倍）";
+    pkLog(cur.name+" 看牌了");
+    $("#pkMyChips").textContent="筹码 "+cur.chips+" · 已看牌";
     var cmp=$("#pkCompare"),op=$("#pkOpen");
     if(cmp)cmp.disabled=false;
     if(op)op.disabled=false;
@@ -2129,7 +2334,7 @@ $("#pkCountMinus").onclick=function(){
 $("#pkCountPlus").onclick=function(){
   if(pk.hand&&!pk.hand.over){toast("本局结束后再改人数");return}
   if(pk.count>=10){toast("最多 10 人");return}
-  if(pk.count>=state.players.length){toast("先去玩家设置里加人（最多 10 人）");return}
+  if(pk.count>=state.players.length){toast("先去玩家设置里加人");return}
   pk.count++;pk.hand=null;renderPoker();
 };
 
@@ -2164,7 +2369,7 @@ function needPlayers(min,gameName){
 /* ================= 谁是卧底 ================= */
 var WD_PAIRS=[["豆浆","牛奶"],["饺子","包子"],["口红","唇膏"],["钢琴","电子琴"],["婚纱","礼服"],["眉毛","胡须"],["辣椒","芥末"],["金鱼","鲤鱼"],["牛奶","酸奶"],["面包","蛋糕"],["咖啡","奶茶"],["火锅","麻辣烫"],["啤酒","白酒"],["西瓜","哈密瓜"],["葡萄","提子"],["草莓","樱桃"],["香蕉","芭蕉"],["橙子","橘子"],["柠檬","柚子"],["土豆","红薯"],["黄瓜","丝瓜"],["白菜","生菜"],["猪肉","牛肉"],["鸡蛋","鸭蛋"],["米饭","面条"],["馒头","花卷"],["汤圆","元宵"],["冰淇淋","雪糕"],["巧克力","糖果"],["饼干","薯片"],["花生","瓜子"],["核桃","杏仁"],["狮子","老虎"],["熊猫","考拉"],["兔子","仓鼠"],["乌龟","螃蟹"],["蝴蝶","蜜蜂"],["蚊子","苍蝇"],["鲨鱼","鲸鱼"],["企鹅","海豹"],["手机","平板电脑"],["电脑","电视"],["相机","摄像机"],["耳机","音箱"],["手表","闹钟"],["眼镜","墨镜"],["雨伞","雨衣"],["帽子","围巾"],["袜子","手套"],["皮鞋","运动鞋"],["背包","手提包"],["钥匙","门卡"],["牙刷","牙膏"],["毛巾","浴巾"],["枕头","被子"],["沙发","椅子"],["冰箱","空调"],["洗衣机","烘干机"],["电梯","扶梯"],["自行车","电动车"],["汽车","摩托车"],["火车","高铁"],["飞机","直升机"],["轮船","游艇"],["老师","校长"],["医生","护士"],["警察","保安"],["厨师","服务员"],["歌手","演员"],["画家","摄影师"],["游泳","潜水"],["跑步","竞走"],["篮球","足球"],["乒乓球","羽毛球"],["滑雪","滑冰"],["瑜伽","太极"],["春节","元宵节"],["中秋节","端午节"],["生日","纪念日"],["婚礼","订婚宴"],["考试","面试"],["旅行","出差"],["大海","湖泊"],["高山","丘陵"],["沙漠","草原"],["森林","竹林"],["太阳","月亮"],["星星","流星"],["下雨","下雪"],["台风","暴雨"],["小说","漫画"],["电影","电视剧"],["音乐","舞蹈"],["书法","绘画"],["筷子","勺子"],["碗","盘子"],["床","沙发床"],["风扇","空调扇"]];
 var wd={phase:"setup",spyCount:1,blankOn:false,pair:null,roles:[],alive:[],peekIdx:0,peeked:false,
-  speakOrder:[],speakPos:0,round:1,voteSel:-1,winner:"",losers:[],lastOut:-1,punished:false,deck:[]};
+  speakOrder:[],round:1,winner:"",losers:[],lastOut:-1,punished:false,deck:[]};
 function wdReset(){wd.phase="setup";wd.pair=null;wd.roles=[];wd.alive=[];wd.winner="";wd.losers=[];wd.lastOut=-1;wd.punished=false;renderWd()}
 function wdAliveIdx(){var a=[];wd.alive.forEach(function(v,i){if(v)a.push(i)});return a}
 function wdStart(){
@@ -2180,7 +2385,7 @@ function wdStart(){
   for(var s=0;s<spies;s++)wd.roles[order[s]]="spy";
   if(wd.blankOn&&n-spies>=3)wd.roles[order[spies]]="blank";
   wd.alive=state.players.map(function(){return true});
-  wd.peekIdx=0;wd.peeked=false;wd.round=1;wd.voteSel=-1;wd.winner="";wd.losers=[];wd.lastOut=-1;wd.punished=false;
+  wd.peekIdx=0;wd.peeked=false;wd.round=1;wd.winner="";wd.losers=[];wd.lastOut=-1;wd.punished=false;
   wd.phase="peek";renderWd();
 }
 function wdWordFor(i){
@@ -2191,7 +2396,7 @@ function wdBeginSpeak(startIdx){
   var alive=wdAliveIdx(),pos=alive.indexOf(startIdx);
   if(pos<0)pos=0;
   wd.speakOrder=alive.slice(pos).concat(alive.slice(0,pos));
-  wd.speakPos=0;wd.phase="speak";renderWd();
+  wd.phase="speak";renderWd();
 }
 function wdCheckEnd(){
   var alive=wdAliveIdx();
@@ -2209,14 +2414,14 @@ function wdCheckEnd(){
   return false;
 }
 function wdEliminate(i){
-  wd.alive[i]=false;wd.lastOut=i;wd.voteSel=-1;
+  wd.alive[i]=false;wd.lastOut=i;
   vibrate(60);
   var roleName=wd.roles[i]==="spy"?"卧底":wd.roles[i]==="blank"?"白板":"平民";
   var over=wdCheckEnd();
   if(over)wd.phase="over";
   renderWd();
   openSheet('<h3>'+esc(pname(i))+' 出局</h3><p class="sub">他的身份是：<b>'+roleName+'</b>'+
-    (wd.roles[i]==="blank"?"（没有词，全靠听）":"，词是「"+esc(wdWordFor(i))+"」")+'。</p>'+
+    (wd.roles[i]==="blank"?"":"，词是「"+esc(wdWordFor(i))+"」")+'。</p>'+
     (over?'<p class="sub"><b>'+esc(wd.winner)+'</b><br>平民词「'+esc(wd.pair[0])+'」 · 卧底词「'+esc(wd.pair[1])+'」<br>输方：'+wd.losers.map(pname).map(esc).join("、")+'，依次抽惩罚。</p>'
          :'<p class="sub">还剩 '+wdAliveIdx().length+' 人，卧底还在场上。进入第 '+(wd.round+1)+' 轮发言。</p>')+
     '<div class="sheet-btns"><button class="btn pink" id="wdOutOk">'+(over?"输方抽惩罚":"继续下一轮")+'</button></div>');
@@ -2241,8 +2446,8 @@ function renderWd(){
       '<p class="hint" style="margin:10px 0">每人拿到一个词，卧底的词和大家不一样。轮流描述、投票揪出卧底，卧底潜伏到只剩 2 人就赢。'+(n<3?"<br><b>至少 3 人才能玩，先去玩家设置加人。</b>":"")+'</p>'+
       '<div class="seg-row"><span style="font-weight:700;font-size:14px">卧底人数</span><div class="seg" id="wdSpySeg">'+
       '<button data-spy="1" class="'+(wd.spyCount===1?"on":"")+'">1 名</button>'+
-      '<button data-spy="2" class="'+(wd.spyCount===2?"on":"")+'"'+(can2?"":" disabled")+'>2 名'+(can2?"":"（7 人以上）")+'</button></div></div>'+
-      '<div class="switch-row"><span>加入白板（没词，靠听）</span><button class="switch'+(wd.blankOn?" on":"")+'" id="wdBlankSwitch" aria-label="白板开关"></button></div>'+
+      '<button data-spy="2" class="'+(wd.spyCount===2?"on":"")+'"'+(can2?"":" disabled")+'>2 名</button></div></div>'+
+      '<div class="switch-row"><span>加入白板</span><button class="switch'+(wd.blankOn?" on":"")+'" id="wdBlankSwitch" aria-label="白板开关"></button></div>'+
       '<div class="action-row"><button class="btn pink" id="wdStart" style="font-size:17px;padding:13px 32px">发词开始</button></div></div>';
     $$("#wdSpySeg button").forEach(function(b){b.onclick=function(){wd.spyCount=+b.dataset.spy;renderWd()}});
     $("#wdBlankSwitch").onclick=function(){wd.blankOn=!wd.blankOn;renderWd()};
@@ -2254,7 +2459,7 @@ function renderWd(){
     '<span class="stat">卧底 '+wd.roles.filter(function(r){return r==="spy"}).length+' 名'+(wd.roles.indexOf("blank")>=0?" · 有白板":"")+'</span>';
   if(wd.phase==="peek"){
     var i=wd.peekIdx;
-    main.innerHTML='<p class="hint">把手机交给 <b>'+esc(pname(i))+'</b>（第 '+(i+1)+' / '+n+' 位），其他人别偷看。</p>'+
+    main.innerHTML='<p class="hint">把手机交给 <b>'+esc(pname(i))+'</b>，其他人别偷看。</p>'+
       '<div class="hold-zone" id="wdHold" role="button" tabindex="0" aria-label="按住看词，松手盖住"><div class="stage-cap" style="font-size:13px;color:var(--muted);font-weight:700">'+esc(pname(i))+' 的词</div>'+
       '<div class="hz-word" id="wdWord">按住看词</div><div class="hint">按住显示，松手盖住。记住后别说出来。</div></div>'+
       '<div class="action-row"><button class="btn" id="wdPeekNext" '+(wd.peeked?"":"disabled")+'>'+(i+1<n?"看完了，下一位":"都看完了，开始发言")+'</button>'+
@@ -2274,37 +2479,28 @@ function renderWd(){
     return;
   }
   if(wd.phase==="speak"){
-    var cur=wd.speakOrder[wd.speakPos];
     var rows=wd.speakOrder.map(function(idx,pos){
-      return '<div class="speak-row'+(pos===wd.speakPos?" cur":"")+'"><span>'+(pos+1)+'. '+esc(pname(idx))+'</span>'+
-        '<span class="tag">'+(pos<wd.speakPos?"已发言":pos===wd.speakPos?"正在发言":"待发言")+'</span></div>';
+      return '<div class="speak-row"><span>'+(pos+1)+'. '+esc(pname(idx))+'</span></div>';
     }).join("");
-    var outRows=wd.alive.map(function(v,idx){return v?"":'<div class="speak-row out"><span>'+esc(pname(idx))+'</span><span class="tag">已出局 · '+(wd.roles[idx]==="spy"?"卧底":wd.roles[idx]==="blank"?"白板":"平民")+'</span></div>'}).join("");
-    main.innerHTML='<div class="big-stage"><div class="stage-cap">轮到发言</div><div class="big-word">'+esc(pname(cur))+'</div>'+
-      '<p class="hint">用一句话描述你的词：不能直接说出词，也别说得太明显让卧底听出来。</p></div>'+
-      '<div class="speak-list">'+rows+outRows+'</div>'+
-      '<div class="action-row">'+
-      (wd.speakPos+1<wd.speakOrder.length?'<button class="btn" id="wdSpeakNext">发言完了，下一位</button>':'<button class="btn pink" id="wdToVote">都发言完了，开始投票</button>')+
-      (wd.speakPos+1<wd.speakOrder.length?'<button class="btn ghost" id="wdToVote2">直接投票</button>':"")+
-      '<button class="btn ghost" id="wdQuit">重开</button></div>';
-    var nb=$("#wdSpeakNext");if(nb)nb.onclick=function(){wd.speakPos++;renderWd()};
-    var vb=$("#wdToVote")||$("#wdToVote2");if(vb)vb.onclick=function(){wd.phase="vote";wd.voteSel=-1;renderWd()};
-    var vb2=$("#wdToVote2");if(vb2&&vb2!==vb)vb2.onclick=function(){wd.phase="vote";wd.voteSel=-1;renderWd()};
+    main.innerHTML='<div class="big-stage"><div class="stage-cap">本轮发言顺序</div>'+
+      '<p class="hint" style="margin-top:10px">按下面顺序轮流发言，每人用一句话描述你的词：不能直接说出词，也别说得太明显让卧底听出来。</p>'+
+      '<div class="speak-list">'+rows+'</div>'+
+      '<div class="action-row"><button class="btn pink" id="wdToVote" style="font-size:17px;padding:14px 32px">发言完毕，开始投票</button>'+
+      '<button class="btn ghost" id="wdQuit">重开</button></div></div>';
+    $("#wdToVote").onclick=function(){wd.phase="vote";renderWd()};
     $("#wdQuit").onclick=wdReset;
     return;
   }
   if(wd.phase==="vote"){
     var btns=state.players.map(function(p,idx){
       if(!wd.alive[idx])return '<button class="out" disabled>'+esc(p.name)+'<span class="sub">已出局</span></button>';
-      return '<button data-vote="'+idx+'" class="'+(wd.voteSel===idx?"sel":"")+'">'+esc(p.name)+'</button>';
+      return '<button data-vote="'+idx+'">'+esc(p.name)+'</button>';
     }).join("");
     main.innerHTML='<div class="big-stage"><div class="stage-cap">投票出局</div>'+
-      '<p class="hint" style="margin-top:8px">大家商量好谁最像卧底，点选他，再确认出局。平票就再发言一轮或现场决定。</p>'+
+      '<p class="hint" style="margin-top:8px">大家商量好谁最像卧底，直接点他的名字出局。平票就再发言一轮或现场决定。</p>'+
       '<div class="player-grid">'+btns+'</div>'+
-      '<div class="action-row"><button class="btn danger" id="wdVoteOk" '+(wd.voteSel<0?"disabled":"")+'>确认出局'+(wd.voteSel>=0?"："+esc(pname(wd.voteSel)):"")+'</button>'+
-      '<button class="btn ghost" id="wdBackSpeak">再发言一轮</button></div></div>';
-    $$("[data-vote]").forEach(function(b){b.onclick=function(){wd.voteSel=+b.dataset.vote;renderWd()}});
-    $("#wdVoteOk").onclick=function(){if(wd.voteSel>=0)wdEliminate(wd.voteSel)};
+      '<div class="action-row"><button class="btn ghost" id="wdBackSpeak">再发言一轮</button></div></div>';
+    $$("[data-vote]").forEach(function(b){b.onclick=function(){wdEliminate(+b.dataset.vote)}});
     $("#wdBackSpeak").onclick=function(){wd.round++;wdBeginSpeak(alive[0])};
     return;
   }
@@ -2359,11 +2555,7 @@ function renderBomb(){
     (bomb.over?"":'<div class="action-row"><button class="btn ghost" id="bombRestart">重开一局</button></div>')+
     '</div>';
   var again=$("#bombAgain");if(again)again.onclick=bombReset;
-  var rs=$("#bombRestart");if(rs)rs.onclick=function(){
-    openSheet('<h3>重开一局？</h3><p class="sub">炸弹数字会重新随机，当前进度作废。</p><div class="sheet-btns"><button class="btn" id="bombReYes">重开</button><button class="btn ghost" id="bombReNo">取消</button></div>');
-    $("#bombReYes").onclick=function(){closeSheet();bombReset()};
-    $("#bombReNo").onclick=closeSheet;
-  };
+  var rs=$("#bombRestart");if(rs)rs.onclick=function(){bombReset();toast("已重开，炸弹重新藏好了")};
   var guessBtn=$("#bombGuess");
   if(guessBtn){
     var doGuess=function(){
@@ -2437,15 +2629,9 @@ function diceOpen(){
   dice.actual=diceCountFace(bid.face);
   dice.loser=dice.actual>=bid.count?opener:bid.by;
   dice.phase="over";vibrate([60,50,120]);renderDice();
-  var verdict=dice.actual>=bid.count
-    ?"全场真有 "+dice.actual+" 个 "+bid.face+"，叫数成立，开盅的 "+pname(opener)+" 输。"
-    :"全场只有 "+dice.actual+" 个 "+bid.face+"，叫数不成立，叫数的 "+pname(bid.by)+" 输。";
-  openSheet('<h3>开盅！</h3><p class="sub">'+esc(pname(bid.by))+' 叫了 '+bid.count+' 个 '+bid.face+
-    (dice.fly&&bid.face!==1?"（飞：1 点算万能）":"")+'。<br><b>'+esc(verdict)+'</b></p>'+
-    '<div class="sheet-btns"><button class="btn pink" id="dicePunishBtn">'+esc(pname(dice.loser))+' 抽惩罚</button>'+
-    '<button class="btn ghost" id="diceLookBtn">先看全场骰子</button></div>');
-  $("#dicePunishBtn").onclick=function(){closeSheet();showPunish(dice.loser)};
-  $("#diceLookBtn").onclick=closeSheet;
+  /* 结果直接显示在页面上，惩罚弹窗自动跟上，不再多一层确认弹窗 */
+  var loser=dice.loser;
+  setTimeout(function(){if(currentView==="dice"&&dice.phase==="over")showPunish(loser)},1100);
 }
 function renderDice(){
   var main=$("#diceMain"),st=$("#diceStatus"),n=state.players.length;
@@ -2453,11 +2639,11 @@ function renderDice(){
   if(dice.phase==="setup"){
     st.innerHTML='<span class="stat hl">准备开局</span><span class="stat">'+n+' 人 · 每人 5 颗</span><span class="stat">全场共 '+(n*5)+' 颗</span>';
     main.innerHTML='<div class="big-stage"><div class="stage-cap">吹牛骰盅</div>'+
-      '<p class="hint" style="margin:10px 0">每人摇 5 颗骰子藏好，轮流叫「几个几点」（全场一共几个），叫数必须递增。觉得上家吹牛就开盅：叫数成立开盅者输，不成立叫数者输。</p>'+
+      '<p class="hint" style="margin:10px 0">每人摇 5 颗骰子藏好，轮流叫「几个几点」，叫数必须递增。觉得上家吹牛就开盅：叫数成立开盅者输，不成立叫数者输。</p>'+
       '<div class="seg-row"><div class="seg" id="diceFlySeg">'+
-      '<button data-fly="1" class="'+(dice.fly?"on":"")+'">飞（1 点万能）</button>'+
-      '<button data-fly="0" class="'+(!dice.fly?"on":"")+'">斋（1 点不万能）</button></div></div>'+
-      '<p class="hint">飞：1 点可以当任何点数（叫 1 时只算 1）。斋：1 点只算 1。首叫至少叫到人数个。</p>'+
+      '<button data-fly="1" class="'+(dice.fly?"on":"")+'">飞</button>'+
+      '<button data-fly="0" class="'+(!dice.fly?"on":"")+'">斋</button></div></div>'+
+      '<p class="hint">飞：1 点可以当任何点数。斋：1 点只算 1。首叫至少叫到人数个。</p>'+
       '<div class="action-row"><button class="btn pink" id="diceStart" style="font-size:17px;padding:13px 32px">摇骰开始</button></div></div>';
     $$("#diceFlySeg button").forEach(function(b){b.onclick=function(){dice.fly=b.dataset.fly==="1";renderDice()}});
     $("#diceStart").onclick=function(){diceStart()};
@@ -2467,7 +2653,7 @@ function renderDice(){
     (dice.lastBid?'<span class="stat">上家叫 '+dice.lastBid.count+' 个 '+dice.lastBid.face+'</span>':"");
   if(dice.phase==="peek"){
     var i=dice.peekIdx;
-    main.innerHTML='<p class="hint">把手机交给 <b>'+esc(pname(i))+'</b>（第 '+(i+1)+' / '+n+' 位），其他人别偷看。</p>'+
+    main.innerHTML='<p class="hint">把手机交给 <b>'+esc(pname(i))+'</b>，其他人别偷看。</p>'+
       '<div class="hold-zone" id="diceHold" role="button" tabindex="0" aria-label="按住看骰子，松手盖住"><div style="font-size:13px;color:var(--muted);font-weight:700">'+esc(pname(i))+' 的骰子</div>'+
       '<div class="dice-row" id="dicePeekRow"><span class="hint">按住看骰子，松手盖住</span></div></div>'+
       '<div class="action-row"><button class="btn" id="dicePeekNext" '+(dice.peeked?"":"disabled")+'>'+(i+1<n?"记住了，下一位":"都看完了，开始叫数")+'</button>'+
@@ -2493,7 +2679,7 @@ function renderDice(){
     main.innerHTML='<div class="big-stage"><div class="stage-cap">轮到叫数</div><div class="big-word" style="font-size:30px">'+esc(pname(cur))+'</div>'+
       (dice.lastBid
         ?'<p class="hint">上家 '+esc(pname(dice.lastBid.by))+' 叫了 <b>'+dice.lastBid.count+' 个 '+dice.lastBid.face+'</b>。你可以加叫，或开盅验他。</p>'
-        :'<p class="hint">首叫：至少叫 '+n+' 个（人数个），点数随便选。</p>')+
+        :'<p class="hint">首叫：至少叫 '+n+' 个，点数随便选。</p>')+
       '<div class="hold-zone" id="diceHold2" role="button" tabindex="0" aria-label="按住看自己的骰子，松手盖住" style="padding:12px"><div style="font-size:12.5px;color:var(--muted);font-weight:700">按住偷看自己的骰子</div>'+
       '<div class="dice-row" id="dicePeekRow2" style="min-height:44px"><span class="hint">按住显示，松手盖住</span></div></div>'+
       '<div class="count-ctrl" style="margin-top:16px"><button id="bidMinus" aria-label="减少个数">−</button><b>'+dice.bidCount+' 个</b><button id="bidPlus" aria-label="增加个数">＋</button></div>'+
@@ -2535,13 +2721,11 @@ function renderDice(){
     }).join("");
     main.innerHTML='<div class="big-stage"><div class="stage-cap">开盅结果</div>'+
       '<div class="bid-line">'+esc(pname(bid.by))+' 叫 '+bid.count+' 个 '+bid.face+' · 全场实有 '+dice.actual+' 个</div>'+
-      '<p class="hint">'+(dice.actual>=bid.count?"叫数成立，开盅者输。":"叫数不成立，叫数者输。")+'输家：<b>'+esc(pname(dice.loser))+'</b>（金框是算数的骰子）</p>'+
+      '<p class="hint">'+(dice.actual>=bid.count?"叫数成立，开盅者输。":"叫数不成立，叫数者输。")+'输家：<b>'+esc(pname(dice.loser))+'</b></p>'+
       rows+
       '<div class="action-row"><button class="btn pink" id="diceAgain">再来一局</button>'+
-      '<button class="btn" id="dicePunish2">'+esc(pname(dice.loser))+' 抽惩罚</button>'+
       '<button class="btn ghost" id="diceSetup">改设置</button></div></div>';
     $("#diceAgain").onclick=function(){diceStart(dice.loser)};
-    $("#dicePunish2").onclick=function(){showPunish(dice.loser)};
     $("#diceSetup").onclick=diceReset;
   }
 }
@@ -2555,7 +2739,7 @@ var TOD_TRUTH=[
 "你人生中做过最勇敢的一件事是什么？","你最想对过去的自己说一句话是什么？","你的初恋是什么时候的事？现在还有联系吗？",
 "你收到过最奇怪的一份礼物是什么？","你最讨厌别人对你做什么？","你私底下有个什么不为人知的小爱好？",
 "你最近一次心动是因为什么？","如果可以交换人生一天，你想和谁换？","你最怕被别人发现的一件事是什么？",
-"你钱包里（或手机里）现在有多少钱？大概说个数","你最想去但一直没去成的地方是哪里？","你对在场谁的第一印象最离谱？说说当时怎么想的",
+"你钱包里现在有多少钱？大概说个数","你最想去但一直没去成的地方是哪里？","你对在场谁的第一印象最离谱？说说当时怎么想的",
 "你做过最幼稚的一件事是什么？","你最近一次说「没事」其实有事，是什么时候？","你的梦想是什么？小时候的和现在的各说一个",
 "你最受不了自己身上的哪一点？","你有没有偷偷查过谁的朋友圈或动态？","你觉得爱情里最重要的是什么？",
 "你最想感谢但一直没说出口的人是谁？","你上一次大笑到停不下来是因为什么？","你有什么一直瞒着父母的事？挑一件能说的",
@@ -2575,8 +2759,8 @@ var TOD_DARE=[
 "闭眼原地踏步 30 秒，看看偏出去多远","学猫叫并做招财猫动作 10 秒","一口气说出 10 种水果，不许重复不许停",
 "摆出你最丑的表情保持 10 秒拍照存证","接下来三句话都用唱歌的方式说","平板支撑 20 秒，全场一起数秒",
 "深蹲 10 个边蹲边大声报数","俯卧撑 8 个，做不了换靠墙俯卧撑 12 个","唱一句大家都熟的歌的副歌，要带感情",
-"给左边的人捶背 30 秒（对方同意才做）","用非惯用手写自己的名字给大家看","倒着说一句话：大家出题，你把整句倒过来念",
-"选一个合适的联系人发一句「想你了」（自己愿意、确认合适再发，不想发就换一条）","用最夸张的语气把这条大冒险大声朗读一遍",
+"给左边的人捶背 30 秒","用非惯用手写自己的名字给大家看","倒着说一句话：大家出题，你把整句倒过来念",
+"选一个合适的联系人发一句「想你了」","用最夸张的语气把这条大冒险大声朗读一遍",
 "和右边的人石头剪刀布三局两胜，输的人做 5 个深蹲","给今晚的赢家端一杯饮料并鞠躬说「大佬请用」","模仿一种职业表演 30 秒让大家猜",
 "讲一个冷笑话，没人笑就再讲一个","学企鹅走路绕场一圈"];
 var TOD_TRUTH_ADULT=[
@@ -2592,19 +2776,19 @@ var TOD_TRUTH_ADULT=[
 "你觉得牵手、拥抱、亲吻哪个最让你心动？","你有没有偷偷保存过谁的照片？","你最想和喜欢的人一起去哪里旅行？做什么？",
 "你对「暧昧期」最享受的是什么？","如果可以对在场一个人说一句真心话，你想对谁说什么？"];
 var TOD_DARE_ADULT=[
-"和你选的指定对象对视 10 秒，先笑的再来一轮（双方同意）","在指定对象耳边说一句你最撩的话（对方同意才做）",
-"牵指定对象的手一分钟（对方同意才做）","拥抱指定对象 10 秒（对方同意才做）","和指定对象交杯喝一口（酒或饮料自选，对方同意才做）",
-"亲指定对象的脸颊一下（对方同意才做，不同意换一条）","给指定对象按摩肩膀 1 分钟（对方同意才做）",
-"在指定对象耳边轻轻吹一口气（对方同意才做）","用你最性感的声音念一句广告词","对指定对象做一个飞吻，再眨一下眼",
-"和指定对象贴脸自拍一张（对方同意才做）","用电影里撩人的眼神看指定对象 10 秒","在指定对象耳边从 1 数到 10，声音越来越轻（对方同意才做）",
-"和指定对象鼻尖碰鼻尖 5 秒（对方同意才做）","用手指在指定对象手心写一个字，让他猜（对方同意才做）",
-"和指定对象靠着肩坐一分钟（对方同意才做）","对指定对象跳 10 秒慢舞，可以保持距离（接触需对方同意）",
-"和指定对象额头贴额头 10 秒（对方同意才做）","用嘴唇轻碰指定对象的手背一下（对方同意才做）",
+"和你选的指定对象对视 10 秒，先笑的再来一轮","在指定对象耳边说一句你最撩的话",
+"牵指定对象的手一分钟","拥抱指定对象 10 秒","和指定对象交杯喝一口",
+"亲指定对象的脸颊一下","给指定对象按摩肩膀 1 分钟",
+"在指定对象耳边轻轻吹一口气","用你最性感的声音念一句广告词","对指定对象做一个飞吻，再眨一下眼",
+"和指定对象贴脸自拍一张","用电影里撩人的眼神看指定对象 10 秒","在指定对象耳边从 1 数到 10，声音越来越轻",
+"和指定对象鼻尖碰鼻尖 5 秒","用手指在指定对象手心写一个字，让他猜",
+"和指定对象靠着肩坐一分钟","对指定对象跳 10 秒慢舞，可以保持距离",
+"和指定对象额头贴额头 10 秒","用嘴唇轻碰指定对象的手背一下",
 "用最撩人的语气，叫指定对象的名字三遍","用气声把这条大冒险慢慢朗读一遍，读给指定对象听","对指定对象抛三次媚眼，一次比一次夸张",
-"和指定对象背靠背坐 30 秒（对方同意才做）","对指定对象撒娇求原谅，直到他说「原谅你了」为止","帮指定对象整理衣领和头发，动作要慢（对方同意才做）",
-"和指定对象一起比心拍照一张（对方同意才做）","让指定对象喂你喝一口，你不许用手（对方同意才做）",
-"贴着指定对象的耳朵说一句情话（对方同意才做）","解开自己一颗纽扣，或脱一件外衣 / 配饰（只到外衣和配饰为止）",
-"摆一个性感姿势拍照留念（自己愿意才拍）","和指定对象十指相扣 30 秒（对方同意才做）",
+"和指定对象背靠背坐 30 秒","对指定对象撒娇求原谅，直到他说「原谅你了」为止","帮指定对象整理衣领和头发，动作要慢",
+"和指定对象一起比心拍照一张","让指定对象喂你喝一口，你不许用手",
+"贴着指定对象的耳朵说一句情话","解开自己一颗纽扣，或脱一件外衣 / 配饰",
+"摆一个性感姿势拍照留念","和指定对象十指相扣 30 秒",
 "说一句你最想听对方对你说的话，要看着他说"];
 var tod={phase:"idle",who:-1,type:"",question:null,rolling:false,decks:{},qMode:"normal"};
 function todPool(type){
@@ -2653,7 +2837,7 @@ function renderTod(){
   }
   if(tod.phase==="choose"){
     main.innerHTML='<div class="big-stage"><div class="stage-cap">命运选中了</div><div class="big-word">'+esc(pname(tod.who))+'</div>'+
-      '<p class="hint">选一个：说真心话，还是做大冒险？'+(state.mode==="drink"?"（喝酒版大冒险 = 抽喝的量）":"")+'</p>'+
+      '<p class="hint">选一个：说真心话，还是做大冒险？</p>'+
       '<div class="action-row"><button class="btn pink" id="todTruth" style="font-size:17px;padding:14px 30px">真心话</button>'+
       '<button class="btn" id="todDare" style="font-size:17px;padding:14px 30px">大冒险</button></div>'+
       '<div class="action-row"><button class="btn ghost" id="todRepick">换个人</button></div></div>';
