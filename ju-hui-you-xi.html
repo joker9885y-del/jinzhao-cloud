@@ -172,65 +172,29 @@ input,textarea,select{font:inherit;color:var(--ink)}
 table.rules{width:100%;border-collapse:collapse;font-size:14.5px}
 table.rules td{padding:7px 6px;border-bottom:1px dashed var(--line);vertical-align:top;line-height:1.5}
 table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-size:16px}
-/* ---------- croc ---------- */
-.croc-stage{max-width:560px;margin:6px auto 0;padding:8px 0 0}
-.croc-head{position:relative;height:330px}
-@media(max-width:420px){.croc-head{height:300px}}
-.croc-body{
-  position:absolute;left:0;right:0;bottom:0;height:118px;border-radius:26px 60px 26px 26px;
-  background:linear-gradient(180deg,#3da35d,#2b7a45);
+/* ---------- croc (SVG 几何重画：铰链在后端 78,212，闭合线 y=212) ---------- */
+.croc-stage{max-width:560px;margin:2px auto 0}
+.croc-head{position:relative}
+#crocSvg{width:100%;height:auto;display:block}
+.croc-eye-g{transform-box:fill-box;transform-origin:center;transition:transform .2s}
+.croc-head.bite .croc-eye-g{transform:scaleY(.16)}
+.tooth-shape{
+  fill:url(#toothGrad);stroke:#c9bc92;stroke-width:2;stroke-linejoin:round;
+  transition:transform .25s ease,fill .25s ease;
 }
-.croc-body::after{content:"";position:absolute;left:14px;right:40px;bottom:14px;height:52px;border-radius:20px;
-  background:repeating-linear-gradient(90deg,rgba(255,255,255,.20) 0 14px,transparent 14px 28px),linear-gradient(180deg,#cfe8a8,#a8cf7e)}
-.croc-eye{position:absolute;left:52px;bottom:216px;width:56px;height:56px;border-radius:50%;
-  background:radial-gradient(circle at 38% 34%,#fff 0 16%,#17301f 17% 42%,#f4c542 43% 68%,#2b7a45 69% 100%);
-  border:5px solid #2b7a45;z-index:5;transition:transform .25s}
-.croc-head.bite .croc-eye{transform:scaleY(.25)}
-.croc-brow{position:absolute;left:44px;bottom:258px;width:72px;height:24px;border-radius:50% 50% 0 0;background:#2b7a45;z-index:4}
-.croc-spikes{position:absolute;left:8px;bottom:6px;display:flex;gap:7px;z-index:2;opacity:.55}
-.croc-spikes i{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:22px solid #1f5c33;display:block}
-.jaw-upper{
-  position:absolute;left:0;right:0;bottom:118px;height:118px;z-index:3;
-  transform-origin:26px 96px;transition:transform .38s cubic-bezier(.5,-0.2,.3,1.3);
-}
-.croc-head.bite .jaw-upper{transform:rotate(13.5deg)}
-.snout{
-  position:absolute;left:0;right:0;top:0;height:82px;border-radius:30px 90px 34px 18px;
-  background:linear-gradient(180deg,#46b06a,#2f8a4e);
-  box-shadow:inset 0 -14px 0 rgba(0,0,0,.12);
-}
-.snout::before{content:"";position:absolute;right:34px;top:20px;width:15px;height:15px;border-radius:50%;background:#1f5c33;box-shadow:-26px 3px 0 #1f5c33}
-.snout::after{content:"";position:absolute;left:26px;right:60px;top:12px;height:34px;border-radius:20px;
-  background:radial-gradient(circle at 12% 50%,rgba(0,0,0,.14) 0 9px,transparent 10px),
-             radial-gradient(circle at 34% 38%,rgba(0,0,0,.14) 0 9px,transparent 10px),
-             radial-gradient(circle at 56% 52%,rgba(0,0,0,.14) 0 9px,transparent 10px),
-             radial-gradient(circle at 78% 40%,rgba(0,0,0,.14) 0 9px,transparent 10px)}
-.mouth-cavity{
-  position:absolute;left:16px;right:12px;bottom:104px;height:104px;border-radius:14px 60px 20px 14px;z-index:1;
-  background:radial-gradient(ellipse at 70% 60%,#8e2438,#5c1224 75%);
-}
-.tongue{position:absolute;left:60px;right:70px;bottom:106px;height:34px;border-radius:50%;background:#d95d78;z-index:2;opacity:.9}
-.teeth-row{position:absolute;left:30px;right:26px;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
-.teeth-row .tooth{pointer-events:auto}
-.teeth-upper{top:74px}
-.teeth-lower{bottom:112px;left:52px;right:48px}
-.tooth{
-  width:42px;height:56px;flex:none;padding:0;position:relative;
-  transition:transform .22s,opacity .22s;
-}
-@media(max-width:420px){.tooth{width:37px;height:50px}}
-.tooth i{
-  display:block;width:100%;height:100%;background:linear-gradient(180deg,#fffdf4,#e8e0c8);
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
-}
-.teeth-upper .tooth i{clip-path:polygon(6% 0,94% 0,72% 62%,50% 100%,28% 62%)}
-.teeth-lower .tooth i{clip-path:polygon(6% 100%,94% 100%,72% 38%,50% 0,28% 38%);background:linear-gradient(0deg,#fffdf4,#e8e0c8)}
-.teeth-upper .tooth.pressed{transform:translateY(-30px) scaleY(.45);opacity:.55}
-.teeth-lower .tooth.pressed{transform:translateY(30px) scaleY(.45);opacity:.55}
-.tooth.trap-hit i{background:linear-gradient(180deg,#ffd9de,#ff8fa0)}
-.tooth:disabled{opacity:1;cursor:default}
+.tooth-shape.pressed{fill:#8fae97;stroke:#68836e}
+.tooth-shape.trap-hit{fill:#ff8296;stroke:#d93b4e}
+.tooth-hit{fill:rgba(255,255,255,0);stroke:none;cursor:pointer;outline:none}
+.tooth-hit:focus-visible{fill:rgba(108,75,216,.28)}
+.tooth-hit.disabled{cursor:default;pointer-events:none}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .croc-head.shaking{animation:shake .45s}
+.tier-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.tier-pick button{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:13px 10px;text-align:left;min-height:64px}
+.tier-pick button b{display:block;font-size:16.5px;margin-bottom:3px}
+.tier-pick button span{font-size:12.5px;color:var(--muted);line-height:1.5;display:block}
+.tier-pick button.on{border-color:var(--accent2);background:rgba(229,72,140,.1)}
+.tier-pick button.on b{color:var(--accent2)}
 /* ---------- mines ---------- */
 .mine-board{display:grid;gap:3px;max-width:500px;margin:0 auto;width:100%}
 .mine-cell{
@@ -284,7 +248,7 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
 .chip-stack{display:flex;justify-content:center;gap:5px;margin-top:6px}
 .chip-stack i{width:26px;height:26px;border-radius:50%;border:3.5px dashed #fff;display:block}
 .my-zone{text-align:center;position:relative;padding-top:8px}
-.my-cards{display:flex;gap:10px;justify-content:center;margin:8px 0 4px;cursor:pointer}
+.my-cards{display:flex;gap:10px;justify-content:center;margin:8px 0 4px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .my-cards .pcard{transition:transform .2s}
 .my-cards:active .pcard{transform:translateY(-4px)}
 .pk-controls{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:14px 0 4px}
@@ -296,10 +260,20 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .switch.on{background:var(--accent2)}
 .switch.on::after{left:25px}
-.rank-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed var(--line)}
+.rank-row{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.seats.many{gap:6px}
+.seats.many .seat{padding:7px 3px;border-radius:13px}
+.seats.many .s-name{font-size:12.5px}
+.seats.many .s-chips{font-size:11.5px}
+.seats.many .s-state{font-size:10.5px}
+.seats.many .seat-cards{gap:3px}
+.seats.many .pcard.mini{width:24px;height:34px;border-radius:5px}
+.seats.many .pcard.mini .corner{font-size:8px}
+.seats.many .pcard.mini .pip{font-size:12px}
+.seats.many .pcard.back{border-width:3px}
 .rank-row:last-child{border-bottom:none}
 .rank-row .r-cards{display:flex;gap:4px}
-.rank-row .r-name{font-weight:800;flex:1}
+.rank-row .r-name{font-weight:800;flex:1;min-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hold-zone{
   border:2px dashed var(--accent);border-radius:18px;padding:20px 14px;text-align:center;
   background:var(--card);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;
@@ -419,7 +393,7 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
       <button class="game-card gc-poker" data-go="poker">
         <svg class="g-ico" viewBox="0 0 48 48" fill="none"><circle cx="17" cy="30" r="12" fill="#e5488c" stroke="#fff" stroke-width="3.4" stroke-dasharray="5 4"/><circle cx="32" cy="20" r="12" fill="#ffd166" stroke="#fff" stroke-width="3.4" stroke-dasharray="5 4"/><path d="M32 14l1.8 3.8 4.2.6-3 3 .7 4.1-3.7-2-3.7 2 .7-4.1-3-3 4.2-.6Z" fill="#7b3fd4"/></svg>
         <h2>梦幻炸金花</h2>
-        <p>星空牌桌打 AI，也能多人同屏轮流看牌比大小</p>
+        <p>2–10 名真人同屏，轮流按住看牌，下注比牌最小者受罚</p>
       </button>
     </div>
 
@@ -429,7 +403,7 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
         <button class="btn small ghost" id="editPlayersBtn">设置玩家</button>
       </h3>
       <div class="chip-row" id="homePlayers"></div>
-      <p class="hint" style="text-align:left;margin:10px 0 0">2–8 人，可改名字；各游戏按这个顺序轮流。玩家、模式和记分都保存在这台设备上，刷新不丢。</p>
+      <p class="hint" style="text-align:left;margin:10px 0 0">2–10 人，可改名字；各游戏按这个顺序轮流。玩家、模式和记分都保存在这台设备上，刷新不丢。</p>
     </div>
 
     <div class="panel">
@@ -485,17 +459,54 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
     <div class="status-bar" id="crocStatus"></div>
     <div class="croc-stage">
       <div class="croc-head" id="crocHead">
-        <div class="croc-spikes"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="mouth-cavity"></div>
-        <div class="tongue"></div>
-        <div class="croc-body"></div>
-        <div class="teeth-row teeth-lower" id="teethLower"></div>
-        <div class="jaw-upper" id="jawUpper">
-          <div class="snout"></div>
-          <div class="teeth-row teeth-upper" id="teethUpper"></div>
-        </div>
-        <div class="croc-brow"></div>
-        <div class="croc-eye"></div>
+        <svg id="crocSvg" viewBox="0 0 560 340" role="img" aria-label="鳄鱼牙齿：点一颗牙，按到机关牙鳄鱼就会合嘴">
+          <defs>
+            <linearGradient id="snoutGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4cb56e"/><stop offset="1" stop-color="#2f8a4e"/>
+            </linearGradient>
+            <linearGradient id="jawGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3da35d"/><stop offset="1" stop-color="#276b3e"/>
+            </linearGradient>
+            <radialGradient id="cavityGrad" cx="0.68" cy="0.72" r="0.85">
+              <stop offset="0" stop-color="#93263c"/><stop offset="1" stop-color="#571020"/>
+            </radialGradient>
+            <linearGradient id="toothGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#e6dcbc"/>
+            </linearGradient>
+          </defs>
+          <!-- 后脑/脸颊：连接上下颌的铰链区 -->
+          <path d="M62 138 L44 168 L60 178 L42 206 L60 216 L46 246 L66 252 Q50 212 62 138 Z" fill="#1f5c33"/>
+          <ellipse cx="90" cy="210" rx="52" ry="80" fill="#2f8a4e"/>
+          <!-- 口腔：三角形顶点随上颌角度由 JS 同步，合嘴时收进闭合线不外露 -->
+          <polygon id="mouthCavity" points="78,212 473,68 518,212" fill="url(#cavityGrad)"/>
+          <ellipse cx="312" cy="207" rx="148" ry="16" fill="#d95d78"/>
+          <!-- 下排牙（牙根埋进下颌，稍后被下颌盖住根部） -->
+          <g id="teethLowerG"></g>
+          <!-- 上颌整体绕后端铰链 (78,212) 开合：眼睛长在头骨凸起内，随头一起动 -->
+          <g id="jawUpper" transform="rotate(-20 78 212)">
+            <g id="teethUpperG"></g>
+            <path d="M58 212 L498 212 Q545 212 542 172 Q538 132 478 124 L242 108 Q206 104 189 84 Q169 57 128 55 Q84 53 66 92 Q52 122 54 168 Q55 196 58 212 Z" fill="url(#snoutGrad)"/>
+            <path d="M214 117 L468 133" stroke="rgba(255,255,255,.32)" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <circle cx="252" cy="144" r="10" fill="rgba(0,0,0,.13)"/>
+            <circle cx="322" cy="136" r="11" fill="rgba(0,0,0,.13)"/>
+            <circle cx="394" cy="144" r="10" fill="rgba(0,0,0,.13)"/>
+            <ellipse cx="464" cy="147" rx="7" ry="5" fill="#1f5c33"/>
+            <ellipse cx="493" cy="153" rx="7" ry="5" fill="#1f5c33"/>
+            <g class="croc-eye-g">
+              <circle cx="118" cy="103" r="26" fill="#f4c542" stroke="#1f5c33" stroke-width="5"/>
+              <ellipse cx="118" cy="103" rx="9" ry="15" fill="#17301f"/>
+              <circle cx="110" cy="94" r="5" fill="#fff"/>
+            </g>
+            <path d="M87 85 Q118 66 149 85" stroke="#1f5c33" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <g id="teethUpperHit"></g>
+          </g>
+          <!-- 下颌：上缘即闭合线 y=212，盖住上牙尖与下牙根，合嘴不穿模 -->
+          <path d="M60 212 L492 212 Q540 212 542 248 Q544 300 486 308 L118 308 Q58 308 50 262 Q44 226 60 212 Z" fill="url(#jawGrad)"/>
+          <rect x="92" y="254" width="386" height="36" rx="18" fill="#b9dc96" opacity="0.75"/>
+          <path d="M140 256v32M196 256v32M252 256v32M308 256v32M364 256v32M420 256v32" stroke="rgba(255,255,255,.4)" stroke-width="7"/>
+          <g id="teethLowerHit"></g>
+          <g id="teethTrapOverlay"></g>
+        </svg>
       </div>
     </div>
     <p class="hint" id="crocHint">轮流按一颗牙，按到机关牙鳄鱼就会合嘴咬人。</p>
@@ -532,48 +543,38 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
     <div class="g-head"><h2>梦幻炸金花</h2><span class="mode-badge" data-mode-badge></span>
       <button class="btn small ghost" data-rules="poker">规则</button></div>
     <div class="seg-row">
-      <div class="seg" id="pkModeSeg">
-        <button data-pm="ai" class="on">单人打 AI</button>
-        <button data-pm="local">多人同屏</button>
+      <span style="font-weight:700;font-size:14px">真人数</span>
+      <div class="count-ctrl" style="margin:0">
+        <button id="pkCountMinus" aria-label="减少人数">−</button>
+        <b id="pkCount">3 人</b>
+        <button id="pkCountPlus" aria-label="增加人数">＋</button>
       </div>
+      <span style="font-size:12.5px;color:var(--muted)">用玩家名单前几位，改名去玩家设置</span>
     </div>
 
-    <div id="pkAiZone">
-      <div class="poker-table">
-        <div class="seats" id="pkSeats"></div>
-        <div class="pot-zone">
-          <div class="pot-cap">奖 池</div>
-          <div class="pot" id="pkPot">0</div>
-          <div class="chip-stack"><i style="background:#e5488c"></i><i style="background:#ffd166"></i><i style="background:#38a3c7"></i><i style="background:#3ecf82"></i></div>
-          <div style="font-size:13px;opacity:.9;margin-top:6px" id="pkRoundInfo"></div>
-        </div>
-        <div class="my-zone">
-          <div style="font-weight:800" id="pkMyName">你</div>
-          <div style="font-size:13px;color:#ffd166;font-weight:700" id="pkMyChips"></div>
-          <button class="my-cards" id="pkMyCards" aria-label="点按翻开或盖住我的牌" style="width:100%"></button>
-          <div style="font-size:13px;min-height:18px" id="pkMyHand"></div>
-        </div>
+    <div class="poker-table">
+      <div class="seats" id="pkSeats"></div>
+      <div class="pot-zone">
+        <div class="pot-cap">奖 池</div>
+        <div class="pot" id="pkPot">0</div>
+        <div class="chip-stack"><i style="background:#e5488c"></i><i style="background:#ffd166"></i><i style="background:#38a3c7"></i><i style="background:#3ecf82"></i></div>
+        <div style="font-size:13px;opacity:.9;margin-top:6px" id="pkRoundInfo"></div>
       </div>
-      <div class="pk-controls" id="pkControls"></div>
-      <div class="switch-row">
-        <span>输了抽惩罚</span>
-        <button class="switch on" id="pkPunishSwitch" aria-label="输了抽惩罚开关"></button>
-        <span style="color:var(--muted);font-size:12.5px">（弃牌不算）</span>
+      <div class="my-zone">
+        <div style="font-weight:800" id="pkMyName">多人同屏</div>
+        <div style="font-size:13px;color:#ffd166;font-weight:700" id="pkMyChips"></div>
+        <div class="my-cards" id="pkMyCards" role="button" aria-label="按住看牌，松手盖住"></div>
+        <div style="font-size:13px;min-height:18px" id="pkMyHand"></div>
       </div>
-      <div class="pk-log" id="pkLog"></div>
     </div>
-
-    <div id="pkLocalZone" style="display:none">
-      <div class="seg-row">
-        <span style="font-weight:700;font-size:14px">真人数</span>
-        <div class="count-ctrl" style="margin:0">
-          <button id="pkLocalMinus" aria-label="减少人数">−</button>
-          <b id="pkLocalCount">3 人</b>
-          <button id="pkLocalPlus" aria-label="增加人数">＋</button>
-        </div>
-      </div>
-      <div id="pkLocalStage"></div>
+    <div class="pk-controls" id="pkControls"></div>
+    <div class="switch-row">
+      <span>最小者抽惩罚</span>
+      <button class="switch on" id="pkPunishSwitch" aria-label="最小者抽惩罚开关"></button>
+      <span style="color:var(--muted);font-size:12.5px">（弃牌不算）</span>
     </div>
+    <div id="pkRank"></div>
+    <div class="pk-log" id="pkLog"></div>
   </section>
 </main>
 
@@ -619,14 +620,15 @@ var memStore={},storageOK=false;
 try{localStorage.setItem("__juhui_test","1");localStorage.removeItem("__juhui_test");storageOK=true}catch(e){storageOK=false}
 function storeGet(k){try{return storageOK?localStorage.getItem(k):(memStore[k]||null)}catch(e){return memStore[k]||null}}
 function storeSet(k,v){memStore[k]=v;try{if(storageOK)localStorage.setItem(k,v)}catch(e){}}
-var state={players:[{name:"玩家1",score:0},{name:"玩家2",score:0},{name:"玩家3",score:0},{name:"玩家4",score:0}],mode:"normal",turn:0,pkChips:[1000,1000,1000,1000],pkPunish:true};
+var state={players:[{name:"玩家1",score:0},{name:"玩家2",score:0},{name:"玩家3",score:0},{name:"玩家4",score:0}],mode:"normal",adultTier:"soft",turn:0,pkChips:[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000],pkPunish:true};
 try{
   var saved=JSON.parse(storeGet(LS_KEY)||"null");
   if(saved&&saved.players&&saved.players.length>=2){
-    state.players=saved.players.slice(0,8);
+    state.players=saved.players.slice(0,10);
     state.mode=saved.mode==="adult"?"adult":"normal";
+    state.adultTier=(saved.adultTier==="hot"||saved.adultTier==="xhot")?saved.adultTier:"soft";
     state.turn=Math.min(saved.turn||0,state.players.length-1);
-    if(saved.pkChips&&saved.pkChips.length===4)state.pkChips=saved.pkChips;
+    if(saved.pkChips&&saved.pkChips.length)state.pkChips=[0,1,2,3,4,5,6,7,8,9].map(function(i){return typeof saved.pkChips[i]==="number"?saved.pkChips[i]:1000});
     if(typeof saved.pkPunish==="boolean")state.pkPunish=saved.pkPunish;
   }
 }catch(e){}
@@ -738,11 +740,84 @@ var PUNISH_ADULT=[
 "和指定对象一起比心拍照一张（对方同意才做）",
 "指定在场一对人，让他们各做一条正常版惩罚"
 ];
-var punishDecks={normal:[],adult:[]};
-function drawPunishText(){
-  var pool=state.mode==="adult"?PUNISH_ADULT:PUNISH_NORMAL;
-  if(!punishDecks[state.mode].length)punishDecks[state.mode]=shuffle(pool.map(function(_,i){return i}));
-  return pool[punishDecks[state.mode].pop()];
+var PUNISH_HOT=[
+"亲指定对象的脖子、锁骨或耳垂，位置由对方选，停留三秒（对方同意才做）",
+"坐到指定对象大腿上，贴身拥抱十秒（对方同意才做）",
+"贴身和指定对象热舞一分钟，手放在对方腰上（对方同意才做）",
+"用嘴叼着一颗水果或含一口饮料，喂到指定对象嘴边（对方同意才做）",
+"轻咬指定对象的耳垂或下唇一下，咬哪由对方选（对方同意才做）",
+"把手放在指定对象大腿上十秒不动，看着他的眼睛（对方同意才做）",
+"解开指定对象一颗外衣扣子，再慢慢给他系上（对方同意才做，只限外衣）",
+"脱掉自己一件外套披到指定对象身上，贴近帮他整理好领口（对方同意才做）",
+"蒙上眼睛，摸指定对象的脸和脖子猜他是谁（对方同意被摸才做）",
+"壁咚指定对象，鼻尖贴鼻尖、嘴唇停在他唇边三秒不亲（对方同意才做）",
+"按摩指定对象的大腿或腰背一分钟，位置由对方选（对方同意才做）",
+"公主抱指定对象转一圈，或背着他贴身走一圈（对方同意才做）",
+"在指定对象耳边低声说一句最想对他做的事，说完轻吹一下耳朵（对方同意才做）",
+"贴身拥抱指定对象三十秒，感受他的心跳并数出来（对方同意才做）",
+"在指定对象耳边或脖子边留一个口红印或贴纸印记（对方同意才做）",
+"和指定对象额头贴额头、十指相扣，呼吸同步十秒（对方同意才做）",
+"喂指定对象吃东西时故意凑近到他嘴边，停住三秒再喂进去（对方同意才做）",
+"说出指定对象身上最性感的部位，并轻碰一下那个位置（对方同意才做）",
+"亲指定对象的嘴唇一下，停留三秒（对方同意才做）",
+"坐到指定对象大腿上正对着他，双手搭他肩上对视十秒（对方同意才做）",
+"从背后环抱指定对象的腰，下巴搭在他肩上二十秒（对方同意才做）",
+"亲指定对象的手腕内侧，再顺着小臂亲一下（对方同意才做）",
+"在指定对象耳边说一句最撩的话，说完轻咬一下耳垂（对方同意才做）",
+"手掌贴在指定对象腰侧，贴身慢慢晃二十秒（对方同意才做）",
+"解开自己一颗外衣扣子，让指定对象亲手给你系上（对方同意才做，只限外衣）",
+"蒙眼让指定对象喂你一口吃的，猜是什么，猜错亲他脸颊一下（对方同意才做）",
+"和指定对象从两头共咬一颗水果，咬到中间停住对视（对方同意才做）",
+"给指定对象按摩肩颈一分钟，最后在他耳边轻轻吹一口气（对方同意才做）",
+"拉指定对象坐到你大腿上，喂他喝一口（对方同意才做）",
+"贴着指定对象的耳朵，说出最想和他单独去的地方和想做的事（对方同意才做）",
+"亲指定对象的锁骨一下，停留三秒（对方同意才做）",
+"用手指从指定对象手腕慢慢划到手心，再和他十指相扣（对方同意才做）",
+"贴身抱着指定对象，在他耳边从 1 数到 10，声音越来越轻（对方同意才做）",
+"让指定对象三选一：亲脖子、咬耳垂、坐大腿，他选哪个你做哪个（对方同意才做）",
+"脸贴脸蹭指定对象三下，嘴唇擦过他的脸颊（对方同意才做）",
+"在指定对象脖子边轻吹一口气，再亲一下刚才吹过的位置（对方同意才做）"
+];
+var PUNISH_XHOT=[
+"和指定对象舌吻十秒（对方同意才做）",
+"在指定对象脖子或锁骨上种一颗草莓，位置由对方选（对方同意才做）",
+"脱掉自己一件衣服，到内衣为止停，自愿选脱哪件（自己愿意才做）",
+"隔着衣服摸指定对象的腹肌、腰或臀十秒，部位由对方选（对方同意才做）",
+"坐到指定对象大腿上，贴身扭腰十秒（对方同意才做）",
+"嘴对嘴喂指定对象一口饮料（对方同意才做）",
+"蒙上眼睛摸指定对象的身体猜部位，猜错再摸一次，范围由对方划定（对方同意才做）",
+"咬指定对象的锁骨、耳垂或下唇，留一个轻印，位置由对方选（对方同意才做）",
+"贴着指定对象的耳朵模仿喘息声十秒（对方同意才做）",
+"说出自己一个性幻想，指定对象可以指定你讲细一点（不想讲可换一条）",
+"选一位同意的人进小房间独处三分钟，出来不许问发生了什么（对方同意才做）",
+"用脚蹭指定对象的小腿十秒（对方同意才做）",
+"解开指定对象两颗外衣扣子，手贴在他胸口感受心跳（对方同意才做，只限外衣）",
+"贴身和指定对象热舞一分钟，手放在对方臀上（对方同意才做）",
+"亲指定对象的大腿，隔着裤子或裙边，位置由对方选（对方同意才做）",
+"和指定对象交换一件外层衣物，穿到游戏结束（对方同意才做）",
+"在指定对象耳边说一句最露骨的情话（对方同意才做）",
+"坐到指定对象大腿上正对着他贴身拥抱，嘴唇停在他耳边说一句想对他做的事（对方同意才做）",
+"亲吻指定对象的脖子一路到锁骨，停留五秒（对方同意才做）",
+"隔着衣服摸指定对象的大腿十秒，手不许乱动，位置由对方选（对方同意才做）",
+"蒙眼让指定对象亲你的脸、脖子或手背，猜他亲在哪（对方同意才做）",
+"脱掉自己一件外套或上衣给指定对象穿上，再亲他一下，到内衣为止停（对方同意才做）",
+"和指定对象贴身慢舞一分钟，额头相抵，手放在对方腰臀上（对方同意才做）",
+"咬指定对象一根手指，慢慢松口，全程看着他（对方同意才做）",
+"隔着衣服贴在指定对象胸口听心跳三十秒，数出来（对方同意才做）",
+"让指定对象三选一：舌吻、种草莓、坐大腿扭腰，他选哪个你做哪个（对方同意才做）",
+"隔着衣服亲指定对象的腰侧，停留三秒（对方同意才做）",
+"背对着坐到指定对象大腿上，靠进他怀里十秒（对方同意才做）",
+"用嘴唇从指定对象耳垂慢慢滑到脖子边停住（对方同意才做）",
+"说出最想和指定对象尝试的亲密事，对方可以当场决定做不做（对方同意才做）"
+];
+var punishDecks={normal:[],soft:[],hot:[],xhot:[]};
+function punishPool(key){return key==="xhot"?PUNISH_XHOT:key==="hot"?PUNISH_HOT:key==="soft"?PUNISH_ADULT:PUNISH_NORMAL}
+function tierName(t){return t==="xhot"?"极辣":t==="hot"?"火辣":"暧昧"}
+function drawPunishText(key){
+  if(!key)key=state.mode==="adult"?state.adultTier:"normal";
+  var pool=punishPool(key);
+  if(!punishDecks[key].length)punishDecks[key]=shuffle(pool.map(function(_,i){return i}));
+  return pool[punishDecks[key].pop()];
 }
 
 /* ================= 弹窗系统 ================= */
@@ -755,12 +830,17 @@ overlay.addEventListener("click",function(e){if(e.target===overlay&&!overlay.dat
 /* 惩罚弹窗：opts {companionIdx, double, toiletIdx, onDone} */
 function showPunish(playerIdx,opts){
   opts=opts||{};
-  var text=drawPunishText();
-  var modeLabel=state.mode==="adult"?"成人版":"正常版";
+  if(!opts._tier)opts._tier=state.mode==="adult"?state.adultTier:"normal";
+  var text=drawPunishText(opts._tier);
+  var modeLabel=opts._tier==="normal"?"正常版":"成人版 · "+tierName(opts._tier)+"档";
   var who=pname(playerIdx)+" 受罚";
   if(opts.companionIdx!=null&&opts.companionIdx!==playerIdx)who+="，小姐 "+pname(opts.companionIdx)+" 陪同";
   if(opts.double)who+="（国王牌加倍：做两遍或双倍量）";
-  var note=state.mode==="adult"
+  var note=opts._tier==="xhot"
+    ?"极辣档：指定对象由受罚者自己选，每条都必须先得到对方明确同意才能做。对方不同意，点下面降到火辣档；也可以换一条或跳过，任何人都可以拒绝。"
+    :opts._tier==="hot"
+    ?"火辣档：指定对象由受罚者自己选，每条都必须先得到对方明确同意才能做。对方不同意，点下面降到暧昧档；也可以换一条或跳过，任何人都可以拒绝。"
+    :opts._tier==="soft"
     ?"指定对象由受罚者自己选。涉及身体接触的，先征得对方同意；不同意就换一条或跳过，任何人都可以拒绝。"
     :"喝的量力而行，酒和饮料都可以。做不到就换一条，不许硬撑。";
   var hasToilet=opts.toiletIdx!=null&&xj.toilet[opts.toiletIdx]>0;
@@ -772,19 +852,21 @@ function showPunish(playerIdx,opts){
     '<div class="sheet-btns">'+
       '<button class="btn pink" id="pDone">完成</button>'+
       '<button class="btn ghost" id="pSwap">换一条</button>'+
+      (opts._tier==="xhot"?'<button class="btn ghost" id="pDown">对方不同意，降火辣档</button>':opts._tier==="hot"?'<button class="btn ghost" id="pDown">对方不同意，降暧昧档</button>':"")+
       (hasToilet?'<button class="btn ghost" id="pToilet">用厕所牌免罚</button>':"")+
       '<button class="btn ghost" id="pSkip">跳过</button>'+
     '</div>'
   );
   overlay.dataset.lock="1";
   $("#pDone").onclick=function(){
-    state.players[playerIdx].score++;
+    if(state.players[playerIdx])state.players[playerIdx].score++;
     if(opts.companionIdx!=null&&opts.companionIdx!==playerIdx)state.players[opts.companionIdx].score++;
     save();renderHome();
     delete overlay.dataset.lock;closeSheet();toast("记上了："+pname(playerIdx)+" 受罚 +1");
     if(opts.onDone)opts.onDone(true);
   };
   $("#pSwap").onclick=function(){showPunish(playerIdx,opts)};
+  if(opts._tier==="xhot"||opts._tier==="hot")$("#pDown").onclick=function(){opts._tier=opts._tier==="xhot"?"hot":"soft";showPunish(playerIdx,opts)};
   $("#pSkip").onclick=function(){delete overlay.dataset.lock;closeSheet();if(opts.onDone)opts.onDone(false)};
   if(hasToilet)$("#pToilet").onclick=function(){
     xj.toilet[opts.toiletIdx]--;delete overlay.dataset.lock;closeSheet();
@@ -806,34 +888,50 @@ function renderMode(){
   $("#modeNormalBtn").className=adult?"":"on-normal";
   $("#modeAdultBtn").className=adult?"on-adult":"";
   $$("[data-mode-badge]").forEach(function(b){
-    b.textContent=adult?"惩罚：成人版":"惩罚：正常版";
+    b.textContent=adult?("惩罚：成人版·"+tierName(state.adultTier)):"惩罚：正常版";
     b.classList.toggle("adult",adult);
   });
   var banner=$("#modeBanner");
   banner.classList.toggle("adult",adult);
   banner.innerHTML=adult
-    ?"<b>当前惩罚：成人版</b>　暧昧亲密向，仅限成年且全员自愿；涉及接触先征得对方同意，任何人可换一条或跳过。点右上角「正常版」随时切回。"
-    :"<b>当前惩罚：正常版</b>　搞笑不伤人，全家都能玩。想玩暧昧亲密向，点右上角切到「成人版」（需成年且全员自愿）。";
+    ?"<b>当前惩罚：成人版 · "+tierName(state.adultTier)+"档</b>　仅限成年且全员自愿；涉及接触先征得对方同意，任何人可换一条或跳过。点右上角「成人版」可换档，「正常版」随时切回。"
+    :"<b>当前惩罚：正常版</b>　搞笑不伤人，全家都能玩。想玩亲密向，点右上角切到「成人版」（需成年且全员自愿，分暧昧、火辣、极辣三档）。";
 }
 $("#modeNormalBtn").onclick=function(){
   if(state.mode==="normal")return;
   state.mode="normal";save();renderMode();toast("已切回正常版惩罚");
 };
-$("#modeAdultBtn").onclick=function(){
-  if(state.mode==="adult")return;
+$("#modeAdultBtn").onclick=function(){openAdultSheet()};
+function openAdultSheet(){
+  var already=state.mode==="adult";
+  var tier=already?state.adultTier:"soft";
   openSheet(
-    '<h3>切换到成人版惩罚？</h3>'+
-    '<p class="sub">成人版是暧昧亲密向惩罚（对视、耳边情话、拥抱、交杯等）。<br><br>'+
-    '<b>适龄提示：成人版仅限 18 岁以上、全员自愿时启用。</b>启用前请确认在场所有人都已满 18 岁并且全员自愿；涉及身体接触的条目，必须先得到对方明确同意才能做。任何人随时可以跳过或换一条，不需要理由。<br><br>'+
+    '<h3>'+(already?"成人版换一档":"切换到成人版惩罚？")+'</h3>'+
+    '<p class="sub">成人版分三档，选一档再确认：</p>'+
+    '<div class="tier-pick">'+
+      '<button data-tier="soft"><b>暧昧档</b><span>对视、耳边情话、拥抱、交杯，暧昧但克制（'+PUNISH_ADULT.length+' 条）</span></button>'+
+      '<button data-tier="hot"><b>火辣档</b><span>亲吻、坐大腿、贴身慢舞，真成人聚会尺度（'+PUNISH_HOT.length+' 条）</span></button>'+
+      '<button data-tier="xhot"><b>极辣档</b><span>舌吻、种草莓、脱一件，成人聚会上限尺度（'+PUNISH_XHOT.length+' 条）</span></button>'+
+    '</div>'+
+    '<p class="sub"><b>适龄提示：成人版仅限 18 岁以上、全员自愿时启用。</b>启用前请确认在场所有人都已满 18 岁并且全员自愿；涉及身体接触的条目，必须先得到对方明确同意才能做，对方不同意可降一档。任何人随时可以跳过或换一条，不需要理由。<br><br>'+
     '分享链接不携带成人版状态：别人打开链接默认是正常版，成人版只在这台设备上、由你手动确认后开启。</p>'+
     '<div class="sheet-btns">'+
-      '<button class="btn pink" id="adultYes">都成年且自愿，启用</button>'+
-      '<button class="btn ghost" id="adultNo">还是正常版</button>'+
+      '<button class="btn pink" id="adultYes"></button>'+
+      '<button class="btn ghost" id="adultNo">'+(already?"不换了":"还是正常版")+'</button>'+
     '</div>'
   );
-  $("#adultYes").onclick=function(){state.mode="adult";save();renderMode();closeSheet();toast("成人版惩罚已启用")};
+  function paint(){
+    $$("[data-tier]").forEach(function(b){b.classList.toggle("on",b.dataset.tier===tier)});
+    $("#adultYes").textContent=(already?"就用":"都成年且自愿，启用")+tierName(tier)+"档";
+  }
+  $$("[data-tier]").forEach(function(b){b.onclick=function(){tier=b.dataset.tier;paint()}});
+  paint();
+  $("#adultYes").onclick=function(){
+    state.mode="adult";state.adultTier=tier;save();renderMode();closeSheet();
+    toast("成人版惩罚已启用："+tierName(tier)+"档");
+  };
   $("#adultNo").onclick=closeSheet;
-};
+}
 
 /* ================= 导航 ================= */
 var currentView="home";
@@ -885,14 +983,14 @@ function openPlayers(){
       return '<div class="name-row"><label>玩家 '+(i+1)+'</label><input data-name="'+i+'" maxlength="8" value="'+esc(n)+'" placeholder="名字"></div>';
     }).join("");
     openSheet(
-      '<h3>玩家设置</h3><p class="sub">2–8 人，按名单顺序轮流。改名字不影响已有记分。</p>'+
+      '<h3>玩家设置</h3><p class="sub">2–10 人，按名单顺序轮流。改名字不影响已有记分。</p>'+
       '<div class="count-ctrl"><button id="pMinus" aria-label="减少玩家">−</button><b>'+draft.length+' 人</b><button id="pPlus" aria-label="增加玩家">＋</button></div>'+
       rows+
       '<div class="sheet-btns"><button class="btn" id="pSave">保存</button><button class="btn ghost" id="pCancel">取消</button></div>'
     );
     $$("[data-name]").forEach(function(inp){inp.oninput=function(){draft[+inp.dataset.name]=inp.value}});
     $("#pMinus").onclick=function(){if(draft.length>2){draft.pop();draw()}else toast("至少 2 人")};
-    $("#pPlus").onclick=function(){if(draft.length<8){draft.push("玩家"+(draft.length+1));draw()}else toast("最多 8 人")};
+    $("#pPlus").onclick=function(){if(draft.length<10){draft.push("玩家"+(draft.length+1));draw()}else toast("最多 10 人")};
     $("#pCancel").onclick=closeSheet;
     $("#pSave").onclick=function(){
       var old=state.players;
@@ -981,22 +1079,20 @@ var XJ_RULES=[
 ["K","国王牌：第一张 K 由抽到者定一条全场规则；之后再抽到 K，抽到者按规则执行并受罚加倍。"]
 ];
 var RULES={
-xj:'<h3>小姐牌规则</h3><div class="rules-body"><p>52 张牌洗匀，按玩家顺序轮流抽一张，翻开后按牌面执行。抽完可重洗再来。当前「小姐」陪同所有受罚者，直到下一张 2 交接。</p>'+
+xj:'<h3>小姐牌规则</h3><div class="rules-body"><p>2–10 人玩。52 张牌洗匀，按玩家顺序轮流抽一张，翻开后按牌面执行。抽完可重洗再来。当前「小姐」陪同所有受罚者，直到下一张 2 交接。</p>'+
   '<table class="rules">'+XJ_RULES.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("")+"</table>"+
   '<p>抽到直接定输家的牌（A 指定、9、J、Q、后续 K）会自动弹惩罚；靠现场判定输赢的牌（3 / 4 / 5 / 6 / 7 / 10），玩完点「选输家受罚」选人弹惩罚。</p></div>',
-croc:'<h3>鳄鱼牙齿规则</h3><div class="rules-body"><p>鳄鱼嘴里上下共 13 颗牙，每局随机藏 1 颗机关牙，中途不会变，咬中只触发一次。玩家按顺序轮流按一颗没按过的牙：</p><ul><li>安全牙会下沉变色，换下一位继续按；</li><li>按到机关牙，鳄鱼合嘴咬人，按的人抽惩罚；</li><li>已按过的牙不能重复按；</li><li>一局结束后点「再来一局」，机关牙重新随机。</li></ul><p>越往后剩的安全牙越少，越刺激。</p></div>',
-mine:'<h3>扫雷规则</h3><div class="rules-body"><p>翻开所有没有雷的格子获胜，踩到雷输。格子上的数字表示它周围 8 格里雷的数量。</p><ul><li><b>简单</b> 9×9 共 10 雷；<b>普通</b> 12×12 共 24 雷。</li><li>首次点击必安全，空格会自动展开一片。</li><li>长按格子插旗，或打开「插旗模式」后点格子插旗；旗子数会从剩余雷数里扣。</li><li><b>单人挑战</b>：踩雷自己受罚。<b>多人轮流</b>：每人翻一格（插旗不算一手），踩雷的人受罚。</li></ul></div>',
+croc:'<h3>鳄鱼牙齿规则</h3><div class="rules-body"><p>2–10 人玩。鳄鱼嘴里上下共 13 颗牙，每局随机藏 1 颗机关牙，中途不会变，咬中只触发一次。玩家按顺序轮流按一颗没按过的牙：</p><ul><li>安全牙会下沉变色，换下一位继续按；</li><li>按到机关牙，鳄鱼合嘴咬人，按的人抽惩罚；</li><li>已按过的牙不能重复按；</li><li>一局结束后点「再来一局」，机关牙重新随机。</li></ul><p>越往后剩的安全牙越少，越刺激。</p></div>',
+mine:'<h3>扫雷规则</h3><div class="rules-body"><p>翻开所有没有雷的格子获胜，踩到雷输。格子上的数字表示它周围 8 格里雷的数量。</p><ul><li><b>简单</b> 9×9 共 10 雷；<b>普通</b> 12×12 共 24 雷。</li><li>首次点击必安全，空格会自动展开一片。</li><li>长按格子插旗，或打开「插旗模式」后点格子插旗；旗子数会从剩余雷数里扣。</li><li><b>单人挑战</b>：踩雷自己受罚。<b>多人轮流</b>（2–10 人）：每人翻一格（插旗不算一手），踩雷的人受罚。</li></ul></div>',
 poker:'<h3>梦幻炸金花规则</h3><div class="rules-body">'+
   '<h4>牌型大小</h4><p>豹子 ＞ 顺金 ＞ 金花 ＞ 顺子 ＞ 对子 ＞ 单张。同牌型比点数，花色不分大小；点数完全相同，先比牌 / 先开牌的人输。</p>'+
   '<p><b>特殊规则：</b>杂色 2、3、5 专吃豹子（只对豹子有效，对其他牌型按单张比）。A、2、3 是最小的顺子，Q、K、A 最大。</p>'+
-  '<h4>单人打 AI</h4><p>你 + 3 个 AI，每人 1000 筹码，每局底注 10。轮到你时可以：</p><ul>'+
-  '<li><b>看牌</b>：点自己的牌翻开（再点盖住防偷看）。看过牌后跟注要付双倍，闷牌跟注付单倍。</li>'+
+  '<h4>多人同屏（2–10 名真人）</h4><p>每人 1000 筹码，每局底注 10，轮流把手机交给当前玩家行动：</p><ul>'+
+  '<li><b>看牌</b>：按住自己的牌面看牌，松手自动盖住。看过牌后跟注付双倍，闷牌跟注付单倍。</li>'+
   '<li><b>跟注</b>：补齐本轮注额；<b>加注</b>：抬高注额，别人要跟更多。</li>'+
   '<li><b>比牌</b>：看过牌后可选一个对手比大小，输的弃牌（相同点数比牌者输）。</li>'+
-  '<li><b>开牌</b>：全场摊牌，最大者拿走奖池。最多打 4 轮，第 4 轮跟齐自动开牌。</li>'+
-  '<li><b>弃牌</b>：放弃本局，不受惩罚。比牌输或开牌不是最大，抽惩罚（可关开关）。</li>'+
-  '<li>筹码不够时点「补码」每人补 1000。</li></ul>'+
-  '<h4>多人同屏</h4><p>2–6 名真人各发 3 张，轮流按住看自己的牌（松手自动盖住），都看完后一起开牌排名，最小的人抽惩罚。</p></div>'
+  '<li><b>开牌</b>：全场摊牌排名，最大者拿走奖池，最小者抽惩罚（可关开关）。最多打 4 轮，第 4 轮跟齐自动开牌。</li>'+
+  '<li><b>弃牌</b>：放弃本局，不受惩罚。筹码不够时点「补码」补到 1000。</li></ul></div>'
 };
 function openRules(key){
   openSheet(RULES[key]+CREDIT_HTML+'<div class="sheet-btns"><button class="btn" id="rulesClose">知道了</button></div>');
@@ -1006,7 +1102,7 @@ $$("[data-rules]").forEach(function(b){b.onclick=function(){openRules(b.dataset.
 $("#aboutBtn").onclick=function(){
   openSheet('<h3>关于聚会游戏合集</h3><div class="rules-body">'+
     '<p>四款聚会游戏：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花，共用一套惩罚系统。</p>'+
-    '<h4>惩罚两种版本</h4><p><b>正常版</b>搞笑不伤人；<b>成人版</b>暧昧亲密向，<b>仅限 18 岁以上、全员自愿</b>时启用。涉及身体接触的条目必须先得到对方明确同意，任何人随时可跳过或换一条，不需要理由。右上角随时切换，各游戏页都能看到当前版本。</p>'+
+    '<h4>惩罚版本</h4><p><b>正常版</b>搞笑不伤人；<b>成人版</b>分暧昧、火辣、极辣三档（点右上角「成人版」选档或换档），<b>仅限 18 岁以上、全员自愿</b>时启用。涉及身体接触的条目必须先得到对方明确同意，任何人随时可跳过或换一条，不需要理由。右上角随时切换，各游戏页都能看到当前版本。</p>'+
     '<p>分享链接不携带成人版状态：别人打开链接默认是正常版，成人版只在开启它的那台设备上生效，且需手动确认后才开启。</p>'+
     '<h4>记分</h4><p>惩罚弹窗点「完成」才计入记分板；换一条、跳过不计分。玩家、模式、记分保存在这台设备上。</p>'+
     '<h4>隐私与免责</h4><p>玩家名字、记分和惩罚模式只存在本机浏览器里，不上传、不收集个人信息，换设备不会同步。意见反馈只是把你写的内容复制成文本，由你自己决定发给谁，本页不会替你发送。聚会游戏请量力而行，喝酒类惩罚一律可用饮料代替，不劝酒、不硬撑。</p>'+
@@ -1227,21 +1323,84 @@ function rebindXjActions(){
 }
 /* ================= 鳄鱼牙齿 ================= */
 var croc={trap:-1,pressed:{},over:false,player:0,safeLeft:12};
+/* 上颌绕后端铰链 (78,212) 开合；口腔三角形同步跟随，闭合线 y=212 */
+var jawAngle=-20,jawAnim=null;
+function setJaw(deg){
+  jawAngle=deg;
+  $("#jawUpper").setAttribute("transform","rotate("+deg+" 78 212)");
+  var rad=deg*Math.PI/180;
+  var ux=78+420*Math.cos(rad),uy=212+420*Math.sin(rad);
+  $("#mouthCavity").setAttribute("points","78,212 "+ux.toFixed(1)+","+uy.toFixed(1)+" 518,212");
+}
+function animateJaw(to,dur){
+  if(jawAnim)cancelAnimationFrame(jawAnim);
+  var from=jawAngle;
+  if(from===to){setJaw(to);return}
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)dur=1;
+  var t0=null;
+  function step(ts){
+    if(!t0)t0=ts;
+    var k=Math.min(1,(ts-t0)/dur);
+    var e=to>from?k*k:1-Math.pow(1-k,3); /* 合嘴加速咬下，张嘴缓出 */
+    setJaw(from+(to-from)*e);
+    if(k<1)jawAnim=requestAnimationFrame(step);else jawAnim=null;
+  }
+  jawAnim=requestAnimationFrame(step);
+}
 function crocReset(){
   croc.trap=Math.floor(Math.random()*13);
   croc.pressed={};croc.over=false;croc.safeLeft=12;
   croc.player=state.turn;
   $("#crocHead").classList.remove("bite","shaking");
+  animateJaw(-20,340);
   $("#crocHint").textContent="轮流按一颗牙，按到机关牙鳄鱼就会合嘴咬人。";
   renderCroc();
 }
+/* 牙位几何：闭合线 y=212，上牙根 y=196 埋进上颌、下牙根 y=228 埋进下颌，
+   牙尖朝口腔；上下交错半个牙距。已按的牙沿牙轴沉进自己颌骨，只留 7px 灰色牙根。 */
+var UPPER_TEETH=[{x:196,len:30},{x:244,len:34},{x:292,len:38},{x:340,len:42},{x:388,len:44},{x:436,len:46},{x:484,len:46}];
+var LOWER_TEETH=[{x:220,len:34},{x:268,len:38},{x:316,len:40},{x:364,len:42},{x:412,len:42},{x:460,len:42}];
+function toothShapePoints(t,upper){
+  var x=t.x;
+  if(upper)return (x-18)+",196 "+(x+18)+",196 "+(x+8)+","+(212+t.len-8)+" "+x+","+(212+t.len)+" "+(x-8)+","+(212+t.len-8);
+  return (x-18)+",228 "+(x+18)+",228 "+(x+8)+","+(212-t.len+8)+" "+x+","+(212-t.len)+" "+(x-8)+","+(212-t.len+8);
+}
+function toothHitPoints(t,upper){
+  var x=t.x;
+  if(upper)return (x-17)+",210 "+(x+17)+",210 "+(x+7)+","+(212+t.len-7)+" "+x+","+(212+t.len)+" "+(x-7)+","+(212+t.len-7);
+  return (x-17)+",214 "+(x+17)+",214 "+(x+7)+","+(212-t.len+7)+" "+x+","+(212-t.len)+" "+(x-7)+","+(212-t.len+7);
+}
 function renderCroc(){
-  var up="",low="";
-  for(var i=0;i<7;i++)up+='<button class="tooth'+(croc.pressed[i]?" pressed":"")+(croc.over&&i===croc.trap?" trap-hit":"")+'" data-tooth="'+i+'"'+((croc.pressed[i]||croc.over)?" disabled":"")+' aria-label="上排牙 '+(i+1)+'"><i></i></button>';
-  for(var j=0;j<6;j++){var idx=7+j;low+='<button class="tooth'+(croc.pressed[idx]?" pressed":"")+(croc.over&&idx===croc.trap?" trap-hit":"")+'" data-tooth="'+idx+'"'+((croc.pressed[idx]||croc.over)?" disabled":"")+' aria-label="下排牙 '+(j+1)+'"><i></i></button>'}
-  $("#teethUpper").innerHTML=up;
-  $("#teethLower").innerHTML=low;
-  $$("[data-tooth]").forEach(function(b){b.onclick=function(){pressTooth(+b.dataset.tooth)}});
+  var upShape="",upHit="",lowShape="",lowHit="";
+  UPPER_TEETH.forEach(function(t,i){
+    var pressed=!!croc.pressed[i],trap=croc.over&&i===croc.trap,dis=pressed||croc.over;
+    upShape+='<polygon class="tooth-shape'+(pressed?" pressed":"")+(trap?" trap-hit":"")+'" points="'+toothShapePoints(t,true)+'"'+(pressed?' style="transform:translateY(-'+(t.len-7)+'px)"':"")+'/>';
+    upHit+='<polygon class="tooth-hit'+(dis?" disabled":"")+'" data-tooth="'+i+'" points="'+toothHitPoints(t,true)+'" role="button" aria-label="上排牙 '+(i+1)+'"'+(dis?' aria-disabled="true"':' tabindex="0"')+'/>';
+  });
+  LOWER_TEETH.forEach(function(t,j){
+    var idx=7+j,pressed=!!croc.pressed[idx],trap=croc.over&&idx===croc.trap,dis=pressed||croc.over;
+    lowShape+='<polygon class="tooth-shape'+(pressed?" pressed":"")+(trap?" trap-hit":"")+'" points="'+toothShapePoints(t,false)+'"'+(pressed?' style="transform:translateY('+(t.len-7)+'px)"':"")+'/>';
+    lowHit+='<polygon class="tooth-hit'+(dis?" disabled":"")+'" data-tooth="'+idx+'" points="'+toothHitPoints(t,false)+'" role="button" aria-label="下排牙 '+(j+1)+'"'+(dis?' aria-disabled="true"':' tabindex="0"')+'/>';
+  });
+  $("#teethUpperG").innerHTML=upShape;
+  $("#teethUpperHit").innerHTML=upHit;
+  $("#teethLowerG").innerHTML=lowShape;
+  $("#teethLowerHit").innerHTML=lowHit;
+  /* 合嘴后上下颌在 y=212 贴合，牙尖都藏进口腔；机关牙的红色牙尖留在最外层标明咬中位置 */
+  var trapHtml="";
+  if(croc.over){
+    if(croc.trap<7){var tt=UPPER_TEETH[croc.trap];
+      trapHtml='<polygon class="tooth-shape trap-hit" points="'+(tt.x-17)+',212 '+(tt.x+17)+',212 '+(tt.x+7)+','+(212+tt.len-7)+' '+tt.x+','+(212+tt.len)+' '+(tt.x-7)+','+(212+tt.len-7)+'"/>';}
+    else{var lt=LOWER_TEETH[croc.trap-7];
+      trapHtml='<polygon class="tooth-shape trap-hit" points="'+(lt.x-17)+',212 '+(lt.x+17)+',212 '+(lt.x+7)+','+(212-lt.len+7)+' '+lt.x+','+(212-lt.len)+' '+(lt.x-7)+','+(212-lt.len+7)+'"/>';}
+  }
+  $("#teethTrapOverlay").innerHTML=trapHtml;
+  $$("[data-tooth]").forEach(function(b){
+    b.addEventListener("click",function(){pressTooth(+b.dataset.tooth)});
+    b.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();pressTooth(+b.dataset.tooth)}
+    });
+  });
   $("#crocStatus").innerHTML=
     '<span class="stat hl">'+(croc.over?"本局结束":"轮到 <b>"+esc(pname(croc.player))+"</b> 按牙")+'</span>'+
     '<span class="stat">还剩安全牙 <b>'+croc.safeLeft+'</b> 颗</span>'+
@@ -1255,6 +1414,7 @@ function pressTooth(i){
     renderCroc();
     var head=$("#crocHead");
     head.classList.add("bite","shaking");
+    animateJaw(0,240);
     vibrate([120,60,180]);
     $("#crocHint").textContent="咬到了！"+pname(croc.player)+" 按到了机关牙。";
     var loser=croc.player;
@@ -1477,9 +1637,8 @@ function handName(cards){
   return CAT_NAMES[e.cat]+" · "+top+" 大";
 }
 
-/* ================= 炸金花：单人打 AI ================= */
-var AI_NAMES=["小梦","阿星","月亮"];
-var pk={mode:"ai",hand:null,dealer:3,handId:0,comparePicking:false,localCount:3,local:null};
+/* ================= 炸金花：多人同屏（2–10 名真人） ================= */
+var pk={hand:null,dealer:-1,count:3,comparePicking:false};
 function pkLog(msg){
   if(!pk.hand)return;
   pk.hand.log.push(msg);
@@ -1497,173 +1656,111 @@ function pkPay(p,amt,countCommitted){
 function pkActive(){return pk.hand.players.filter(function(p){return !p.folded})}
 function pkSatisfied(p){return p.folded||p.chips===0||(p.acted&&p.committed>=pkRequired(p))}
 function pkNewHand(){
-  if(state.pkChips[0]<10){toast("你的筹码不够底注了，先点补码");renderPoker();return}
-  pk.handId++;pk.comparePicking=false;
+  pk.count=Math.max(2,Math.min(10,state.players.length,pk.count));
+  for(var i=0;i<pk.count;i++){
+    if(state.pkChips[i]<10){toast(pname(i)+" 筹码不够底注，先点补码");renderPoker();return}
+  }
+  pk.comparePicking=false;
   var deck=makeDeck();
   var players=[];
-  for(var i=0;i<4;i++){
-    if(i>0&&state.pkChips[i]<10){state.pkChips[i]+=1000}
+  for(var j=0;j<pk.count;j++){
     players.push({
-      idx:i,name:i===0?"你":AI_NAMES[i-1],isAI:i>0,
+      idx:j,name:pname(j),
       cards:[deck.pop(),deck.pop(),deck.pop()],
-      chips:state.pkChips[i],folded:false,seen:false,committed:0,acted:false
+      chips:state.pkChips[j],folded:false,seen:false,committed:0,acted:false
     });
   }
-  pk.dealer=(pk.dealer+1)%4;
-  pk.hand={players:players,pot:0,base:10,round:1,turn:(pk.dealer+1)%4,over:false,
-           winner:-1,reveal:false,covered:true,log:[],pendingPunish:false,showdown:false};
+  pk.dealer=(pk.dealer+1)%pk.count;
+  pk.hand={players:players,pot:0,base:10,round:1,turn:(pk.dealer+1)%pk.count,
+           over:false,reveal:false,peeking:false,showdown:false,winner:-1,loser:-1,log:[]};
   players.forEach(function(p){pkPay(p,10,false)});
-  pkLog("新一局开始，每人底注 10，奖池 "+pk.hand.pot+"。点自己的牌可以看牌。");
-  save();renderPoker();pkAiLoop();
+  pkLog("新一局："+pk.count+" 人，每人底注 10，奖池 "+pk.hand.pot+"。轮到 "+players[pk.hand.turn].name+"，按住牌面看牌。");
+  save();renderPoker();
+}
+function pkRanked(openerIdx){
+  return pkActive().slice().sort(function(a,b){
+    var cmp=compareHands(b.cards,a.cards);
+    if(cmp!==0)return cmp;
+    if(a.idx===openerIdx)return 1;  /* 完全相同，先开牌者靠后（输） */
+    if(b.idx===openerIdx)return -1;
+    return a.idx-b.idx;
+  });
 }
 function pkFinish(winnerIdx,reason){
   var h=pk.hand;if(h.over)return;
-  h.over=true;h.winner=winnerIdx;
+  h.over=true;h.winner=winnerIdx;h.peeking=false;
   var w=h.players[winnerIdx];
   w.chips+=h.pot;state.pkChips[winnerIdx]=w.chips;save();
   pkLog(w.name+" 赢下奖池 "+h.pot+"（"+reason+"）");
   h.pot=0;
   renderPoker();
-  var needPunish=state.pkPunish&&winnerIdx!==0&&
-    (h.pendingPunish||(h.showdown&&!h.players[0].folded));
-  if(needPunish){
-    setTimeout(function(){
-      if(currentView==="poker")showPunish(0,{});
-    },950);
+  if(h.showdown&&state.pkPunish&&h.loser>=0&&h.loser!==winnerIdx){
+    var loser=h.loser;
+    setTimeout(function(){if(currentView==="poker")showPunish(loser,{})},950);
   }
 }
 function pkShowdown(openerIdx){
-  var h=pk.hand;h.showdown=true;h.reveal=true;h.covered=false;
-  var active=pkActive();
-  var best=active[0];
-  active.slice(1).forEach(function(p){
-    var cmp=compareHands(p.cards,best.cards);
-    if(cmp>0)best=p;
-    else if(cmp===0&&best.idx===openerIdx)best=p; /* 完全相同，先开牌者输 */
-  });
-  pkLog("开牌："+active.map(function(p){return p.name+" "+handName(p.cards)}).join("；"));
-  pkFinish(best.idx,"开牌最大");
+  var h=pk.hand;h.showdown=true;h.reveal=true;h.peeking=false;
+  var ranked=pkRanked(openerIdx);
+  h.loser=ranked[ranked.length-1].idx;
+  pkLog("开牌排名："+ranked.map(function(p){return p.name+" "+handName(p.cards)}).join(" ＞ "));
+  pkFinish(ranked[0].idx,"开牌最大");
 }
 function pkAdvance(){
   var h=pk.hand;if(!h||h.over)return;
+  h.peeking=false;pk.comparePicking=false;
   var active=pkActive();
-  if(active.length===1){pkFinish(active[0].idx,"其他人都弃牌");return}
+  if(active.length===1){h.reveal=true;pkFinish(active[0].idx,"其他人都弃牌");return}
   if(active.every(pkSatisfied)){
     if(h.round>=4){pkShowdown(h.turn);return}
     h.round++;h.base=10;
     active.forEach(function(p){p.committed=0;p.acted=false});
     h.turn=active[0].idx;
-    pkLog("第 "+h.round+" 轮开始，注额重置为 10（看过牌的跟注 20）。");
-    renderPoker();pkAiLoop();return;
-  }
-  var t=h.turn;
-  do{t=(t+1)%4}while(h.players[t].folded||pkSatisfied(h.players[t]));
-  h.turn=t;
-  renderPoker();pkAiLoop();
-}
-function pkDoFold(p){
-  p.folded=true;p.acted=true;
-  pkLog(p.name+" 弃牌");
-}
-function pkDoCall(p){
-  var amt=pkPay(p,pkToCall(p),true);p.acted=true;
-  pkLog(p.name+(amt===0?" 过牌（已跟齐）":" 跟注 "+amt)+(p.chips===0?"，全下了":""));
-}
-function pkDoRaise(p,amt){
-  h_baseRaise(amt);
-  var pay=pkPay(p,pkToCall(p),true);p.acted=true;
-  pkLog(p.name+" 加注到 "+pk.hand.base+"，本手付出 "+pay);
-  function h_baseRaise(a){pk.hand.base+=a}
-}
-function pkDoCompare(p,target){
-  var fee=pkPay(p,pkToCall(p)+pk.hand.base,true);p.acted=true;
-  var cmp=compareHands(p.cards,target.cards);
-  pkLog(p.name+" 花 "+fee+" 向 "+target.name+" 比牌……");
-  if(cmp>0){
-    target.folded=true;target.acted=true;
-    pkLog(target.name+" 牌小，弃牌出局");
-    if(target.idx===0)pk.hand.pendingPunish=true;
-  }else{
-    p.folded=true;
-    pkLog(p.name+(cmp===0?" 点数完全相同，比牌者输":" 牌小")+"，弃牌出局");
-    if(p.idx===0)pk.hand.pendingPunish=true;
-  }
-}
-function pkAiDecision(p){
-  var h=pk.hand;
-  if(!p.seen&&Math.random()<0.78){p.seen=true;pkLog(p.name+" 看牌了")}
-  var e=evalHand(p.cards);
-  var score=e.cat*22+(e.tie[0]||0)+(e.special?30:0)+Math.random()*20;
-  var toCall=pkToCall(p);
-  var active=pkActive();
-  if(p.seen&&e.cat>=3&&active.length<=3&&Math.random()<0.4){
-    var targets=active.filter(function(x){return x.idx!==p.idx});
-    pkDoCompare(p,targets[Math.floor(Math.random()*targets.length)]);
-    return;
-  }
-  if(score>80&&p.chips>toCall+30&&h.base<80){pkDoRaise(p,Math.random()<0.5?20:50);return}
-  if(score>60&&p.chips>toCall+15&&Math.random()<0.55){pkDoRaise(p,10);return}
-  if(score<27&&toCall>=10&&Math.random()<0.72){pkDoFold(p);return}
-  if(toCall>p.chips&&score<42){pkDoFold(p);return}
-  pkDoCall(p);
-}
-function pkAiLoop(){
-  var h=pk.hand;if(!h||h.over)return;
-  var p=h.players[h.turn];
-  if(!p.isAI||p.folded)return;
-  if(h.players[0].folded){
-    /* 你已出局，AI 快速打完 */
-    var guard=0;
-    while(!h.over&&guard++<300){
-      var active=pkActive();
-      if(active.length===1){h.reveal=true;pkFinish(active[0].idx,"其他人都弃牌");break}
-      if(active.every(pkSatisfied)){
-        if(h.round>=4){pkShowdown(h.turn);break}
-        h.round++;h.base=10;
-        active.forEach(function(x){x.committed=0;x.acted=false});
-        h.turn=active[0].idx;continue;
-      }
-      var cur=h.players[h.turn];
-      if(cur.folded||pkSatisfied(cur)){
-        var t=h.turn;do{t=(t+1)%4}while(h.players[t].folded||pkSatisfied(h.players[t]));
-        h.turn=t;continue;
-      }
-      pkAiDecision(cur);
-    }
+    pkLog("第 "+h.round+" 轮开始，注额重置为 10（看过牌的跟注 20）。轮到 "+h.players[h.turn].name+"。");
     renderPoker();return;
   }
-  var id=pk.handId;
-  setTimeout(function(){
-    if(id!==pk.handId||!pk.hand||pk.hand.over)return;
-    var cur=pk.hand.players[pk.hand.turn];
-    if(!cur.isAI||cur.folded)return;
-    pkAiDecision(cur);
-    pkAdvance();
-  },750);
+  var t=h.turn,n=h.players.length;
+  do{t=(t+1)%n}while(h.players[t].folded||pkSatisfied(h.players[t]));
+  h.turn=t;
+  renderPoker();
 }
-function pkHuman(action,arg){
+function pkAct(action,arg){
   var h=pk.hand;if(!h||h.over)return;
-  var me=h.players[0];
-  if(h.turn!==0||me.folded)return;
+  var me=h.players[h.turn];
+  if(me.folded)return;
   pk.comparePicking=false;
-  if(action==="call")pkDoCall(me);
-  else if(action==="raise")pkDoRaise(me,arg);
-  else if(action==="fold"){pkDoFold(me);renderPoker();pkAdvance();return}
-  else if(action==="compare"){pkDoCompare(me,h.players[arg]);renderPoker();pkAdvance();return}
-  else if(action==="open"){
-    if(!me.seen){toast("先点自己的牌看牌，再开牌");return}
+  if(action==="call"){
+    var amt=pkPay(me,pkToCall(me),true);me.acted=true;
+    pkLog(me.name+(amt===0?" 过牌（已跟齐）":" 跟注 "+amt)+(me.chips===0?"，全下了":""));
+  }else if(action==="raise"){
+    h.base+=arg;
+    var pay=pkPay(me,pkToCall(me),true);me.acted=true;
+    pkLog(me.name+" 加注到 "+h.base+"，本手付出 "+pay);
+  }else if(action==="fold"){
+    me.folded=true;me.acted=true;
+    pkLog(me.name+" 弃牌");
+  }else if(action==="compare"){
+    var target=h.players[arg];
+    var fee=pkPay(me,pkToCall(me)+h.base,true);me.acted=true;
+    var cmp=compareHands(me.cards,target.cards);
+    pkLog(me.name+" 花 "+fee+" 向 "+target.name+" 比牌……");
+    if(cmp>0){target.folded=true;target.acted=true;pkLog(target.name+" 牌小，弃牌出局")}
+    else{me.folded=true;pkLog(me.name+(cmp===0?" 点数完全相同，比牌者输":" 牌小")+"，弃牌出局")}
+  }else if(action==="open"){
+    if(!me.seen){toast("先按住牌面看牌，再开牌");return}
     pkPay(me,pkToCall(me),true);me.acted=true;
-    pkLog("你要求开牌");
-    pkShowdown(0);return;
+    pkLog(me.name+" 要求开牌");
+    pkShowdown(me.idx);return;
   }
   renderPoker();pkAdvance();
 }
 function renderPoker(){
-  if(pk.mode==="local"){renderPkLocal();return}
+  pk.count=Math.max(2,Math.min(10,state.players.length,pk.count));
+  $("#pkCount").textContent=pk.count+" 人";
   var h=pk.hand;
   var seatsHtml="";
-  for(var i=1;i<4;i++){
-    var chips=state.pkChips[i],p=h?h.players[i]:null;
+  for(var i=0;i<pk.count;i++){
+    var p=h?h.players[i]:null;
     var cardsHtml=p?p.cards.map(function(c){
       return (h.reveal&&!p.folded)?cardHTML(c,"mini"):cardBackHTML("mini");
     }).join(""):cardBackHTML("mini")+cardBackHTML("mini")+cardBackHTML("mini");
@@ -1675,49 +1772,70 @@ function renderPoker(){
       else st=(p.seen?"已看牌":"闷牌")+(p.committed?" · 已下 "+p.committed:"");
     }
     seatsHtml+='<div class="seat'+(p&&!h.over&&h.turn===i?" turn":"")+(p&&p.folded?" folded":"")+(h&&h.over&&h.winner===i?" winner":"")+'">'+
-      '<div class="s-name">'+AI_NAMES[i-1]+'</div>'+
-      '<div class="s-chips">筹码 '+(p?p.chips:chips)+'</div>'+
+      '<div class="s-name">'+esc(pname(i))+'</div>'+
+      '<div class="s-chips">筹码 '+(p?p.chips:state.pkChips[i])+'</div>'+
       '<div class="seat-cards">'+cardsHtml+'</div>'+
       '<div class="s-state">'+esc(st)+'</div></div>';
   }
+  $("#pkSeats").className="seats"+(pk.count>=7?" many":"");
   $("#pkSeats").innerHTML=seatsHtml;
   $("#pkPot").textContent=h?h.pot:0;
   $("#pkRoundInfo").textContent=h
     ?(h.over?"本局结束":"第 "+h.round+" / 4 轮 · 当前注 "+h.base+" · 轮到 "+h.players[h.turn].name)
     :"底注 10 · 点下方发牌开始";
-  $("#pkMyName").textContent="你（"+pname(0)+"）";
-  var me=h?h.players[0]:null;
-  $("#pkMyChips").textContent="筹码 "+(me?me.chips:state.pkChips[0])+
-    (me&&!h.over?(me.folded?" · 已弃牌":(me.seen?" · 已看牌（跟注双倍）":" · 闷牌")):"");
-  $("#pkMyCards").innerHTML=me?me.cards.map(function(c){
-    return (!h.covered||h.reveal)?cardHTML(c,"small"):cardBackHTML("small");
-  }).join(""):cardBackHTML("small")+cardBackHTML("small")+cardBackHTML("small");
-  $("#pkMyHand").textContent=me&&me.seen&&(!h.covered||h.reveal)?handName(me.cards)
-    :(me&&!h.over?"点牌翻开看牌，再点盖住":"");
+  var cur=h?h.players[h.turn]:null;
+  if(!h){
+    $("#pkMyName").textContent="多人同屏 · "+pk.count+" 名真人";
+    $("#pkMyChips").textContent="每人 1000 筹码，底注 10";
+    $("#pkMyCards").innerHTML=cardBackHTML("small")+cardBackHTML("small")+cardBackHTML("small");
+    $("#pkMyHand").textContent="发牌后轮流把手机交给当前玩家";
+  }else if(h.over){
+    $("#pkMyName").textContent=h.players[h.winner].name+" 赢了";
+    $("#pkMyChips").textContent="筹码 "+h.players[h.winner].chips;
+    $("#pkMyCards").innerHTML=h.players[h.winner].cards.map(function(c){return cardHTML(c,"small")}).join("");
+    $("#pkMyHand").textContent=handName(h.players[h.winner].cards);
+  }else{
+    $("#pkMyName").textContent="请把手机交给 "+cur.name;
+    $("#pkMyChips").textContent="筹码 "+cur.chips+(cur.seen?" · 已看牌（跟注双倍）":" · 闷牌（跟注单倍）");
+    $("#pkMyCards").innerHTML=cur.cards.map(function(c){
+      return h.peeking?cardHTML(c,"small"):cardBackHTML("small");
+    }).join("");
+    $("#pkMyHand").textContent=h.peeking?handName(cur.cards):"按住牌面看牌，松手盖住";
+  }
+  /* 开牌排名 */
+  if(h&&h.showdown){
+    var ranked=pkRanked(-1);
+    $("#pkRank").innerHTML='<div class="panel"><h3>开牌排名</h3>'+
+      ranked.map(function(p,i){
+        return '<div class="rank-row"><span class="rank" style="width:26px;height:26px;border-radius:8px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px">'+(i+1)+'</span>'+
+        '<span class="r-name">'+esc(p.name)+(i===0?" · 最大":i===ranked.length-1?" · 最小，受罚":"")+'</span>'+
+        '<span style="font-size:13px;color:var(--muted)">'+handName(p.cards)+'</span>'+
+        '<span class="r-cards">'+p.cards.map(function(c){return cardHTML(c,"mini")}).join("")+'</span></div>';
+      }).join("")+'</div>';
+  }else $("#pkRank").innerHTML="";
   /* 控制区 */
   var ctl="";
-  var needRebuy=state.pkChips.some(function(c){return c<10});
+  var needRebuy=false;
+  for(var k=0;k<pk.count;k++)if(state.pkChips[k]<10)needRebuy=true;
   if(!h||h.over){
     ctl+='<button class="btn pink" id="pkDeal" style="font-size:16px;padding:12px 28px">'+(h?"再来一局":"发牌开始")+'</button>';
-    if(needRebuy)ctl+='<button class="btn green" id="pkRebuy">补码（每人补到 1000）</button>';
+    if(needRebuy)ctl+='<button class="btn green" id="pkRebuy">补码（补到 1000）</button>';
   }else if(pk.comparePicking){
-    ctl+='<span style="font-weight:700;align-self:center">选比牌对象：</span>';
-    pkActive().filter(function(p){return p.idx!==0}).forEach(function(p){
+    ctl+='<span style="font-weight:700;align-self:center">'+esc(cur.name)+' 选比牌对象：</span>';
+    pkActive().filter(function(p){return p.idx!==cur.idx}).forEach(function(p){
       ctl+='<button class="btn" data-compare="'+p.idx+'">比 '+esc(p.name)+'</button>';
     });
     ctl+='<button class="btn ghost" id="pkCompareCancel">取消</button>';
-  }else if(h.turn===0&&!me.folded){
-    var tc=pkToCall(me);
-    ctl+='<button class="btn pink" id="pkCall">'+(tc===0?"过牌":"跟注 "+Math.min(tc,me.chips))+'</button>';
-    [10,20,50].forEach(function(a){
-      ctl+='<button class="btn ghost" data-raise="'+a+'"'+(me.chips<=tc?" disabled":"")+'>加注 +'+a+'</button>';
-    });
-    ctl+='<button class="btn" id="pkCompare"'+(me.seen?"":" disabled")+'>比牌</button>';
-    ctl+='<button class="btn" id="pkOpen">开牌</button>';
-    ctl+='<button class="btn ghost" id="pkFold">弃牌</button>';
-    if(!me.seen)ctl+='<div style="width:100%;text-align:center;font-size:12.5px;color:var(--muted)">闷牌跟注单倍；点自己的牌看牌后，跟注双倍、才能比牌</div>';
   }else{
-    ctl+='<span style="font-weight:700;color:var(--muted)">等待 '+esc(h.players[h.turn].name)+' 行动……</span>';
+    var tc=pkToCall(cur);
+    ctl+='<button class="btn pink" id="pkCall">'+(tc===0?"过牌":"跟注 "+Math.min(tc,cur.chips))+'</button>';
+    [10,20,50].forEach(function(a){
+      ctl+='<button class="btn ghost" data-raise="'+a+'"'+(cur.chips<=tc?" disabled":"")+'>加注 +'+a+'</button>';
+    });
+    ctl+='<button class="btn" id="pkCompare"'+(cur.seen?"":" disabled")+'>比牌</button>';
+    ctl+='<button class="btn" id="pkOpen"'+(cur.seen?"":" disabled")+'>开牌</button>';
+    ctl+='<button class="btn ghost" id="pkFold">弃牌</button>';
+    if(!cur.seen)ctl+='<div style="width:100%;text-align:center;font-size:12.5px;color:var(--muted)">'+esc(cur.name)+' 闷牌跟注单倍；按住牌面看牌后，跟注双倍、才能比牌开牌</div>';
   }
   $("#pkControls").innerHTML=ctl;
   var deal=$("#pkDeal");if(deal)deal.onclick=pkNewHand;
@@ -1725,121 +1843,60 @@ function renderPoker(){
     state.pkChips=state.pkChips.map(function(c){return c<1000?1000:c});
     save();toast("已补码到 1000");renderPoker();
   };
-  var call=$("#pkCall");if(call)call.onclick=function(){pkHuman("call")};
-  $$("[data-raise]").forEach(function(b){b.onclick=function(){pkHuman("raise",+b.dataset.raise)}});
+  var call=$("#pkCall");if(call)call.onclick=function(){pkAct("call")};
+  $$("[data-raise]").forEach(function(b){b.onclick=function(){pkAct("raise",+b.dataset.raise)}});
   var cmp=$("#pkCompare");if(cmp)cmp.onclick=function(){pk.comparePicking=true;renderPoker()};
   var cc=$("#pkCompareCancel");if(cc)cc.onclick=function(){pk.comparePicking=false;renderPoker()};
-  $$("[data-compare]").forEach(function(b){b.onclick=function(){pkHuman("compare",+b.dataset.compare)}});
-  var op=$("#pkOpen");if(op)op.onclick=function(){pkHuman("open")};
-  var fd=$("#pkFold");if(fd)fd.onclick=function(){pkHuman("fold")};
+  $$("[data-compare]").forEach(function(b){b.onclick=function(){pkAct("compare",+b.dataset.compare)}});
+  var op=$("#pkOpen");if(op)op.onclick=function(){pkAct("open")};
+  var fd=$("#pkFold");if(fd)fd.onclick=function(){pkAct("fold")};
   $("#pkLog").innerHTML=h?h.log.slice(-8).map(function(l){return "<div>"+esc(l)+"</div>"}).join("")
-    :"<div>你 + 3 个 AI 对手，底注 10。豹子最大，杂色 235 专吃豹子。</div>";
+    :"<div>"+pk.count+" 名真人同屏，底注 10。轮流按住看牌，豹子最大，杂色 235 专吃豹子。</div>";
   $("#pkPunishSwitch").classList.toggle("on",state.pkPunish);
 }
-$("#pkMyCards").addEventListener("click",function(){
+/* 按住看牌：只更新牌面 DOM，不整页重绘，免得松手事件丢失 */
+function pkPeek(show){
   var h=pk.hand;if(!h||h.over)return;
-  var me=h.players[0];if(me.folded)return;
-  if(!me.seen){
-    me.seen=true;h.covered=false;
-    pkLog("你看牌了（之后跟注双倍）");
-    /* 看牌后若已跟齐的注额不够，等轮到你时再补 */
-    renderPoker();
-  }else{
-    h.covered=!h.covered;renderPoker();
+  var cur=h.players[h.turn];if(cur.folded)return;
+  if(show&&!cur.seen){
+    cur.seen=true;
+    pkLog(cur.name+" 看牌了（之后跟注双倍）");
+    $("#pkMyChips").textContent="筹码 "+cur.chips+" · 已看牌（跟注双倍）";
+    var cmp=$("#pkCompare"),op=$("#pkOpen");
+    if(cmp)cmp.disabled=false;
+    if(op)op.disabled=false;
+    var call=$("#pkCall");
+    if(call){var tc=pkToCall(cur);call.textContent=tc===0?"过牌":"跟注 "+Math.min(tc,cur.chips)}
   }
-});
+  h.peeking=show;
+  $("#pkMyCards").innerHTML=cur.cards.map(function(c){
+    return show?cardHTML(c,"small"):cardBackHTML("small");
+  }).join("");
+  $("#pkMyHand").textContent=show?handName(cur.cards):"按住牌面看牌，松手盖住";
+}
+(function(){
+  var zone=$("#pkMyCards");
+  zone.addEventListener("pointerdown",function(e){e.preventDefault();pkPeek(true)});
+  zone.addEventListener("pointerup",function(){pkPeek(false)});
+  zone.addEventListener("pointerleave",function(){pkPeek(false)});
+  zone.addEventListener("pointercancel",function(){pkPeek(false)});
+  zone.addEventListener("contextmenu",function(e){e.preventDefault()});
+})();
 $("#pkPunishSwitch").onclick=function(){
   state.pkPunish=!state.pkPunish;save();
   $("#pkPunishSwitch").classList.toggle("on",state.pkPunish);
-  toast(state.pkPunish?"输了抽惩罚：开":"输了抽惩罚：关");
+  toast(state.pkPunish?"最小者抽惩罚：开":"最小者抽惩罚：关");
 };
-$$("#pkModeSeg button").forEach(function(b){b.onclick=function(){
-  pk.mode=b.dataset.pm;
-  $$("#pkModeSeg button").forEach(function(x){x.classList.toggle("on",x===b)});
-  $("#pkAiZone").style.display=pk.mode==="ai"?"":"none";
-  $("#pkLocalZone").style.display=pk.mode==="local"?"":"none";
-  renderPoker();
-}});
-
-/* ================= 炸金花：多人同屏 ================= */
-function pkLocalStart(){
-  var deck=makeDeck();
-  var hands=[];
-  for(var i=0;i<pk.localCount;i++){
-    hands.push({name:state.players[i]?state.players[i].name:("玩家"+(i+1)),
-                cards:[deck.pop(),deck.pop(),deck.pop()]});
-  }
-  pk.local={stage:"peek",hands:hands,idx:0,revealed:false,punished:false};
-  renderPkLocal();
-}
-function renderPkLocal(){
-  $("#pkLocalCount").textContent=pk.localCount+" 人";
-  var stage=$("#pkLocalStage"),L=pk.local;
-  if(!L||L.stage==="idle"){
-    stage.innerHTML='<div class="panel" style="text-align:center"><p style="margin:4px 0 14px;line-height:1.65">'+
-      pk.localCount+' 名真人各发 3 张，轮流按住看自己的牌（松手盖住），都看完一起开牌排名，最小的人抽惩罚。</p>'+
-      '<button class="btn pink" id="pkLocalDeal" style="font-size:16px;padding:12px 28px">发牌</button></div>';
-    $("#pkLocalDeal").onclick=pkLocalStart;
-    return;
-  }
-  if(L.stage==="peek"){
-    var cur=L.hands[L.idx];
-    stage.innerHTML=
-      '<div class="hold-zone" id="holdZone" role="button" aria-label="按住看牌，松手盖住">'+
-      '<div style="font-weight:900;font-size:18px">请把手机交给 '+esc(cur.name)+'</div>'+
-      '<div style="color:var(--muted);font-size:13.5px;margin-top:4px">按住下方区域看牌，松手自动盖住（第 '+(L.idx+1)+' / '+L.hands.length+' 人）</div>'+
-      '<div class="hz-cards">'+cur.cards.map(function(c){
-        return L.revealed?cardHTML(c,"small"):cardBackHTML("small");
-      }).join("")+'</div>'+
-      '<div style="font-weight:700;min-height:20px">'+(L.revealed?handName(cur.cards):"按住看牌")+'</div></div>'+
-      '<div class="action-row"><button class="btn pink" id="pkLocalNext">'+
-      (L.idx<L.hands.length-1?"看完了，下一位":"都看完了，开牌排名")+'</button></div>';
-    var hz=$("#holdZone");
-    function show(e){e.preventDefault();if(!L.revealed){L.revealed=true;renderPkLocal()}}
-    function hide(){if(L.revealed){L.revealed=false;renderPkLocal()}}
-    hz.addEventListener("pointerdown",show);
-    hz.addEventListener("pointerup",hide);
-    hz.addEventListener("pointerleave",hide);
-    hz.addEventListener("pointercancel",hide);
-    hz.addEventListener("contextmenu",function(e){e.preventDefault()});
-    $("#pkLocalNext").onclick=function(){
-      L.revealed=false;
-      if(L.idx<L.hands.length-1){L.idx++;renderPkLocal()}
-      else{L.stage="done";renderPkLocal();
-        if(!L.punished){L.punished=true;
-          var ranked=pkLocalRanked();
-          var loser=ranked[ranked.length-1];
-          var loserIdx=L.hands.indexOf(loser);
-          setTimeout(function(){
-            if(currentView==="poker"&&pk.mode==="local")
-              showPunish(Math.min(loserIdx,state.players.length-1),{});
-          },900);
-        }
-      }
-    };
-    return;
-  }
-  /* done：排名 */
-  var ranked=pkLocalRanked();
-  stage.innerHTML='<div class="panel"><h3>开牌排名</h3>'+
-    ranked.map(function(p,i){
-      return '<div class="rank-row"><span class="rank" style="width:26px;height:26px;border-radius:8px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px">'+(i+1)+'</span>'+
-      '<span class="r-name">'+esc(p.name)+(i===0?" · 最大":i===ranked.length-1?" · 最小，受罚":"")+'</span>'+
-      '<span style="font-size:13px;color:var(--muted)">'+handName(p.cards)+'</span>'+
-      '<span class="r-cards">'+p.cards.map(function(c){return cardHTML(c,"mini")}).join("")+'</span></div>';
-    }).join("")+
-    '<div class="action-row"><button class="btn pink" id="pkLocalAgain">重新发牌</button></div></div>';
-  $("#pkLocalAgain").onclick=pkLocalStart;
-}
-function pkLocalRanked(){
-  return pk.local.hands.slice().sort(function(a,b){
-    var cmp=compareHands(b.cards,a.cards);
-    if(cmp!==0)return cmp;
-    return pk.local.hands.indexOf(b)-pk.local.hands.indexOf(a); /* 完全相同，先看牌者靠后 */
-  });
-}
-$("#pkLocalMinus").onclick=function(){if(pk.localCount>2){pk.localCount--;pk.local=null;renderPkLocal()}else toast("最少 2 人")};
-$("#pkLocalPlus").onclick=function(){if(pk.localCount<6){pk.localCount++;pk.local=null;renderPkLocal()}else toast("最多 6 人")};
+$("#pkCountMinus").onclick=function(){
+  if(pk.hand&&!pk.hand.over){toast("本局结束后再改人数");return}
+  if(pk.count>2){pk.count--;pk.hand=null;renderPoker()}else toast("最少 2 人");
+};
+$("#pkCountPlus").onclick=function(){
+  if(pk.hand&&!pk.hand.over){toast("本局结束后再改人数");return}
+  if(pk.count>=10){toast("最多 10 人");return}
+  if(pk.count>=state.players.length){toast("先去玩家设置里加人（最多 10 人）");return}
+  pk.count++;pk.hand=null;renderPoker();
+};
 
 /* ================= 初始化 ================= */
 $("#xjRulesAlways").innerHTML=XJ_RULES.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("");
