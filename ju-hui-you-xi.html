@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:,">
@@ -30,7 +30,7 @@
     --bar:rgba(24,19,40,.9);
   }
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;padding:0}
 body{
   font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
@@ -553,7 +553,7 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
         <button class="btn small ghost" id="editPlayersBtn">设置玩家</button>
       </h3>
       <div class="chip-row" id="homePlayers"></div>
-      <p class="hint" style="text-align:left;margin:10px 0 0">2–10 人，可改名字；各游戏按这个顺序轮流。玩家、模式和记分都保存在这台设备上，刷新不丢。</p>
+      <p class="hint" style="text-align:left;margin:10px 0 0">2–10 人，可改名字；各游戏按这个顺序轮流。玩家和记分都保存在这台设备上，刷新不丢；惩罚模式每次打开默认正常版。</p>
     </div>
 
     <div class="panel">
@@ -808,6 +808,8 @@ textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);bo
 
 <script>
 "use strict";
+/* 防放大：iOS 捏合手势拦截；双击放大靠 viewport + touch-action:manipulation，不做连点计时拦截，快速连点按钮不延迟不误判 */
+document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});
 /* ================= 基础工具 ================= */
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
@@ -829,15 +831,16 @@ try{
   var saved=JSON.parse(storeGet(LS_KEY)||"null");
   if(saved&&saved.players&&saved.players.length>=2){
     state.players=saved.players.slice(0,10);
-    state.mode=(saved.mode==="adult"||saved.mode==="drink")?saved.mode:"normal";
-    state.adultTier=(saved.adultTier==="hot"||saved.adultTier==="xhot")?saved.adultTier:"soft";
+    /* 惩罚模式不恢复：每次打开/刷新都强制正常版，成人/喝酒档只在本次会话内有效 */
     state.turn=Math.min(saved.turn||0,state.players.length-1);
     if(saved.pkChips&&saved.pkChips.length)state.pkChips=[0,1,2,3,4,5,6,7,8,9].map(function(i){return typeof saved.pkChips[i]==="number"?saved.pkChips[i]:1000});
     if(typeof saved.pkPunish==="boolean")state.pkPunish=saved.pkPunish;
     if(saved.drinkOk===true)state.drinkOk=true;
   }
 }catch(e){}
-function save(){storeSet(LS_KEY,JSON.stringify(state))}
+/* 存档里永远只写正常版，成人/喝酒档不落盘；玩家名字人数记分照常保留 */
+function save(){storeSet(LS_KEY,JSON.stringify(Object.assign({},state,{mode:"normal",adultTier:"soft"})))}
+save();/* 启动即清掉旧存档里残留的成人/喝酒档 */
 function pname(i){return state.players[i]?state.players[i].name:"玩家"}
 function curName(){return pname(state.turn)}
 function nextTurn(){state.turn=(state.turn+1)%state.players.length;save()}
@@ -1322,7 +1325,7 @@ function openAdultSheet(){
       '<button data-tier="xhot"><b>极辣档</b><span>舌吻、种草莓、脱一件，成人聚会上限尺度</span></button>'+
     '</div>'+
     '<p class="sub"><b>适龄提示：成人版仅限 18 岁以上、全员自愿时启用。</b>启用前请确认在场所有人都已满 18 岁并且全员自愿；涉及身体接触的条目，必须先得到对方明确同意才能做，对方不同意可降一档。任何人随时可以跳过或换一条，不需要理由。<br><br>'+
-    '分享链接不携带成人版状态：别人打开链接默认是正常版，成人版只在这台设备上、由你手动确认后开启。</p>'+
+    '分享链接不携带成人版状态：每次打开或刷新链接都默认正常版，成人版只在本次打开期间、由你手动确认后开启，关掉或刷新就回到正常版。</p>'+
     '<div class="sheet-btns">'+
       '<button class="btn pink" id="adultYes"></button>'+
       '<button class="btn ghost" id="adultNo">'+(already?"不换了":"还是正常版")+'</button>'+
@@ -1568,9 +1571,9 @@ $("#aboutBtn").onclick=function(){
   openSheet('<h3>关于聚会游戏合集</h3><div class="rules-body">'+
     '<p>八款聚会游戏：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险，共用一套惩罚系统。底部导航有首页和八款游戏共九个入口，点哪个进哪个。</p>'+
      '<h4>惩罚版本</h4><p><b>正常版</b>搞笑不伤人；<b>喝酒版</b>只有喝的量，首次启用需确认已成年、不驾车、全员自愿；量力而行、可用饮料或水代替，陪喝只邀请自愿者，不勉强；<b>成人版</b>分暧昧、火辣、极辣三档，<b>仅限 18 岁以上、全员自愿</b>时启用。涉及身体接触的条目必须先得到对方明确同意，任何人随时可跳过或换一条，不需要理由。右上角随时切换，各游戏页都能看到当前版本。</p>'+
-    '<p>分享链接不携带成人版状态：别人打开链接默认是正常版，成人版只在开启它的那台设备上生效，且需手动确认后才开启。</p>'+
-    '<h4>记分</h4><p>惩罚弹窗点「完成」才计入记分板；换一条、跳过不计分。玩家、模式、记分保存在这台设备上。</p>'+
-    '<h4>隐私与免责</h4><p>玩家名字、记分和惩罚模式只存在本机浏览器里，不上传、不收集个人信息，换设备不会同步。意见反馈只是把你写的内容复制成文本，由你自己决定发给谁，本页不会替你发送。聚会游戏请量力而行，喝酒类惩罚一律可用饮料代替，不劝酒、不硬撑。</p>'+
+    '<p>分享链接不携带成人版状态：每次打开或刷新链接都默认正常版，成人版和喝酒版都只在本次打开期间、手动确认后才开启，关掉或刷新就回到正常版。</p>'+
+    '<h4>记分</h4><p>惩罚弹窗点「完成」才计入记分板；换一条、跳过不计分。玩家和记分保存在这台设备上；惩罚模式不保存，每次打开默认正常版。</p>'+
+    '<h4>隐私与免责</h4><p>玩家名字和记分只存在本机浏览器里，惩罚模式不保存、每次打开都是正常版，不上传、不收集个人信息，换设备不会同步。意见反馈只是把你写的内容复制成文本，由你自己决定发给谁，本页不会替你发送。聚会游戏请量力而行，喝酒类惩罚一律可用饮料代替，不劝酒、不硬撑。</p>'+
     '<p>每个游戏页右上角都有该游戏的完整规则。</p></div>'+CREDIT_HTML+
     '<div class="sheet-btns"><button class="btn" id="aboutClose">知道了</button><button class="btn ghost" id="aboutFb">意见反馈</button></div>');
   $("#aboutClose").onclick=closeSheet;
