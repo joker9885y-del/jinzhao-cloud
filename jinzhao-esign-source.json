@@ -16,15 +16,15 @@
       "size": 1165095
     },
     {
-      "name": "无唱助眠相声",
+      "name": "助眠",
       "bundleIdentifier": "com.kit.sleepcrosstalk",
       "developerName": "Kit",
-      "version": "1.1.3",
+      "version": "1.2.0",
       "versionDate": "2026-12-27",
-      "versionDescription": "新增手动关闭定时按钮，手动关定时同步停止睡眠检测释放麦克风。",
-      "downloadURL": "https://cdn.jsdmirror.com/gh/joker9885y-del/jinzhao-cloud@main/sleep-crosstalk-v1.1.3.ipa",
-      "localizedDescription": "郭德纲于谦无唱相声助眠，睡眠检测、睡着自动停、定时渐弱。",
-      "size": 381311
+      "versionDescription": "十类节目，英语历史扩充，美化，秒放，定时检测，冥想页。",
+      "downloadURL": "https://cdn.jsdmirror.com/gh/joker9885y-del/jinzhao-cloud@main/sleep-crosstalk-v1.2.0.ipa",
+      "localizedDescription": "助眠：相声评书白噪音冥想等十类，睡眠检测睡着自动停。",
+      "size": 581925
     }
   ],
   "news": []

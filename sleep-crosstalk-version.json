@@ -1,1 +1,9 @@
-{"app": "无唱助眠相声", "build": 7, "ipaUrl": "https://cdn.jsdmirror.com/gh/joker9885y-del/jinzhao-cloud@main/sleep-crosstalk-v1.1.3.ipa", "notes": "新增手动关闭定时按钮（睡眠页/播放页/黑屏/迷你条），手动关定时同步停止睡眠检测释放麦克风。下载后用轻松签选证书签名覆盖安装，不要改 bundle id。", "sha256": "3773a6b3d782d841c06b57db40b46fb93a2553a8f3bfe026989722fd486d5f3e", "size": 381311, "version": "1.1.3"}
+{
+  "app": "助眠",
+  "version": "1.2.0",
+  "build": 9,
+  "ipaUrl": "https://cdn.jsdmirror.com/gh/joker9885y-del/jinzhao-cloud@main/sleep-crosstalk-v1.2.0.ipa",
+  "notes": "十类节目+百家讲坛通道，英语课堂184集历史157集，整体美化，迷你条上一集循环键，秒放预解析竞速，定时同步检测手动停，冥想独立页。",
+  "sha256": "542d7a9b13216ae4fcbfffd784724a785798b9c612b506745b18272b2ce9dc22",
+  "size": 581925
+}
