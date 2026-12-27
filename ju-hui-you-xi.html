@@ -21,7 +21,7 @@
   color-scheme:light dark;
   --bg:#f3f1fa; --bg2:#e7e2f5;
   --card:#ffffff; --card2:#f5f3fc;
-  --ink:#1e1836; --muted:#6e6790;
+  --ink:#1e1836; --muted:#6e6790; --muted-strong:#453d6e;
   --line:#ddd6f0; --line-soft:#eae6f7;
   --accent:#6a45d8; --accent-deep:#4b2ba6; --accent-soft:rgba(106,69,216,.1);
   --accent2:#e0447f; --accent2-deep:#b81f5c;
@@ -40,7 +40,7 @@
   :root{
     --bg:#100c1e; --bg2:#181129;
     --card:#1e1834; --card2:#271f45;
-    --ink:#f3f0fd; --muted:#a79dcf;
+    --ink:#f3f0fd; --muted:#a79dcf; --muted-strong:#cfc6f2;
     --line:#382d63; --line-soft:#2b2152;
     --accent:#9a7bff; --accent-deep:#6a45d8; --accent-soft:rgba(154,123,255,.14);
     --accent2:#ff6fae; --accent2-deep:#e0447f;
@@ -126,10 +126,10 @@ input,textarea,select{font:inherit;color:var(--ink)}
   background:var(--hero-grad);-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;color:transparent;
 }
-.hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.55;max-width:36em}
+.hero p{margin:0;color:var(--muted-strong);font-weight:600;font-size:13px;line-height:1.55;max-width:36em}
 .mode-banner{
   position:relative;margin:10px 0 0;border-radius:var(--r-md);padding:9px 13px 9px 29px;
-  font-size:13px;line-height:1.55;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow-sm);
+  font-size:13px;line-height:1.55;color:var(--ink);border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow-sm);
 }
 .mode-banner::before{content:"";position:absolute;left:13px;top:15px;width:8px;height:8px;border-radius:50%;
   background:var(--green);box-shadow:0 0 0 3.5px rgba(31,148,87,.18)}
@@ -176,14 +176,14 @@ input,textarea,select{font:inherit;color:var(--ink)}
 /* 游戏卡：宝石渐变 + 斜光 + 右下光环；八卡等高等宽，图标瓷砖统一尺寸，紧凑不肥大 */
 .game-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:94px;gap:9px;margin:10px 0 6px}
 .game-card{
-  text-align:left;border-radius:18px;padding:10px 12px 9px;color:#fff;position:relative;overflow:hidden;isolation:isolate;
+  text-align:left;border-radius:18px;padding:10px 12px 9px;color:#fff;-webkit-text-fill-color:#fff;forced-color-adjust:none;position:relative;overflow:hidden;isolation:isolate;
   box-shadow:0 8px 18px rgba(38,24,84,.18),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -10px 20px rgba(0,0,0,.15);
   height:100%;min-height:0;display:flex;flex-direction:column;gap:5px;width:100%;
   transition:transform .14s,filter .14s;
 }
 .game-card .g-top{position:relative;z-index:1;display:flex;align-items:center;gap:9px;flex:none}
 .game-card::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(118deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 42%)}
+  background:linear-gradient(118deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 42%),linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.28) 100%)}
 .game-card::after{content:"";position:absolute;z-index:0;pointer-events:none;
   width:96px;height:96px;border-radius:50%;right:-38px;bottom:-47px;
   border:14px solid rgba(255,255,255,.13)}
@@ -193,17 +193,17 @@ input,textarea,select{font:inherit;color:var(--ink)}
   background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.34);border-radius:10px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.14);
 }
-.game-card h2{margin:0;font-size:17px;line-height:1.25;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 8px rgba(0,0,0,.22)}
-.game-card p{position:relative;z-index:1;margin:0;font-size:11.5px;letter-spacing:-.01em;opacity:.93;line-height:1.45;text-shadow:0 1px 6px rgba(0,0,0,.2);
+.game-card h2{color:#fff;-webkit-text-fill-color:#fff;margin:0;font-size:17px;line-height:1.25;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 8px rgba(0,0,0,.22)}
+.game-card p{color:#fff;-webkit-text-fill-color:#fff;position:relative;z-index:1;margin:0;font-size:11.5px;letter-spacing:-.01em;opacity:.93;line-height:1.45;text-shadow:0 1px 6px rgba(0,0,0,.2);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.gc-xj{background:radial-gradient(300px 170px at 92% -30%,rgba(255,176,102,.55),transparent 62%),linear-gradient(140deg,#7e2447,#cf2f47 58%,#e8703a)}
-.gc-croc{background:radial-gradient(300px 170px at 92% -30%,rgba(190,242,150,.5),transparent 62%),linear-gradient(140deg,#0f4629,#238a4e 58%,#6fbf45)}
-.gc-mine{background:radial-gradient(300px 170px at 92% -30%,rgba(140,220,255,.5),transparent 62%),linear-gradient(140deg,#17345c,#2765a8 58%,#2f9dc4)}
-.gc-poker{background:radial-gradient(300px 170px at 92% -30%,rgba(255,150,210,.55),transparent 62%),linear-gradient(140deg,#331863,#6d34c4 55%,#d93d84)}
-.gc-wd{background:radial-gradient(300px 170px at 92% -30%,rgba(140,255,225,.45),transparent 62%),linear-gradient(140deg,#0c3538,#0f707c 58%,#25b598)}
-.gc-bomb{background:radial-gradient(300px 170px at 92% -30%,rgba(255,214,120,.6),transparent 62%),linear-gradient(140deg,#431106,#b23c0a 56%,#ec8f0a)}
-.gc-dice{background:radial-gradient(300px 170px at 92% -30%,rgba(255,205,120,.5),transparent 62%),linear-gradient(140deg,#0e2f20,#196b45 55%,#c98a26)}
-.gc-tod{background:radial-gradient(300px 170px at 92% -30%,rgba(255,170,150,.55),transparent 62%),linear-gradient(140deg,#4d0d3f,#b0146d 56%,#f46a4d)}
+.gc-xj{background-color:#a82640;background-image:radial-gradient(300px 170px at 92% -30%,rgba(255,176,102,.55),transparent 62%),linear-gradient(140deg,#7e2447,#cf2f47 58%,#e8703a)}
+.gc-croc{background-color:#1d6b3c;background-image:radial-gradient(300px 170px at 92% -30%,rgba(190,242,150,.5),transparent 62%),linear-gradient(140deg,#0f4629,#238a4e 58%,#6fbf45)}
+.gc-mine{background-color:#21548c;background-image:radial-gradient(300px 170px at 92% -30%,rgba(140,220,255,.5),transparent 62%),linear-gradient(140deg,#17345c,#2765a8 58%,#2f9dc4)}
+.gc-poker{background-color:#5b2ba8;background-image:radial-gradient(300px 170px at 92% -30%,rgba(255,150,210,.55),transparent 62%),linear-gradient(140deg,#331863,#6d34c4 55%,#d93d84)}
+.gc-wd{background-color:#0d5a63;background-image:radial-gradient(300px 170px at 92% -30%,rgba(140,255,225,.45),transparent 62%),linear-gradient(140deg,#0c3538,#0f707c 58%,#25b598)}
+.gc-bomb{background-color:#93300a;background-image:radial-gradient(300px 170px at 92% -30%,rgba(255,214,120,.6),transparent 62%),linear-gradient(140deg,#431106,#b23c0a 56%,#ec8f0a)}
+.gc-dice{background-color:#17573a;background-image:radial-gradient(300px 170px at 92% -30%,rgba(255,205,120,.5),transparent 62%),linear-gradient(140deg,#0e2f20,#196b45 55%,#c98a26)}
+.gc-tod{background-color:#96105e;background-image:radial-gradient(300px 170px at 92% -30%,rgba(255,170,150,.55),transparent 62%),linear-gradient(140deg,#4d0d3f,#b0146d 56%,#f46a4d)}
 /* 手机首屏压缩：顶部横幅与人数条收紧，首屏至少露三行卡 */
 @media(max-width:560px){
   .hero{padding-top:10px}
@@ -1330,7 +1330,7 @@ var PUNISH_NORMAL=[
 "和右边的人石头剪刀布，三局两胜，输的人做 5 个深蹲",
 "当新闻主播，播报今晚这局游戏的战况 30 秒",
 "用鼻子哼一首歌，让大家猜歌名，猜不出就再哼一首",
-"举杯向全场说一段祝酒词，要正式、要煽情",
+"向全场说一段正式煽情的致辞，要正式、要煽情",
 "模仿老板训话 30 秒，训的内容就说今晚的游戏表现",
 "用三种不同语气各说一遍「我错了」：撒娇、严肃、委屈",
 "给今晚的赢家端一杯饮料，并鞠躬说「大佬请用」",
@@ -1651,7 +1651,7 @@ function showPunish(playerIdx,opts){
     ?"火辣档：指定对象由受罚者自己选，每条都必须先得到对方明确同意才能做。对方不同意，点下面降到暧昧档；也可以换一条或跳过，任何人都可以拒绝。"
     :opts._tier==="soft"
     ?"指定对象由受罚者自己选。涉及身体接触的，先征得对方同意；不同意就换一条或跳过，任何人都可以拒绝。"
-    :"喝的量力而行，酒和饮料都可以。做不到就换一条，不许硬撑。";
+    :"做不到就换一条或跳过，不许硬撑。";
   var hasToilet=opts.toiletIdx!=null&&xj.toilet[opts.toiletIdx]>0;
   var drinkHtml="";
   if(isDrink){
@@ -1769,7 +1769,7 @@ function openAdultSheet(){
     '分享链接不携带成人版状态：每次打开或刷新链接都默认正常版，成人版只在本次打开期间、由你手动确认后开启，关掉或刷新就回到正常版。</p>'+
     '<div class="sheet-btns">'+
       '<button class="btn pink" id="adultYes"></button>'+
-      '<button class="btn ghost" id="adultNo">'+(already?"不换了":"还是正常版")+'</button>'+
+      '<button class="btn ghost" id="adultNo">'+(already?"不换了":state.mode==="drink"?"保持喝酒版":"还是正常版")+'</button>'+
     '</div>'
   );
   function paint(){
@@ -1791,9 +1791,13 @@ var homeScrollY=0; /* 离开首页时的滚动位置，返回时恢复，不强�
 var scrollMain=$("#scrollMain"); /* 顶底栏固定，滚动只发生在中间内容区 */
 if("scrollRestoration" in history)history.scrollRestoration="manual";
 var VIEW_TITLES={home:"聚会游戏合集",xj:"小姐牌",croc:"鳄鱼牙齿",mine:"扫雷",poker:"梦幻炸金花",wd:"谁是卧底",bomb:"数字炸弹",dice:"吹牛骰盅",tod:"真心话大冒险"};
-function go(view){
+function go(view,fromHistory){
   if(view===currentView)return; /* 已在当前页点导航不滚动 */
   if(currentView==="home")homeScrollY=scrollMain.scrollTop||0;
+  if(currentView==="mine"&&view!=="mine")minePauseTimer();
+  if(!fromHistory){
+    try{history.pushState({view:view},"","#"+view)}catch(e){}
+  }
   currentView=view;
   ["home","xj","croc","mine","poker","wd","bomb","dice","tod"].forEach(function(v){
     $("#view-"+v).classList.toggle("show",v===view);
@@ -1803,8 +1807,9 @@ function go(view){
   $("#topTitle").textContent=VIEW_TITLES[view];
   $$("[data-tab]").forEach(function(b){b.classList.toggle("on",b.dataset.tab===view)});
   if(view==="xj"){if(!xj.history.length)xj.drawer=state.turn;renderXj()}
-  if(view==="croc"){if(!Object.keys(croc.pressed).length&&!croc.over)croc.player=state.turn;renderCroc()}
-  if(view==="mine"){if(!mine.started)mine.player=state.turn;renderMine()}
+  if(view==="croc"){if(!Object.keys(croc.pressed).length&&!croc.over)croc.player=state.turn;renderCroc();
+    if(!croc.over)$("#crocHint").textContent="轮到 "+pname(croc.player)+" 按一颗牙，按到机关牙鳄鱼就会合嘴咬人。";}
+  if(view==="mine"){if(!mine.started)mine.player=state.turn;renderMine();mineResumeTimer()}
   if(view==="poker")renderPoker();
   if(view==="wd")renderWd();
   if(view==="bomb")renderBomb();
@@ -1818,6 +1823,12 @@ function go(view){
   }
   if(typeof updateToTop==="function")updateToTop();
 }
+try{history.replaceState({view:"home"},"","#home")}catch(e){}
+window.addEventListener("popstate",function(e){
+  var v=(e.state&&e.state.view)||"home";
+  if(["home","xj","croc","mine","poker","wd","bomb","dice","tod"].indexOf(v)<0)v="home";
+  go(v,true);
+});
 $$("[data-go]").forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
 $$("[data-tab]").forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
 $("#backBtn").onclick=function(){go("home")};
@@ -1973,10 +1984,11 @@ function syncGamesAfterPlayerChange(countChanged){
   }
   if(countChanged){
     if(typeof wd!=="undefined"&&wd&&n<7)wd.spyCount=1;
+    xjReset();mineReset();
     wdReset();diceReset();todReset();
     if(typeof bomb!=="undefined"&&bomb)bomb.started=false;
     /* 当前游戏立即按新名单重绘；其余游戏进入时也会是新名单 */
-    if(currentView==="xj"){state.turn=xj.drawer;refreshXjAfterPlayers()}
+    if(currentView==="xj"){state.turn=xj.drawer;renderXj()}
     else if(currentView==="croc"){state.turn=croc.player;renderCroc();
       if(!croc.over)$("#crocHint").textContent="轮到 "+pname(croc.player)+" 按一颗牙，按到机关牙鳄鱼就会合嘴咬人。";}
     else if(currentView==="mine"){state.turn=mine.player;renderMine()}
@@ -2051,11 +2063,23 @@ function copyTextFallback(text,okMsg){
 $("#shareBtn").onclick=function(){
   var url="https://game.jinzhao.xyz/";
   var text="聚会游戏合集：小姐牌、鳄鱼牙齿、扫雷、炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险，点开就能玩";
+  var inWeChat=/MicroMessenger/i.test(navigator.userAgent||"");
+  if(inWeChat){
+    /* 微信内系统分享常不可用：先复制链接并明确提示，也可点右上角菜单转发 */
+    copyTextFallback(url,"链接已复制，粘贴发给朋友；也可点右上角「···」转发");
+    return;
+  }
   if(navigator.share){
-    navigator.share({title:"聚会游戏合集",text:text,url:url}).catch(function(err){
-      if(err&&err.name==="AbortError")return;
+    toast("正在打开分享…");
+    try{
+      var pr=navigator.share({title:"聚会游戏合集",text:text,url:url});
+      if(pr&&pr.then)pr.then(function(){toast("分享完成")},function(err){
+        if(err&&err.name==="AbortError"){toast("已取消分享");return}
+        copyTextFallback(url,"链接已复制，发给朋友就能玩");
+      });
+    }catch(e){
       copyTextFallback(url,"链接已复制，发给朋友就能玩");
-    });
+    }
   }else{
     copyTextFallback(url,"链接已复制，发给朋友就能玩");
   }
@@ -2511,6 +2535,14 @@ $("#crocRestart").onclick=function(){crocReset();toast("新的一局，机关牙
 /* ================= 扫雷 ================= */
 var mine={mode:"solo",diff:"easy",rows:9,cols:9,mines:10,board:[],started:false,over:false,won:false,
           flags:0,revealed:0,flagMode:false,player:0,seconds:0,timer:null,firstClick:true};
+function minePauseTimer(){
+  if(mine.timer){clearInterval(mine.timer);mine.timer=null}
+}
+function mineResumeTimer(){
+  if(mine.started&&!mine.over&&!mine.timer){
+    mine.timer=setInterval(function(){mine.seconds++;renderMineStatusOnly()},1000);
+  }
+}
 function mineReset(){
   var cfg=mine.diff==="easy"?{rows:9,cols:9,mines:10}:{rows:12,cols:12,mines:24};
   mine.rows=cfg.rows;mine.cols=cfg.cols;mine.mines=cfg.mines;
@@ -2617,7 +2649,7 @@ function mineClick(r,c){
   var clicker=mine.player;
   if(cell.mine){
     cell.open=true;cell.boom=true;mine.over=true;mine.won=false;
-    clearInterval(mine.timer);
+    minePauseTimer();
     /* 全盘揭晓 */
     for(var i=0;i<mine.rows;i++)for(var j=0;j<mine.cols;j++)
       if(mine.board[i][j].mine&&!mine.board[i][j].flag)mine.board[i][j].open=true;
@@ -2633,7 +2665,7 @@ function mineClick(r,c){
   }
   mineReveal(r,c);
   if(mine.revealed>=mine.rows*mine.cols-mine.mines){
-    mine.over=true;mine.won=true;clearInterval(mine.timer);
+    mine.over=true;mine.won=true;minePauseTimer();
     mine.flags=mine.mines;
     renderMine();
     vibrate([60,40,60]);
@@ -3375,7 +3407,7 @@ var TOD_DARE=[
 "含一口水听大家讲笑话，喷出来重来","闭眼摸一样大家递来的东西猜是什么","给全场每人倒一杯水或饮料递到手里",
 "夸在场每个人一句，不许重复","用偶像剧台词向一把椅子深情告白","学机器人走路绕桌子一圈，动作声音都要像",
 "模仿天气预报员播报今晚天气","无实物表演吃一碗面 30 秒，要有吸溜声","用鼻子哼一首歌让大家猜歌名",
-"当新闻主播播报今晚这局游戏的战况 30 秒","用三种语气各说一遍「我错了」：撒娇、严肃、委屈","举杯向全场说一段正式煽情的祝酒词",
+"当新闻主播播报今晚这局游戏的战况 30 秒","用三种语气各说一遍「我错了」：撒娇、严肃、委屈","向全场说一段正式煽情的致辞",
 "模仿老板训话 30 秒，训今晚的游戏表现","倒着念自己的名字三遍，念错重来","头顶一本书绕场走一圈，不许掉",
 "闭眼原地踏步 30 秒，看看偏出去多远","学猫叫并做招财猫动作 10 秒","一口气说出 10 种水果，不许重复不许停",
 "摆出你最丑的表情保持 10 秒拍照存证","接下来三句话都用唱歌的方式说","平板支撑 20 秒，全场一起数秒",
