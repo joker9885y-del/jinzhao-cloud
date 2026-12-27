@@ -1,1 +1,1 @@
-{"version":"1.1.1","build":3,"ipa_url":"https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.1.ipa","notes":"改名今朝影视。片源扩到九个：教父、低端影视、荐片、可可影视、66大片网、独播库、豆花电影网、MissAV成人、Jable成人（成人两个多半要梯子）。教父验证改内置浏览器过，详情资源和在线播放取流加强，点线路软件内播。更新下载完自动弹分享菜单，选轻松签少一步。","size":1057127}
+{"version":"1.1.2","build":4,"ipa_url":"https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.2.ipa","notes":"首页九片源并行加载快很多，成人点开才抓。修重复提示更新。详情等网盘资源加载完再显示。封面不再抓站点logo。我的页长按片源可登录账号，没账号有注册入口，教父登录后出片。","size":1074847}
