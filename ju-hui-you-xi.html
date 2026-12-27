@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>聚会游戏合集</title>
+<meta name="description" content="小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花四合一，正常版与成人版两套惩罚。免安装免登录，点开链接就能玩。">
+<meta property="og:title" content="聚会游戏合集">
+<meta property="og:description" content="小姐牌 · 鳄鱼牙齿 · 扫雷 · 梦幻炸金花，输了抽惩罚，点开就能玩。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#6c4bd8">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#efedf8; --bg2:#e2def3; --card:#ffffff; --card2:#f6f4fd;
+  --ink:#221d38; --muted:#6d6789; --line:#d9d4ec;
+  --accent:#6c4bd8; --accent2:#e5488c; --gold:#e8a13a; --green:#2e9e62;
+  --red:#d93b4e; --shadow:0 10px 28px rgba(60,40,130,.14);
+  --bar:rgba(255,255,255,.88);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14101f; --bg2:#1d1730; --card:#211a36; --card2:#2a2145;
+    --ink:#f2eefc; --muted:#a79fc4; --line:#3a3160;
+    --accent:#9a7bff; --accent2:#ff6fae; --gold:#ffb54d; --green:#3ecf82;
+    --red:#ff5d73; --shadow:0 12px 30px rgba(0,0,0,.45);
+    --bar:rgba(24,19,40,.9);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  background:linear-gradient(165deg,var(--bg) 0%,var(--bg2) 100%);
+  color:var(--ink); min-height:100dvh;
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 86px);
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:36px}
+button:disabled{opacity:.42;cursor:not-allowed}
+input,textarea,select{font:inherit;color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px}
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;background:var(--bar);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:880px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:8px}
+.back-btn{display:none;align-items:center;gap:2px;font-weight:700;color:var(--accent);padding:6px 8px 6px 2px;border-radius:10px}
+.back-btn.show{display:flex}
+.top-title{font-weight:800;font-size:16px;letter-spacing:.02em;white-space:nowrap}
+.top-spacer{flex:1}
+.mode-seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.mode-seg button{border-radius:999px;padding:5px 13px;font-size:13.5px;font-weight:700;color:var(--muted);min-height:32px}
+.mode-seg button.on-normal{background:var(--green);color:#fff}
+.mode-seg button.on-adult{background:var(--accent2);color:#fff}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.icon-btn svg{width:20px;height:20px}
+/* ---------- home ---------- */
+.hero{padding:22px 2px 6px}
+.hero h1{font-size:30px;margin:0 0 6px;letter-spacing:.01em}
+.hero p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+.mode-banner{margin:14px 0 4px;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.55;border:1px solid var(--line);background:var(--card)}
+.mode-banner b{font-size:15px}
+.mode-banner.adult{border-color:var(--accent2)}
+.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 6px}
+@media(max-width:380px){.game-grid{gap:9px}}
+.game-card{
+  text-align:left;border-radius:20px;padding:16px 15px 14px;color:#fff;position:relative;overflow:hidden;
+  box-shadow:var(--shadow);min-height:138px;display:flex;flex-direction:column;gap:4px;width:100%;
+}
+.game-card:active{transform:scale(.985)}
+.game-card .g-ico{width:44px;height:44px;margin-bottom:4px}
+.game-card h2{margin:0;font-size:20px}
+.game-card p{margin:0;font-size:12.5px;opacity:.88;line-height:1.5}
+.gc-xj{background:linear-gradient(140deg,#8e2f4f,#d93b4e 60%,#e8703a)}
+.gc-croc{background:linear-gradient(140deg,#14532d,#2e9e62 60%,#7bc950)}
+.gc-mine{background:linear-gradient(140deg,#1e3a5f,#2f6fb2 60%,#38a3c7)}
+.gc-poker{background:linear-gradient(140deg,#3b1d6e,#7b3fd4 55%,#e5488c)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin:14px 0;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.panel h3 .sp{flex:1}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.p-chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.p-chip.cur{border-color:var(--accent);color:var(--accent)}
+.score-list{display:flex;flex-direction:column}
+.score-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:15px}
+.score-row:last-child{border-bottom:none}
+.score-row .rank{width:24px;height:24px;border-radius:8px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--muted);flex:none}
+.score-row .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-row .ct{font-weight:800;color:var(--accent2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:13px;padding:10px 18px;font-weight:700;font-size:15px;background:var(--accent);color:#fff;box-shadow:var(--shadow)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.pink{background:var(--accent2)}
+.btn.green{background:var(--green)}
+.btn.small{padding:7px 13px;font-size:13.5px;border-radius:11px;min-height:36px}
+.btn.danger{background:var(--red)}
+.credit{
+  text-align:center;margin:26px 0 6px;padding:18px 12px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(108,75,216,.14),rgba(229,72,140,.14));
+  border:1px solid var(--line);
+}
+.credit .c-label{font-size:13px;color:var(--muted);letter-spacing:.35em;margin-bottom:5px}
+.credit .c-names{font-size:21px;font-weight:900;letter-spacing:.06em}
+.credit .c-names .x{color:var(--accent2);margin:0 6px}
+/* ---------- game views ---------- */
+.game-view{display:none;padding-top:14px}
+.game-view.show{display:block}
+.g-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.g-head h2{margin:0;font-size:23px;flex:1}
+.mode-badge{font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;color:#fff;background:var(--green);white-space:nowrap}
+.mode-badge.adult{background:var(--accent2)}
+.status-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:8px 13px;font-size:13.5px}
+.stat b{font-size:15.5px}
+.stat.hl{border-color:var(--accent);color:var(--accent);font-weight:700}
+.action-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.hint{color:var(--muted);font-size:13.5px;line-height:1.6;text-align:center}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border-radius:999px;padding:6px 15px;font-size:13.5px;font-weight:700;color:var(--muted);min-height:34px}
+.seg button.on{background:var(--accent);color:#fff}
+.seg-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:10px 0}
+/* ---------- playing cards ---------- */
+.pcard{
+  width:118px;height:166px;border-radius:14px;background:#fff;color:#1c1c28;position:relative;
+  box-shadow:0 14px 30px rgba(20,10,50,.35);flex:none;user-select:none;
+}
+.pcard .corner{position:absolute;font-weight:800;line-height:1.05;text-align:center;font-size:19px}
+.pcard .corner.tl{top:8px;left:10px}
+.pcard .corner.br{bottom:8px;right:10px;transform:rotate(180deg)}
+.pcard .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px}
+.pcard.red{color:#d92b3a}
+.pcard.back{
+  background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 6px,transparent 6px 12px),
+    linear-gradient(150deg,#5b3ec4,#9333a8 60%,#e5488c);
+  border:5px solid #fff;
+}
+.pcard.small{width:62px;height:88px;border-radius:9px}
+.pcard.small .corner{font-size:13px;top:5px;left:6px}
+.pcard.small .corner.br{bottom:5px;right:6px;top:auto;left:auto}
+.pcard.small .pip{font-size:30px}
+.pcard.mini{width:31px;height:44px;border-radius:6px}
+.pcard.mini .corner{font-size:9.5px;top:2px;left:3px}
+.pcard.mini .corner.br{display:none}
+.pcard.mini .pip{font-size:15px}
+.seat{min-width:0}
+.flip-scene{perspective:900px;display:flex;justify-content:center}
+.flip-inner{position:relative;width:118px;height:166px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.flip-inner.flipped{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip-face.front{transform:rotateY(180deg)}
+.deck-stack{position:relative;width:118px;height:166px}
+.deck-stack .pcard{position:absolute;inset:0;z-index:2}
+.deck-stack::before,.deck-stack::after{content:"";position:absolute;inset:0;border-radius:14px;background:#e9e4f7;box-shadow:0 8px 18px rgba(20,10,50,.25)}
+.deck-stack::before{transform:translate(5px,5px)}
+.deck-stack::after{transform:translate(2.5px,2.5px)}
+.xj-stage{display:flex;gap:26px;justify-content:center;align-items:flex-start;padding:10px 0 4px;flex-wrap:wrap}
+.xj-col{display:flex;flex-direction:column;align-items:center;gap:9px}
+.xj-col .cap{font-size:13px;color:var(--muted);font-weight:700}
+.rule-callout{
+  max-width:520px;margin:14px auto 0;background:var(--card);border:1.5px solid var(--accent);
+  border-radius:16px;padding:13px 16px;text-align:center;font-size:15.5px;line-height:1.6;
+}
+.rule-callout b{color:var(--accent)}
+.history-row{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:14px}
+.hist-chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700}
+.hist-chip.red{color:var(--red)}
+table.rules{width:100%;border-collapse:collapse;font-size:14.5px}
+table.rules td{padding:7px 6px;border-bottom:1px dashed var(--line);vertical-align:top;line-height:1.5}
+table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-size:16px}
+/* ---------- croc ---------- */
+.croc-stage{max-width:560px;margin:6px auto 0;padding:8px 0 0}
+.croc-head{position:relative;height:330px}
+@media(max-width:420px){.croc-head{height:300px}}
+.croc-body{
+  position:absolute;left:0;right:0;bottom:0;height:118px;border-radius:26px 60px 26px 26px;
+  background:linear-gradient(180deg,#3da35d,#2b7a45);
+}
+.croc-body::after{content:"";position:absolute;left:14px;right:40px;bottom:14px;height:52px;border-radius:20px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.20) 0 14px,transparent 14px 28px),linear-gradient(180deg,#cfe8a8,#a8cf7e)}
+.croc-eye{position:absolute;left:52px;bottom:216px;width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#fff 0 16%,#17301f 17% 42%,#f4c542 43% 68%,#2b7a45 69% 100%);
+  border:5px solid #2b7a45;z-index:5;transition:transform .25s}
+.croc-head.bite .croc-eye{transform:scaleY(.25)}
+.croc-brow{position:absolute;left:44px;bottom:258px;width:72px;height:24px;border-radius:50% 50% 0 0;background:#2b7a45;z-index:4}
+.croc-spikes{position:absolute;left:8px;bottom:6px;display:flex;gap:7px;z-index:2;opacity:.55}
+.croc-spikes i{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:22px solid #1f5c33;display:block}
+.jaw-upper{
+  position:absolute;left:0;right:0;bottom:118px;height:118px;z-index:3;
+  transform-origin:26px 96px;transition:transform .38s cubic-bezier(.5,-0.2,.3,1.3);
+}
+.croc-head.bite .jaw-upper{transform:rotate(13.5deg)}
+.snout{
+  position:absolute;left:0;right:0;top:0;height:82px;border-radius:30px 90px 34px 18px;
+  background:linear-gradient(180deg,#46b06a,#2f8a4e);
+  box-shadow:inset 0 -14px 0 rgba(0,0,0,.12);
+}
+.snout::before{content:"";position:absolute;right:34px;top:20px;width:15px;height:15px;border-radius:50%;background:#1f5c33;box-shadow:-26px 3px 0 #1f5c33}
+.snout::after{content:"";position:absolute;left:26px;right:60px;top:12px;height:34px;border-radius:20px;
+  background:radial-gradient(circle at 12% 50%,rgba(0,0,0,.14) 0 9px,transparent 10px),
+             radial-gradient(circle at 34% 38%,rgba(0,0,0,.14) 0 9px,transparent 10px),
+             radial-gradient(circle at 56% 52%,rgba(0,0,0,.14) 0 9px,transparent 10px),
+             radial-gradient(circle at 78% 40%,rgba(0,0,0,.14) 0 9px,transparent 10px)}
+.mouth-cavity{
+  position:absolute;left:16px;right:12px;bottom:104px;height:104px;border-radius:14px 60px 20px 14px;z-index:1;
+  background:radial-gradient(ellipse at 70% 60%,#8e2438,#5c1224 75%);
+}
+.tongue{position:absolute;left:60px;right:70px;bottom:106px;height:34px;border-radius:50%;background:#d95d78;z-index:2;opacity:.9}
+.teeth-row{position:absolute;left:30px;right:26px;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
+.teeth-row .tooth{pointer-events:auto}
+.teeth-upper{top:74px}
+.teeth-lower{bottom:112px;left:52px;right:48px}
+.tooth{
+  width:42px;height:56px;flex:none;padding:0;position:relative;
+  transition:transform .22s,opacity .22s;
+}
+@media(max-width:420px){.tooth{width:37px;height:50px}}
+.tooth i{
+  display:block;width:100%;height:100%;background:linear-gradient(180deg,#fffdf4,#e8e0c8);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
+}
+.teeth-upper .tooth i{clip-path:polygon(6% 0,94% 0,72% 62%,50% 100%,28% 62%)}
+.teeth-lower .tooth i{clip-path:polygon(6% 100%,94% 100%,72% 38%,50% 0,28% 38%);background:linear-gradient(0deg,#fffdf4,#e8e0c8)}
+.teeth-upper .tooth.pressed{transform:translateY(-30px) scaleY(.45);opacity:.55}
+.teeth-lower .tooth.pressed{transform:translateY(30px) scaleY(.45);opacity:.55}
+.tooth.trap-hit i{background:linear-gradient(180deg,#ffd9de,#ff8fa0)}
+.tooth:disabled{opacity:1;cursor:default}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.croc-head.shaking{animation:shake .45s}
+/* ---------- mines ---------- */
+.mine-board{display:grid;gap:3px;max-width:500px;margin:0 auto;width:100%}
+.mine-cell{
+  aspect-ratio:1;border-radius:7px;background:linear-gradient(150deg,var(--card2),var(--line));
+  border:1px solid var(--line);font-weight:900;font-size:clamp(13px,4.4vw,19px);
+  display:flex;align-items:center;justify-content:center;padding:0;min-height:0;user-select:none;
+  touch-action:manipulation;
+}
+.mine-cell.open{background:var(--card);border-color:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.mine-cell.boom{background:var(--red);color:#fff}
+.mine-cell .flag{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:13px solid var(--red);position:relative}
+.mine-cell .flag::after{content:"";position:absolute;left:-14px;top:-7px;width:2.5px;height:17px;background:var(--ink)}
+.mine-cell .bomb{width:62%;height:62%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#8a8a9e,#23232e 65%);position:relative}
+.mine-cell .bomb::after{content:"";position:absolute;left:50%;top:-22%;width:3px;height:30%;background:#23232e;transform:translateX(-50%) rotate(24deg);border-radius:2px}
+.n1{color:#2f6fb2}.n2{color:#2e9e62}.n3{color:#d93b4e}.n4{color:#6c4bd8}
+.n5{color:#c46a1b}.n6{color:#0e8a8a}.n7{color:#222}.n8{color:#777}
+@media(prefers-color-scheme:dark){.n7{color:#eee}.n1{color:#6db3f2}.n4{color:#b79aff}}
+.flag-toggle.on{background:var(--red);color:#fff;border-color:var(--red)}
+/* ---------- poker ---------- */
+.poker-table{
+  position:relative;border-radius:26px;padding:18px 12px 16px;color:#fff;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(255,150,210,.5),transparent 55%),
+    radial-gradient(ellipse at 85% 110%,rgba(120,90,255,.55),transparent 55%),
+    linear-gradient(160deg,#2a1454,#4a1d7e 55%,#6d2160);
+  box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.25);
+}
+.poker-table::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background:
+   radial-gradient(circle at 12% 22%,#fff 0 1.6px,transparent 2.4px),
+   radial-gradient(circle at 32% 8%,#ffd9f2 0 1.4px,transparent 2.2px),
+   radial-gradient(circle at 58% 16%,#fff 0 1.8px,transparent 2.6px),
+   radial-gradient(circle at 78% 10%,#cfe0ff 0 1.4px,transparent 2.2px),
+   radial-gradient(circle at 90% 34%,#fff 0 1.6px,transparent 2.4px),
+   radial-gradient(circle at 6% 58%,#ffd9f2 0 1.3px,transparent 2px),
+   radial-gradient(circle at 94% 66%,#fff 0 1.5px,transparent 2.3px),
+   radial-gradient(circle at 22% 88%,#cfe0ff 0 1.4px,transparent 2.2px),
+   radial-gradient(circle at 70% 92%,#fff 0 1.6px,transparent 2.4px)}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}
+.seat{background:rgba(20,8,45,.45);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:9px 6px;text-align:center;transition:box-shadow .25s,border-color .25s}
+.seat.turn{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.55),0 0 22px rgba(255,209,102,.35)}
+.seat.folded{opacity:.45}
+.seat.winner{border-color:#3ecf82;box-shadow:0 0 0 2px rgba(62,207,130,.7),0 0 26px rgba(62,207,130,.45)}
+.seat .s-name{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .s-chips{font-size:12.5px;color:#ffd166;font-weight:700}
+.seat .s-state{font-size:11.5px;opacity:.85;min-height:15px}
+.seat-cards{display:flex;gap:4px;justify-content:center;margin:6px 0 4px}
+.pot-zone{text-align:center;padding:13px 0 4px;position:relative}
+.pot-zone .pot{font-size:27px;font-weight:900;color:#ffd166;text-shadow:0 2px 14px rgba(255,180,60,.5)}
+.pot-zone .pot-cap{font-size:12.5px;opacity:.85;letter-spacing:.2em}
+.chip-stack{display:flex;justify-content:center;gap:5px;margin-top:6px}
+.chip-stack i{width:26px;height:26px;border-radius:50%;border:3.5px dashed #fff;display:block}
+.my-zone{text-align:center;position:relative;padding-top:8px}
+.my-cards{display:flex;gap:10px;justify-content:center;margin:8px 0 4px;cursor:pointer}
+.my-cards .pcard{transition:transform .2s}
+.my-cards:active .pcard{transform:translateY(-4px)}
+.pk-controls{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:14px 0 4px}
+.pk-log{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 14px;font-size:13.5px;line-height:1.75;max-height:150px;overflow:auto}
+.pk-log div{border-bottom:1px dashed var(--line)}
+.pk-log div:last-child{border-bottom:none}
+.switch-row{display:flex;align-items:center;gap:10px;justify-content:center;font-size:14px;font-weight:600;margin:10px 0}
+.switch{width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.switch.on{background:var(--accent2)}
+.switch.on::after{left:25px}
+.rank-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed var(--line)}
+.rank-row:last-child{border-bottom:none}
+.rank-row .r-cards{display:flex;gap:4px}
+.rank-row .r-name{font-weight:800;flex:1}
+.hold-zone{
+  border:2px dashed var(--accent);border-radius:18px;padding:20px 14px;text-align:center;
+  background:var(--card);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;
+}
+.hold-zone .hz-cards{display:flex;gap:9px;justify-content:center;margin:10px 0;min-height:88px;align-items:center}
+/* ---------- modals ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(14,8,30,.62);backdrop-filter:blur(3px);z-index:80;
+  display:none;align-items:flex-end;justify-content:center;padding:0;
+}
+.overlay.show{display:flex}
+@media(min-width:640px){.overlay{align-items:center;padding:20px}}
+.sheet{
+  background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88dvh;overflow:auto;
+  border-radius:24px 24px 0 0;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  animation:sheetUp .28s cubic-bezier(.3,1.2,.5,1);
+}
+@media(min-width:640px){.sheet{border-radius:24px;padding-bottom:22px}}
+@keyframes sheetUp{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 10px;font-size:20px}
+.sheet .sub{color:var(--muted);font-size:14px;line-height:1.65}
+.sheet-btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.sheet-btns .btn{flex:1;min-width:100px}
+.punish-card{
+  border-radius:18px;padding:20px 16px;text-align:center;margin:14px 0;
+  background:linear-gradient(150deg,rgba(108,75,216,.14),rgba(229,72,140,.16));
+  border:1.5px solid var(--accent2);
+}
+.punish-card .who{font-size:15px;font-weight:800;color:var(--accent2)}
+.punish-card .what{font-size:21px;font-weight:900;line-height:1.55;margin-top:8px}
+.punish-card .note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6}
+.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pick-grid button{border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:14px 8px;font-weight:800;font-size:16px;min-height:52px}
+.pick-grid button:active{border-color:var(--accent);color:var(--accent)}
+.name-row{display:flex;align-items:center;gap:10px;margin:9px 0}
+.name-row label{width:64px;font-size:13.5px;color:var(--muted);font-weight:700;flex:none}
+.name-row input{flex:1;border:1.5px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 13px;font-size:15.5px;min-width:0}
+.count-ctrl{display:flex;align-items:center;gap:14px;justify-content:center;margin:6px 0 12px}
+.count-ctrl button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card2);font-size:21px;font-weight:900}
+.count-ctrl b{font-size:21px;min-width:74px;text-align:center}
+textarea.fb{width:100%;border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:12px;font-size:15px;min-height:110px;resize:vertical}
+.rules-body{font-size:14.5px;line-height:1.75}
+.rules-body h4{margin:16px 0 5px;font-size:15.5px}
+.rules-body p{margin:5px 0}
+.rules-body ul{margin:5px 0;padding-left:20px}
+.toast{
+  position:fixed;left:50%;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:#221d38;color:#fff;padding:12px 20px;border-radius:999px;
+  font-size:14.5px;font-weight:700;z-index:120;transition:transform .3s,opacity .3s;max-width:88vw;text-align:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.4);pointer-events:none;opacity:0;visibility:hidden;
+}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+/* ---------- 底部导航（小程序式） ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bar);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.tabbar-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabbar button{
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;
+  font-size:11.5px;font-weight:700;color:var(--muted);min-height:56px;border-radius:0;
+}
+.tabbar button svg{width:23px;height:23px}
+.tabbar button.on{color:var(--accent)}
+.tabbar button.on svg{transform:translateY(-1px)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="back-btn" id="backBtn" aria-label="返回首页">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      首页
+    </button>
+    <div class="top-title" id="topTitle">聚会游戏合集</div>
+    <div class="top-spacer"></div>
+    <div class="mode-seg" role="group" aria-label="惩罚模式">
+      <button id="modeNormalBtn">正常版</button>
+      <button id="modeAdultBtn">成人版</button>
+    </div>
+    <button class="icon-btn" id="playersBtn" aria-label="玩家设置">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.4" stroke="currentColor" stroke-width="2"/><path d="M3.5 19.5c.8-3 2.9-4.5 5.5-4.5s4.7 1.5 5.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" stroke="currentColor" stroke-width="2"/><path d="M16.4 15.2c2.2.2 3.7 1.6 4.3 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <section id="view-home">
+    <div class="hero">
+      <h1>今晚玩哪个？</h1>
+      <p>四款聚会游戏装进一个页面：抽牌、按牙、扫雷、炸金花。输了自动抽惩罚，先在右上角选好惩罚版本。</p>
+    </div>
+
+    <div class="mode-banner" id="modeBanner"></div>
+
+    <div class="game-grid">
+      <button class="game-card gc-xj" data-go="xj">
+        <svg class="g-ico" viewBox="0 0 48 48" fill="none"><rect x="9" y="5" width="24" height="36" rx="4" fill="#fff" transform="rotate(-8 21 23)"/><rect x="17" y="7" width="24" height="36" rx="4" fill="#ffe3ec" transform="rotate(7 29 25)"/><text x="29" y="27" font-size="15" font-weight="900" fill="#d92b3a" text-anchor="middle" transform="rotate(7 29 25)">2</text><text x="29" y="39" font-size="13" fill="#d92b3a" text-anchor="middle" transform="rotate(7 29 25)">♥</text></svg>
+        <h2>小姐牌</h2>
+        <p>52 张轮流抽，抽到 2 当小姐陪罚，A 到 K 张张有说法</p>
+      </button>
+      <button class="game-card gc-croc" data-go="croc">
+        <svg class="g-ico" viewBox="0 0 48 48" fill="none"><path d="M4 16 Q24 6 44 15 L42 24 Q24 18 6 24 Z" fill="#14532d"/><path d="M10 23l3 9 3-8M19 21l3 10 3-9M28 21l3 9 3-8M36 22l2.6 7 2.8-6" fill="#fff"/><path d="M6 38 Q24 30 42 37 L40 44 Q24 40 8 44 Z" fill="#14532d"/><circle cx="13" cy="12" r="4.4" fill="#f4c542"/><circle cx="13" cy="12" r="2" fill="#17301f"/></svg>
+        <h2>鳄鱼牙齿</h2>
+        <p>13 颗牙轮流按，藏着一颗机关牙，咬到谁谁受罚</p>
+      </button>
+      <button class="game-card gc-mine" data-go="mine">
+        <svg class="g-ico" viewBox="0 0 48 48" fill="none"><g fill="rgba(255,255,255,.28)"><rect x="5" y="5" width="11" height="11" rx="2.5"/><rect x="19" y="5" width="11" height="11" rx="2.5"/><rect x="33" y="5" width="11" height="11" rx="2.5"/><rect x="5" y="19" width="11" height="11" rx="2.5"/><rect x="33" y="19" width="11" height="11" rx="2.5"/><rect x="5" y="33" width="11" height="11" rx="2.5"/><rect x="19" y="33" width="11" height="11" rx="2.5"/><rect x="33" y="33" width="11" height="11" rx="2.5"/></g><circle cx="24.5" cy="24.5" r="7" fill="#23232e"/><circle cx="21.8" cy="21.8" r="2.2" fill="#9a9ab0"/><path d="M24.5 15v-3M24.5 37v-3M15 24.5h-3M37 24.5h-3" stroke="#23232e" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <h2>扫雷</h2>
+        <p>真扫雷，单人挑战或多人轮流点，踩雷的受罚</p>
+      </button>
+      <button class="game-card gc-poker" data-go="poker">
+        <svg class="g-ico" viewBox="0 0 48 48" fill="none"><circle cx="17" cy="30" r="12" fill="#e5488c" stroke="#fff" stroke-width="3.4" stroke-dasharray="5 4"/><circle cx="32" cy="20" r="12" fill="#ffd166" stroke="#fff" stroke-width="3.4" stroke-dasharray="5 4"/><path d="M32 14l1.8 3.8 4.2.6-3 3 .7 4.1-3.7-2-3.7 2 .7-4.1-3-3 4.2-.6Z" fill="#7b3fd4"/></svg>
+        <h2>梦幻炸金花</h2>
+        <p>星空牌桌打 AI，也能多人同屏轮流看牌比大小</p>
+      </button>
+    </div>
+
+    <div class="panel">
+      <h3>玩家与顺序
+        <span class="sp"></span>
+        <button class="btn small ghost" id="editPlayersBtn">设置玩家</button>
+      </h3>
+      <div class="chip-row" id="homePlayers"></div>
+      <p class="hint" style="text-align:left;margin:10px 0 0">2–8 人，可改名字；各游戏按这个顺序轮流。玩家、模式和记分都保存在这台设备上，刷新不丢。</p>
+    </div>
+
+    <div class="panel">
+      <h3>惩罚记分板
+        <span class="sp"></span>
+        <button class="btn small ghost" id="clearScoreBtn">清零</button>
+      </h3>
+      <div class="score-list" id="homeScores"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn pink" id="shareBtn">分享给朋友</button>
+      <button class="btn ghost" id="feedbackBtn">意见反馈</button>
+      <button class="btn ghost" id="aboutBtn">关于与规则总览</button>
+    </div>
+
+    <footer class="credit">
+      <div class="c-names"><span style="font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.18em">联合制作：</span>今朝<span class="x">×</span>嘉宏</div>
+    </footer>
+  </section>
+
+  <!-- ================= 小姐牌 ================= -->
+  <section id="view-xj" class="game-view">
+    <div class="g-head"><h2>小姐牌</h2><span class="mode-badge" data-mode-badge></span>
+      <button class="btn small ghost" data-rules="xj">规则</button></div>
+    <div class="status-bar" id="xjStatus"></div>
+    <div class="xj-stage">
+      <div class="xj-col">
+        <div class="deck-stack"><div class="pcard back"></div></div>
+        <div class="cap" id="xjDeckCap">牌堆</div>
+      </div>
+      <div class="xj-col">
+        <div class="flip-scene"><div class="flip-inner" id="xjFlip">
+          <div class="flip-face"><div class="pcard back"></div></div>
+          <div class="flip-face front" id="xjCardFace"></div>
+        </div></div>
+        <div class="cap" id="xjCardCap">还没抽牌</div>
+      </div>
+    </div>
+    <div class="rule-callout" id="xjCallout" style="display:none"></div>
+    <div class="action-row" id="xjActions"></div>
+    <div class="history-row" id="xjHistory"></div>
+    <div class="panel" style="margin-top:18px">
+      <h3>A–K 牌面速查</h3>
+      <table class="rules" id="xjRulesAlways"></table>
+    </div>
+  </section>
+
+  <!-- ================= 鳄鱼牙齿 ================= -->
+  <section id="view-croc" class="game-view">
+    <div class="g-head"><h2>鳄鱼牙齿</h2><span class="mode-badge" data-mode-badge></span>
+      <button class="btn small ghost" data-rules="croc">规则</button></div>
+    <div class="status-bar" id="crocStatus"></div>
+    <div class="croc-stage">
+      <div class="croc-head" id="crocHead">
+        <div class="croc-spikes"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="mouth-cavity"></div>
+        <div class="tongue"></div>
+        <div class="croc-body"></div>
+        <div class="teeth-row teeth-lower" id="teethLower"></div>
+        <div class="jaw-upper" id="jawUpper">
+          <div class="snout"></div>
+          <div class="teeth-row teeth-upper" id="teethUpper"></div>
+        </div>
+        <div class="croc-brow"></div>
+        <div class="croc-eye"></div>
+      </div>
+    </div>
+    <p class="hint" id="crocHint">轮流按一颗牙，按到机关牙鳄鱼就会合嘴咬人。</p>
+    <div class="action-row">
+      <button class="btn green" id="crocRestart">再来一局</button>
+    </div>
+  </section>
+
+  <!-- ================= 扫雷 ================= -->
+  <section id="view-mine" class="game-view">
+    <div class="g-head"><h2>扫雷</h2><span class="mode-badge" data-mode-badge></span>
+      <button class="btn small ghost" data-rules="mine">规则</button></div>
+    <div class="seg-row">
+      <div class="seg" id="mineModeSeg">
+        <button data-mm="solo" class="on">单人挑战</button>
+        <button data-mm="multi">多人轮流</button>
+      </div>
+      <div class="seg" id="mineDiffSeg">
+        <button data-md="easy" class="on">简单 9×9</button>
+        <button data-md="normal">普通 12×12</button>
+      </div>
+    </div>
+    <div class="status-bar" id="mineStatus" style="justify-content:center"></div>
+    <div class="mine-board" id="mineBoard"></div>
+    <div class="action-row">
+      <button class="btn ghost flag-toggle" id="flagToggle">插旗模式：关</button>
+      <button class="btn" id="mineRestart">重开一局</button>
+    </div>
+    <p class="hint">点格子翻开，长按（或开插旗模式后点）插旗。数字是周围 8 格里的雷数。首次点击必安全。</p>
+  </section>
+
+  <!-- ================= 炸金花 ================= -->
+  <section id="view-poker" class="game-view">
+    <div class="g-head"><h2>梦幻炸金花</h2><span class="mode-badge" data-mode-badge></span>
+      <button class="btn small ghost" data-rules="poker">规则</button></div>
+    <div class="seg-row">
+      <div class="seg" id="pkModeSeg">
+        <button data-pm="ai" class="on">单人打 AI</button>
+        <button data-pm="local">多人同屏</button>
+      </div>
+    </div>
+
+    <div id="pkAiZone">
+      <div class="poker-table">
+        <div class="seats" id="pkSeats"></div>
+        <div class="pot-zone">
+          <div class="pot-cap">奖 池</div>
+          <div class="pot" id="pkPot">0</div>
+          <div class="chip-stack"><i style="background:#e5488c"></i><i style="background:#ffd166"></i><i style="background:#38a3c7"></i><i style="background:#3ecf82"></i></div>
+          <div style="font-size:13px;opacity:.9;margin-top:6px" id="pkRoundInfo"></div>
+        </div>
+        <div class="my-zone">
+          <div style="font-weight:800" id="pkMyName">你</div>
+          <div style="font-size:13px;color:#ffd166;font-weight:700" id="pkMyChips"></div>
+          <button class="my-cards" id="pkMyCards" aria-label="点按翻开或盖住我的牌" style="width:100%"></button>
+          <div style="font-size:13px;min-height:18px" id="pkMyHand"></div>
+        </div>
+      </div>
+      <div class="pk-controls" id="pkControls"></div>
+      <div class="switch-row">
+        <span>输了抽惩罚</span>
+        <button class="switch on" id="pkPunishSwitch" aria-label="输了抽惩罚开关"></button>
+        <span style="color:var(--muted);font-size:12.5px">（弃牌不算）</span>
+      </div>
+      <div class="pk-log" id="pkLog"></div>
+    </div>
+
+    <div id="pkLocalZone" style="display:none">
+      <div class="seg-row">
+        <span style="font-weight:700;font-size:14px">真人数</span>
+        <div class="count-ctrl" style="margin:0">
+          <button id="pkLocalMinus" aria-label="减少人数">−</button>
+          <b id="pkLocalCount">3 人</b>
+          <button id="pkLocalPlus" aria-label="增加人数">＋</button>
+        </div>
+      </div>
+      <div id="pkLocalStage"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="游戏导航">
+  <div class="tabbar-in">
+    <button data-tab="home" class="on">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 11l8-7 8 7v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 21v-6h5v6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      首页</button>
+    <button data-tab="xj">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="19" rx="2.5" stroke="currentColor" stroke-width="2" transform="rotate(-6 12 13)"/><text x="12" y="16.5" font-size="9" font-weight="900" fill="currentColor" text-anchor="middle">2</text></svg>
+      小姐牌</button>
+    <button data-tab="croc">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M2.5 8.5Q12 4 21.5 8l-1 4Q12 9.5 3.5 12Z" fill="currentColor"/><path d="M6 11.5l1.6 4.5L9.2 12M11 11l1.6 5 1.6-4.8M16 11.3l1.5 4.2 1.5-3.8" fill="currentColor"/><path d="M3.5 19.5Q12 16.5 20.5 19l-.8 3H4.3Z" fill="currentColor"/></svg>
+      鳄鱼牙齿</button>
+    <button data-tab="mine">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="6.5" stroke="currentColor" stroke-width="2"/><circle cx="9.8" cy="10.8" r="1.6" fill="currentColor"/><path d="M12 4V2.5M5 6L3.8 4.8M19 6l1.2-1.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      扫雷</button>
+    <button data-tab="poker">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 3.4"/><path d="M12 8.2l1.2 2.4 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4Z" fill="currentColor"/></svg>
+      炸金花</button>
+  </div>
+</nav>
+
+<!-- ================= modals ================= -->
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 基础工具 ================= */
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2400)}
+function vibrate(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+
+/* ================= 全局状态 ================= */
+var LS_KEY="juhui-games-v1";
+/* 微信/浏览器拦截 localStorage 时自动降级为内存存储，不报错不白屏 */
+var memStore={},storageOK=false;
+try{localStorage.setItem("__juhui_test","1");localStorage.removeItem("__juhui_test");storageOK=true}catch(e){storageOK=false}
+function storeGet(k){try{return storageOK?localStorage.getItem(k):(memStore[k]||null)}catch(e){return memStore[k]||null}}
+function storeSet(k,v){memStore[k]=v;try{if(storageOK)localStorage.setItem(k,v)}catch(e){}}
+var state={players:[{name:"玩家1",score:0},{name:"玩家2",score:0},{name:"玩家3",score:0},{name:"玩家4",score:0}],mode:"normal",turn:0,pkChips:[1000,1000,1000,1000],pkPunish:true};
+try{
+  var saved=JSON.parse(storeGet(LS_KEY)||"null");
+  if(saved&&saved.players&&saved.players.length>=2){
+    state.players=saved.players.slice(0,8);
+    state.mode=saved.mode==="adult"?"adult":"normal";
+    state.turn=Math.min(saved.turn||0,state.players.length-1);
+    if(saved.pkChips&&saved.pkChips.length===4)state.pkChips=saved.pkChips;
+    if(typeof saved.pkPunish==="boolean")state.pkPunish=saved.pkPunish;
+  }
+}catch(e){}
+function save(){storeSet(LS_KEY,JSON.stringify(state))}
+function pname(i){return state.players[i]?state.players[i].name:"玩家"}
+function curName(){return pname(state.turn)}
+function nextTurn(){state.turn=(state.turn+1)%state.players.length;save()}
+
+/* ================= 惩罚池 ================= */
+var PUNISH_NORMAL=[
+"喝一口（酒或饮料自己选，量力而行）",
+"深蹲 10 个，边蹲边大声报数",
+"俯卧撑 8 个，做不了换靠墙俯卧撑 12 个",
+"唱一句大家都熟的歌的副歌，要带感情，跑调也没关系",
+"学一种动物叫 3 声，让大家猜是什么",
+"绕口令三遍：「红凤凰，粉凤凰，红粉凤凰花凤凰」",
+"真心话：说一件你最近的糗事",
+"模仿在场一个人说话 10 秒，让大家猜是谁",
+"给全场每人倒一杯水或饮料，挨个递到手里",
+"单脚站 30 秒，另一只脚不许落地",
+"说出自己的三个小糗事，不许糊弄",
+"用播音腔念一段你手机里最近的通知",
+"原地转 5 圈，再走一条直线给大家看",
+"摆三个搞怪姿势，让大家拍照留念",
+"隔空用屁股写自己的名字，全程要认真",
+"闭上眼睛，摸一样大家递来的东西猜是什么",
+"夸在场每个人一句，每句都不许重复",
+"用偶像剧台词，深情地向一把椅子告白",
+"跳一段 10 秒的自创舞蹈，音乐自己哼",
+"含一口水听大家讲笑话，喷出来就再喝一口",
+"用方言或外语说一句绕口令",
+"做 10 个开合跳，边跳边喊口号",
+"模仿一种职业表演 30 秒，让大家猜",
+"讲一个冷笑话，没人笑就再讲一个",
+"头顶一本书绕场走一圈，不许掉",
+"用非惯用手写自己的名字，给大家看",
+"闭眼原地踏步 30 秒，看看偏出去多远",
+"学猫叫并做招财猫动作 10 秒",
+"给左边的人捶背 30 秒（对方同意才做）",
+"一口气说出 10 种水果，不许重复不许停",
+"倒着念自己的名字三遍，念错重来",
+"摆出你最丑的表情保持 10 秒，拍照存证",
+"接下来三句话都用唱歌的方式说出来",
+"平板支撑 20 秒，全场一起数秒",
+"模仿天气预报员，播报今晚的天气",
+"无实物表演吃一碗面 30 秒，要有吸溜声",
+"学机器人走路，绕桌子走一圈，动作和声音都要像",
+"倒着说一句话：大家出题，你把整句倒过来念，念错重来",
+"选一个你觉得合适的联系人，发一句「想你了」（自己愿意、确认合适再发，不想发就换一条）",
+"用最夸张的语气把这条惩罚大声朗读一遍",
+"和右边的人石头剪刀布，三局两胜，输的人做 5 个深蹲",
+"当新闻主播，播报今晚这局游戏的战况 30 秒",
+"用鼻子哼一首歌，让大家猜歌名，猜不出就再哼一首",
+"举杯向全场说一段祝酒词，要正式、要煽情",
+"模仿老板训话 30 秒，训的内容就说今晚的游戏表现",
+"用三种不同语气各说一遍「我错了」：撒娇、严肃、委屈",
+"给今晚的赢家端一杯饮料，并鞠躬说「大佬请用」",
+"下一轮你当裁判兼发牌员，负责发牌和判定输赢"
+];
+var PUNISH_ADULT=[
+"和你选的指定对象对视 10 秒，先笑的再来一轮（双方同意）",
+"在指定对象耳边说一句你最撩的话（对方同意才做）",
+"牵指定对象的手一分钟（对方同意才做）",
+"拥抱指定对象 10 秒（对方同意才做）",
+"和指定对象交杯喝一口（酒或饮料自选，对方同意才做）",
+"亲指定对象的脸颊一下（对方同意才做，不同意换一条）",
+"坐到指定对象腿上 10 秒（对方同意才做）",
+"用嘴叼着一颗水果或零食，喂给指定对象（对方同意才做）",
+"给指定对象按摩肩膀 1 分钟（对方同意才做）",
+"在指定对象耳边轻轻吹一口气（对方同意才做）",
+"解开自己一颗纽扣，或脱一件外衣 / 配饰（只到外衣和配饰为止）",
+"说出最想和在场谁单独待一晚，并说原因",
+"摆一个性感姿势拍照留念（自己愿意才拍）",
+"咬一口指定对象递来的食物，慢慢吃完",
+"贴着指定对象的耳朵说一句情话（对方同意才做）",
+"和指定对象十指相扣 30 秒（对方同意才做）",
+"用你最性感的声音念一句广告词",
+"对指定对象做一个飞吻，再眨一下眼",
+"让指定对象喂你喝一口，你不许用手（对方同意才做）",
+"和指定对象贴脸自拍一张（对方同意才做）",
+"说出你觉得自己最性感的一个部位和原因",
+"用电影里撩人的眼神看指定对象 10 秒",
+"给指定对象捏肩或捶腿 1 分钟（对方同意才做）",
+"在指定对象耳边从 1 数到 10，声音越来越轻（对方同意才做）",
+"和指定对象鼻尖碰鼻尖 5 秒（对方同意才做）",
+"解开外衣一颗纽扣，保持到下一轮结束（只限外衣）",
+"说一句你最想听对方对你说的话，要看着他说",
+"用手指在指定对象手心写一个字，让他猜（对方同意才做）",
+"和指定对象靠着肩坐一分钟（对方同意才做）",
+"和指定对象用一根吸管两头传递一颗糖（对方同意才做，可用手防掉）",
+"对指定对象跳 10 秒慢舞，可以保持距离（接触需对方同意）",
+"说出今晚到现在最让你心动的一个瞬间",
+"让指定对象在你耳边说一句情话，你再大声复述出来（对方同意才做）",
+"和指定对象额头贴额头 10 秒（对方同意才做）",
+"用嘴唇轻碰指定对象的手背一下（对方同意才做）",
+"选一个人，告诉他如果今晚只剩你们两个，你想带他去做什么",
+"用最撩人的语气，叫指定对象的名字三遍",
+"说一段你最心动的经历，只讲心动不讲细节",
+"和指定对象借位模仿一次吻别，不真碰到（对方同意才做）",
+"看着指定对象，说出他最吸引你的一个点",
+"用气声把这条惩罚慢慢朗读一遍，读给指定对象听",
+"对指定对象抛三次媚眼，一次比一次夸张",
+"和指定对象背靠背坐 30 秒（对方同意才做）",
+"说一个你能接受的亲密小要求，让指定对象决定做不做（对方同意才做）",
+"让指定对象从拥抱、牵手、对视里选一个，你照做（对方同意才做）",
+"对指定对象撒娇求原谅，直到他说「原谅你了」为止",
+"和指定对象耳语交换一个小秘密（对方同意才做）",
+"帮指定对象整理衣领和头发，动作要慢（对方同意才做）",
+"和指定对象一起比心拍照一张（对方同意才做）",
+"指定在场一对人，让他们各做一条正常版惩罚"
+];
+var punishDecks={normal:[],adult:[]};
+function drawPunishText(){
+  var pool=state.mode==="adult"?PUNISH_ADULT:PUNISH_NORMAL;
+  if(!punishDecks[state.mode].length)punishDecks[state.mode]=shuffle(pool.map(function(_,i){return i}));
+  return pool[punishDecks[state.mode].pop()];
+}
+
+/* ================= 弹窗系统 ================= */
+var overlay=$("#overlay"),sheet=$("#sheet");
+var sheetOnClose=null;
+function openSheet(html,onClose){sheet.innerHTML=html;overlay.classList.add("show");sheetOnClose=onClose||null;sheet.scrollTop=0}
+function closeSheet(){overlay.classList.remove("show");sheet.innerHTML="";var cb=sheetOnClose;sheetOnClose=null;if(cb)cb()}
+overlay.addEventListener("click",function(e){if(e.target===overlay&&!overlay.dataset.lock)closeSheet()});
+
+/* 惩罚弹窗：opts {companionIdx, double, toiletIdx, onDone} */
+function showPunish(playerIdx,opts){
+  opts=opts||{};
+  var text=drawPunishText();
+  var modeLabel=state.mode==="adult"?"成人版":"正常版";
+  var who=pname(playerIdx)+" 受罚";
+  if(opts.companionIdx!=null&&opts.companionIdx!==playerIdx)who+="，小姐 "+pname(opts.companionIdx)+" 陪同";
+  if(opts.double)who+="（国王牌加倍：做两遍或双倍量）";
+  var note=state.mode==="adult"
+    ?"指定对象由受罚者自己选。涉及身体接触的，先征得对方同意；不同意就换一条或跳过，任何人都可以拒绝。"
+    :"喝的量力而行，酒和饮料都可以。做不到就换一条，不许硬撑。";
+  var hasToilet=opts.toiletIdx!=null&&xj.toilet[opts.toiletIdx]>0;
+  openSheet(
+    '<h3>惩罚时间 · '+modeLabel+'</h3>'+
+    '<div class="punish-card"><div class="who">'+esc(who)+'</div>'+
+    '<div class="what">'+esc(text)+'</div>'+
+    '<div class="note">'+note+'</div></div>'+
+    '<div class="sheet-btns">'+
+      '<button class="btn pink" id="pDone">完成</button>'+
+      '<button class="btn ghost" id="pSwap">换一条</button>'+
+      (hasToilet?'<button class="btn ghost" id="pToilet">用厕所牌免罚</button>':"")+
+      '<button class="btn ghost" id="pSkip">跳过</button>'+
+    '</div>'
+  );
+  overlay.dataset.lock="1";
+  $("#pDone").onclick=function(){
+    state.players[playerIdx].score++;
+    if(opts.companionIdx!=null&&opts.companionIdx!==playerIdx)state.players[opts.companionIdx].score++;
+    save();renderHome();
+    delete overlay.dataset.lock;closeSheet();toast("记上了："+pname(playerIdx)+" 受罚 +1");
+    if(opts.onDone)opts.onDone(true);
+  };
+  $("#pSwap").onclick=function(){showPunish(playerIdx,opts)};
+  $("#pSkip").onclick=function(){delete overlay.dataset.lock;closeSheet();if(opts.onDone)opts.onDone(false)};
+  if(hasToilet)$("#pToilet").onclick=function(){
+    xj.toilet[opts.toiletIdx]--;delete overlay.dataset.lock;closeSheet();
+    toast(pname(playerIdx)+" 用掉一张厕所牌，免罚");renderXj();
+    if(opts.onDone)opts.onDone(false);
+  };
+}
+/* 选人弹窗 */
+function pickPlayer(title,cb){
+  var btns=state.players.map(function(p,i){return '<button data-pick="'+i+'">'+esc(p.name)+'</button>'}).join("");
+  openSheet('<h3>'+esc(title)+'</h3><div class="pick-grid">'+btns+'</div>'+
+    '<div class="sheet-btns"><button class="btn ghost" id="pickCancel">取消</button></div>');
+  $$("[data-pick]").forEach(function(b){b.onclick=function(){var i=+b.dataset.pick;closeSheet();cb(i)}});
+  $("#pickCancel").onclick=closeSheet;
+}
+/* ================= 模式切换 ================= */
+function renderMode(){
+  var adult=state.mode==="adult";
+  $("#modeNormalBtn").className=adult?"":"on-normal";
+  $("#modeAdultBtn").className=adult?"on-adult":"";
+  $$("[data-mode-badge]").forEach(function(b){
+    b.textContent=adult?"惩罚：成人版":"惩罚：正常版";
+    b.classList.toggle("adult",adult);
+  });
+  var banner=$("#modeBanner");
+  banner.classList.toggle("adult",adult);
+  banner.innerHTML=adult
+    ?"<b>当前惩罚：成人版</b>　暧昧亲密向，仅限成年且全员自愿；涉及接触先征得对方同意，任何人可换一条或跳过。点右上角「正常版」随时切回。"
+    :"<b>当前惩罚：正常版</b>　搞笑不伤人，全家都能玩。想玩暧昧亲密向，点右上角切到「成人版」（需成年且全员自愿）。";
+}
+$("#modeNormalBtn").onclick=function(){
+  if(state.mode==="normal")return;
+  state.mode="normal";save();renderMode();toast("已切回正常版惩罚");
+};
+$("#modeAdultBtn").onclick=function(){
+  if(state.mode==="adult")return;
+  openSheet(
+    '<h3>切换到成人版惩罚？</h3>'+
+    '<p class="sub">成人版是暧昧亲密向惩罚（对视、耳边情话、拥抱、交杯等）。<br><br>'+
+    '<b>适龄提示：成人版仅限 18 岁以上、全员自愿时启用。</b>启用前请确认在场所有人都已满 18 岁并且全员自愿；涉及身体接触的条目，必须先得到对方明确同意才能做。任何人随时可以跳过或换一条，不需要理由。<br><br>'+
+    '分享链接不携带成人版状态：别人打开链接默认是正常版，成人版只在这台设备上、由你手动确认后开启。</p>'+
+    '<div class="sheet-btns">'+
+      '<button class="btn pink" id="adultYes">都成年且自愿，启用</button>'+
+      '<button class="btn ghost" id="adultNo">还是正常版</button>'+
+    '</div>'
+  );
+  $("#adultYes").onclick=function(){state.mode="adult";save();renderMode();closeSheet();toast("成人版惩罚已启用")};
+  $("#adultNo").onclick=closeSheet;
+};
+
+/* ================= 导航 ================= */
+var currentView="home";
+var VIEW_TITLES={home:"聚会游戏合集",xj:"小姐牌",croc:"鳄鱼牙齿",mine:"扫雷",poker:"梦幻炸金花"};
+function go(view){
+  currentView=view;
+  ["home","xj","croc","mine","poker"].forEach(function(v){
+    $("#view-"+v).classList.toggle("show",v===view);
+    if(v==="home")$("#view-home").style.display=v===view?"":"none";
+  });
+  $("#backBtn").classList.toggle("show",view!=="home");
+  $("#topTitle").textContent=VIEW_TITLES[view];
+  $$("[data-tab]").forEach(function(b){b.classList.toggle("on",b.dataset.tab===view)});
+  window.scrollTo(0,0);
+  if(view==="xj"){if(!xj.history.length)xj.drawer=state.turn;renderXj()}
+  if(view==="croc"){if(!Object.keys(croc.pressed).length&&!croc.over)croc.player=state.turn;renderCroc()}
+  if(view==="mine"){if(!mine.started)mine.player=state.turn;renderMine()}
+  if(view==="poker")renderPoker();
+  if(view==="home")renderHome();
+}
+$$("[data-go]").forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+$$("[data-tab]").forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
+$("#backBtn").onclick=function(){go("home")};
+
+/* ================= 首页渲染 ================= */
+function renderHome(){
+  $("#homePlayers").innerHTML=state.players.map(function(p,i){
+    return '<span class="p-chip'+(i===state.turn?" cur":"")+'">'+(i+1)+". "+esc(p.name)+(i===state.turn?" · 轮到":"")+"</span>";
+  }).join("");
+  var sorted=state.players.map(function(p,i){return{name:p.name,score:p.score,i:i}})
+    .sort(function(a,b){return b.score-a.score});
+  $("#homeScores").innerHTML=sorted.map(function(p,idx){
+    return '<div class="score-row"><span class="rank">'+(idx+1)+'</span><span class="nm">'+esc(p.name)+
+      '</span><span class="ct">'+p.score+' 次</span></div>';
+  }).join("");
+}
+$("#clearScoreBtn").onclick=function(){
+  openSheet('<h3>清零记分板？</h3><p class="sub">所有人的受罚次数都会归零，玩家名单保留。</p>'+
+    '<div class="sheet-btns"><button class="btn danger" id="clrYes">清零</button><button class="btn ghost" id="clrNo">取消</button></div>');
+  $("#clrYes").onclick=function(){state.players.forEach(function(p){p.score=0});save();renderHome();closeSheet();toast("记分板已清零")};
+  $("#clrNo").onclick=closeSheet;
+};
+
+/* ================= 玩家设置 ================= */
+function openPlayers(){
+  var draft=state.players.map(function(p){return p.name});
+  function draw(){
+    var rows=draft.map(function(n,i){
+      return '<div class="name-row"><label>玩家 '+(i+1)+'</label><input data-name="'+i+'" maxlength="8" value="'+esc(n)+'" placeholder="名字"></div>';
+    }).join("");
+    openSheet(
+      '<h3>玩家设置</h3><p class="sub">2–8 人，按名单顺序轮流。改名字不影响已有记分。</p>'+
+      '<div class="count-ctrl"><button id="pMinus" aria-label="减少玩家">−</button><b>'+draft.length+' 人</b><button id="pPlus" aria-label="增加玩家">＋</button></div>'+
+      rows+
+      '<div class="sheet-btns"><button class="btn" id="pSave">保存</button><button class="btn ghost" id="pCancel">取消</button></div>'
+    );
+    $$("[data-name]").forEach(function(inp){inp.oninput=function(){draft[+inp.dataset.name]=inp.value}});
+    $("#pMinus").onclick=function(){if(draft.length>2){draft.pop();draw()}else toast("至少 2 人")};
+    $("#pPlus").onclick=function(){if(draft.length<8){draft.push("玩家"+(draft.length+1));draw()}else toast("最多 8 人")};
+    $("#pCancel").onclick=closeSheet;
+    $("#pSave").onclick=function(){
+      var old=state.players;
+      state.players=draft.map(function(n,i){
+        return{name:(n||"").trim()||("玩家"+(i+1)),score:old[i]?old[i].score:0};
+      });
+      if(state.turn>=state.players.length)state.turn=0;
+      save();closeSheet();renderHome();
+      if(currentView!=="home")go(currentView);
+      toast("玩家已保存");
+    };
+  }
+  draw();
+}
+$("#playersBtn").onclick=openPlayers;
+$("#editPlayersBtn").onclick=openPlayers;
+
+/* ================= 意见反馈 ================= */
+function openFeedback(){
+  openSheet(
+    '<h3>意见反馈</h3><p class="sub">写下你的想法（哪个游戏、什么问题、想要什么），点「复制反馈」就能粘贴发给制作者。</p>'+
+    '<textarea class="fb" id="fbText" placeholder="例如：鳄鱼牙齿想加双人对战……"></textarea>'+
+    '<div class="sheet-btns"><button class="btn" id="fbCopy">复制反馈</button><button class="btn ghost" id="fbClose">关闭</button></div>'
+  );
+  $("#fbClose").onclick=closeSheet;
+  $("#fbCopy").onclick=function(){
+    var v=$("#fbText").value.trim();
+    if(!v){toast("先写点内容再复制");return}
+    var text="【聚会游戏合集 · 意见反馈】\n"+v;
+    function done(){toast("已复制，粘贴发送即可");closeSheet()}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallback()});
+    }else fallback();
+    function fallback(){
+      var ta=$("#fbText");ta.value=text;ta.focus();ta.select();
+      try{document.execCommand("copy");done()}catch(e){toast("复制失败，请长按文本手动复制")}
+    }
+  };
+}
+$("#feedbackBtn").onclick=openFeedback;
+
+/* ================= 分享给朋友 ================= */
+function copyTextFallback(text,okMsg){
+  function done(){toast(okMsg)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){legacy()});
+  }else legacy();
+  function legacy(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    var ok=false;
+    try{ok=document.execCommand("copy")}catch(e){ok=false}
+    document.body.removeChild(ta);
+    if(ok)done();else toast("复制失败，请长按浏览器地址栏复制链接分享");
+  }
+}
+$("#shareBtn").onclick=function(){
+  var url=location.href;
+  var text="聚会游戏合集：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花，点开就能玩";
+  if(navigator.share){
+    navigator.share({title:"聚会游戏合集",text:text,url:url}).catch(function(err){
+      if(err&&err.name==="AbortError")return;
+      copyTextFallback(url,"链接已复制，发给朋友就能玩");
+    });
+  }else{
+    copyTextFallback(url,"链接已复制，发给朋友就能玩");
+  }
+};
+
+/* ================= 规则 ================= */
+var CREDIT_HTML='<div class="credit" style="margin:20px 0 4px"><div class="c-names"><span style="font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.18em">联合制作：</span>今朝<span class="x">×</span>嘉宏</div></div>';
+var XJ_RULES=[
+["A","指定牌：抽到的人指定任意一人受罚。"],
+["2","小姐牌：抽到的人成为「小姐」。之后谁受罚，小姐都要陪同一起做，直到下一张 2 出现交接。"],
+["3","逛三园：抽到的人起头「动物园里有什么」，轮流接词，接不上或重复的人受罚。"],
+["4","摸鼻子：抽到的人悄悄摸鼻子，其他人跟着摸，最后一个摸到的人受罚。"],
+["5","照相机：抽到的人喊「照相机」，全场定格 3 秒，先动的人受罚。"],
+["6","柳树扭：抽到的人说「X 棵柳树扭 X 扭」并扭 X 下，下一位 X+1，接错或扭错受罚。"],
+["7","逢 7 过：从抽到的人开始报数，遇到 7 和 7 的倍数要喊「过」，喊错受罚。"],
+["8","厕所牌：留着自己用，之后轮到自己受罚时可免罚一次。"],
+["9","自罚：抽到的人自己受罚。"],
+["10","神经病：抽到的人成为「神经病」，谁跟他说话谁受罚，直到下一张 10 交接。"],
+["J","左边受罚：抽到者左手边的人受罚（按名单顺序，左边 = 上一位）。"],
+["Q","右边受罚：抽到者右手边的人受罚（按名单顺序，右边 = 下一位）。"],
+["K","国王牌：第一张 K 由抽到者定一条全场规则；之后再抽到 K，抽到者按规则执行并受罚加倍。"]
+];
+var RULES={
+xj:'<h3>小姐牌规则</h3><div class="rules-body"><p>52 张牌洗匀，按玩家顺序轮流抽一张，翻开后按牌面执行。抽完可重洗再来。当前「小姐」陪同所有受罚者，直到下一张 2 交接。</p>'+
+  '<table class="rules">'+XJ_RULES.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("")+"</table>"+
+  '<p>抽到直接定输家的牌（A 指定、9、J、Q、后续 K）会自动弹惩罚；靠现场判定输赢的牌（3 / 4 / 5 / 6 / 7 / 10），玩完点「选输家受罚」选人弹惩罚。</p></div>',
+croc:'<h3>鳄鱼牙齿规则</h3><div class="rules-body"><p>鳄鱼嘴里上下共 13 颗牙，每局随机藏 1 颗机关牙，中途不会变，咬中只触发一次。玩家按顺序轮流按一颗没按过的牙：</p><ul><li>安全牙会下沉变色，换下一位继续按；</li><li>按到机关牙，鳄鱼合嘴咬人，按的人抽惩罚；</li><li>已按过的牙不能重复按；</li><li>一局结束后点「再来一局」，机关牙重新随机。</li></ul><p>越往后剩的安全牙越少，越刺激。</p></div>',
+mine:'<h3>扫雷规则</h3><div class="rules-body"><p>翻开所有没有雷的格子获胜，踩到雷输。格子上的数字表示它周围 8 格里雷的数量。</p><ul><li><b>简单</b> 9×9 共 10 雷；<b>普通</b> 12×12 共 24 雷。</li><li>首次点击必安全，空格会自动展开一片。</li><li>长按格子插旗，或打开「插旗模式」后点格子插旗；旗子数会从剩余雷数里扣。</li><li><b>单人挑战</b>：踩雷自己受罚。<b>多人轮流</b>：每人翻一格（插旗不算一手），踩雷的人受罚。</li></ul></div>',
+poker:'<h3>梦幻炸金花规则</h3><div class="rules-body">'+
+  '<h4>牌型大小</h4><p>豹子 ＞ 顺金 ＞ 金花 ＞ 顺子 ＞ 对子 ＞ 单张。同牌型比点数，花色不分大小；点数完全相同，先比牌 / 先开牌的人输。</p>'+
+  '<p><b>特殊规则：</b>杂色 2、3、5 专吃豹子（只对豹子有效，对其他牌型按单张比）。A、2、3 是最小的顺子，Q、K、A 最大。</p>'+
+  '<h4>单人打 AI</h4><p>你 + 3 个 AI，每人 1000 筹码，每局底注 10。轮到你时可以：</p><ul>'+
+  '<li><b>看牌</b>：点自己的牌翻开（再点盖住防偷看）。看过牌后跟注要付双倍，闷牌跟注付单倍。</li>'+
+  '<li><b>跟注</b>：补齐本轮注额；<b>加注</b>：抬高注额，别人要跟更多。</li>'+
+  '<li><b>比牌</b>：看过牌后可选一个对手比大小，输的弃牌（相同点数比牌者输）。</li>'+
+  '<li><b>开牌</b>：全场摊牌，最大者拿走奖池。最多打 4 轮，第 4 轮跟齐自动开牌。</li>'+
+  '<li><b>弃牌</b>：放弃本局，不受惩罚。比牌输或开牌不是最大，抽惩罚（可关开关）。</li>'+
+  '<li>筹码不够时点「补码」每人补 1000。</li></ul>'+
+  '<h4>多人同屏</h4><p>2–6 名真人各发 3 张，轮流按住看自己的牌（松手自动盖住），都看完后一起开牌排名，最小的人抽惩罚。</p></div>'
+};
+function openRules(key){
+  openSheet(RULES[key]+CREDIT_HTML+'<div class="sheet-btns"><button class="btn" id="rulesClose">知道了</button></div>');
+  $("#rulesClose").onclick=closeSheet;
+}
+$$("[data-rules]").forEach(function(b){b.onclick=function(){openRules(b.dataset.rules)}});
+$("#aboutBtn").onclick=function(){
+  openSheet('<h3>关于聚会游戏合集</h3><div class="rules-body">'+
+    '<p>四款聚会游戏：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花，共用一套惩罚系统。</p>'+
+    '<h4>惩罚两种版本</h4><p><b>正常版</b>搞笑不伤人；<b>成人版</b>暧昧亲密向，<b>仅限 18 岁以上、全员自愿</b>时启用。涉及身体接触的条目必须先得到对方明确同意，任何人随时可跳过或换一条，不需要理由。右上角随时切换，各游戏页都能看到当前版本。</p>'+
+    '<p>分享链接不携带成人版状态：别人打开链接默认是正常版，成人版只在开启它的那台设备上生效，且需手动确认后才开启。</p>'+
+    '<h4>记分</h4><p>惩罚弹窗点「完成」才计入记分板；换一条、跳过不计分。玩家、模式、记分保存在这台设备上。</p>'+
+    '<h4>隐私与免责</h4><p>玩家名字、记分和惩罚模式只存在本机浏览器里，不上传、不收集个人信息，换设备不会同步。意见反馈只是把你写的内容复制成文本，由你自己决定发给谁，本页不会替你发送。聚会游戏请量力而行，喝酒类惩罚一律可用饮料代替，不劝酒、不硬撑。</p>'+
+    '<p>每个游戏页右上角都有该游戏的完整规则。</p></div>'+CREDIT_HTML+
+    '<div class="sheet-btns"><button class="btn" id="aboutClose">知道了</button><button class="btn ghost" id="aboutFb">意见反馈</button></div>');
+  $("#aboutClose").onclick=closeSheet;
+  $("#aboutFb").onclick=openFeedback;
+};
+/* ================= 扑克牌工具 ================= */
+var SUITS=["♠","♥","♦","♣"];
+var RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+function makeDeck(){
+  var d=[];
+  for(var s=0;s<4;s++)for(var r=0;r<13;r++)d.push({suit:s,rank:r}); /* rank 0=A .. 12=K */
+  return shuffle(d);
+}
+function cardHTML(c,size){
+  var red=(c.suit===1||c.suit===2);
+  return '<div class="pcard '+(size||"")+(red?" red":"")+'">'+
+    '<div class="corner tl">'+RANKS[c.rank]+'<br>'+SUITS[c.suit]+'</div>'+
+    '<div class="pip">'+SUITS[c.suit]+'</div>'+
+    '<div class="corner br">'+RANKS[c.rank]+'<br>'+SUITS[c.suit]+'</div></div>';
+}
+function cardBackHTML(size){return '<div class="pcard back '+(size||"")+'"></div>'}
+
+/* ================= 小姐牌 ================= */
+var xj={deck:[],drawer:0,miss:-1,neuro:-1,camera:-1,kingRule:"",kingCount:0,toilet:{},history:[],last:null,busy:false};
+function xjReset(){
+  xj.deck=makeDeck();xj.drawer=state.turn;xj.miss=-1;xj.neuro=-1;xj.camera=-1;
+  xj.kingRule="";xj.kingCount=0;xj.toilet={};xj.history=[];xj.last=null;xj.busy=false;
+  state.players.forEach(function(_,i){xj.toilet[i]=0});
+  $("#xjFlip").classList.remove("flipped");
+  $("#xjCardCap").textContent="还没抽牌";
+  $("#xjCallout").style.display="none";
+  renderXj();
+}
+function xjPunish(idx,double){
+  showPunish(idx,{
+    companionIdx:xj.miss>=0?xj.miss:null,
+    double:!!double,
+    toiletIdx:idx,
+    onDone:function(){renderXj()}
+  });
+}
+function renderXj(){
+  var left=xj.deck.length;
+  var stats='<span class="stat hl">轮到 <b>'+esc(pname(xj.drawer))+'</b> 抽牌</span>'+
+    '<span class="stat">剩余 <b>'+left+'</b> 张</span>'+
+    '<span class="stat">小姐 <b>'+(xj.miss>=0?esc(pname(xj.miss)):"暂无")+'</b></span>';
+  if(xj.neuro>=0)stats+='<span class="stat">神经病 <b>'+esc(pname(xj.neuro))+'</b>（别跟他说话）</span>';
+  if(xj.camera>=0)stats+='<span class="stat">照相机 <b>'+esc(pname(xj.camera))+'</b>（喊定格的人）</span>';
+  if(xj.kingRule)stats+='<span class="stat">国王规则：<b>'+esc(xj.kingRule)+'</b></span>';
+  var toiletHolders=state.players.map(function(p,i){return xj.toilet[i]>0?p.name+"×"+xj.toilet[i]:null}).filter(Boolean);
+  if(toiletHolders.length)stats+='<span class="stat">厕所牌：<b>'+esc(toiletHolders.join("、"))+'</b></span>';
+  $("#xjStatus").innerHTML=stats;
+  $("#xjDeckCap").textContent="牌堆 · 剩 "+left+" 张";
+  $("#xjHistory").innerHTML=xj.history.map(function(c){
+    var red=(c.suit===1||c.suit===2);
+    return '<span class="hist-chip'+(red?" red":"")+'">'+RANKS[c.rank]+SUITS[c.suit]+'</span>';
+  }).join("");
+  var act=$("#xjActions");
+  if(left===0){
+    act.innerHTML='<button class="btn pink" id="xjReshuffle">抽完了 · 重洗再来</button>';
+    $("#xjReshuffle").onclick=xjReset;
+  }else if(!xj.busy){
+    act.innerHTML='<button class="btn pink" id="xjDraw" style="font-size:17px;padding:13px 30px">'+esc(pname(xj.drawer))+' 抽牌</button>'+
+      '<button class="btn ghost" id="xjReshuffle2">重洗</button>';
+    $("#xjDraw").onclick=xjDraw;
+    $("#xjReshuffle2").onclick=function(){
+      openSheet('<h3>重洗牌堆？</h3><p class="sub">小姐、神经病、国王规则和厕所牌都会重置，记分保留。</p>'+
+      '<div class="sheet-btns"><button class="btn" id="xjReYes">重洗</button><button class="btn ghost" id="xjReNo">取消</button></div>');
+      $("#xjReYes").onclick=function(){closeSheet();xjReset();toast("已重洗，"+curName()+" 先抽")};
+      $("#xjReNo").onclick=closeSheet;
+    };
+  }
+}
+function xjCallout(html,extraBtns){
+  var c=$("#xjCallout");c.style.display="";
+  if(!xj.deck.length)html+="<br><b>52 张牌抽完了，点下面重洗再来一轮。</b>";
+  c.innerHTML=html;
+  var act=$("#xjActions");
+  act.innerHTML=(extraBtns||"")+
+    (xj.deck.length?'<button class="btn pink" id="xjNext" style="font-size:16px;padding:12px 26px">下一位：'+esc(pname(xj.drawer))+' 抽牌</button>'
+                    :'<button class="btn pink" id="xjReshuffle">抽完了 · 重洗再来</button>');
+  var nb=$("#xjNext");if(nb)nb.onclick=xjDraw;
+  var rb=$("#xjReshuffle");if(rb)rb.onclick=xjReset;
+}
+function xjLoserBtn(label){
+  return '<button class="btn" id="xjPickLoser">'+(label||"选输家受罚")+'</button>';
+}
+function bindXjLoser(){
+  var b=$("#xjPickLoser");if(!b)return;
+  b.onclick=function(){pickPlayer("谁输了？选他受罚",function(i){xjPunish(i)})};
+}
+function xjDraw(){
+  if(xj.busy||!xj.deck.length)return;
+  xj.busy=true;
+  xj.camera=-1;
+  var drawer=xj.drawer;
+  var card=xj.deck.pop();
+  xj.last=card;xj.history.push(card);
+  var flip=$("#xjFlip");
+  flip.classList.remove("flipped");
+  $("#xjCardFace").innerHTML=cardHTML(card);
+  /* 先盖住再翻开，制造翻牌动画 */
+  setTimeout(function(){flip.classList.add("flipped")},60);
+  $("#xjCardCap").textContent=pname(drawer)+" 抽到了 "+RANKS[card.rank]+SUITS[card.suit];
+  xj.drawer=(xj.drawer+1)%state.players.length;
+  state.turn=xj.drawer;save();
+  var n=state.players.length;
+  var leftIdx=(drawer-1+n)%n,rightIdx=(drawer+1)%n;
+  setTimeout(function(){
+    xj.busy=false;
+    var r=card.rank; /* 0=A 1=2 ... 12=K */
+    if(r===0){
+      xjCallout("<b>A · 指定牌</b><br>"+esc(pname(drawer))+" 指定任意一人受罚。",xjLoserBtn("指定一人受罚"));
+      bindXjLoser();
+    }else if(r===1){
+      var old=xj.miss;xj.miss=drawer;
+      xjCallout("<b>2 · 小姐牌</b><br><b>"+esc(pname(drawer))+"</b> 成为小姐"+
+        (old>=0&&old!==drawer?"，接替 "+esc(pname(old)):"")+
+        "。之后谁受罚，小姐都陪同一起做，直到下一张 2 交接。");
+      renderXjStatsOnly();
+    }else if(r===2){
+      xjCallout("<b>3 · 逛三园</b><br>"+esc(pname(drawer))+" 起头：「动物园（植物园/水果园）里有什么？」轮流接词，接不上或重复的人受罚。",xjLoserBtn());
+      bindXjLoser();
+    }else if(r===3){
+      xjCallout("<b>4 · 摸鼻子</b><br>"+esc(pname(drawer))+" 悄悄摸鼻子，其他人赶紧跟着摸，最后一个摸到的人受罚。",xjLoserBtn());
+      bindXjLoser();
+    }else if(r===4){
+      xj.camera=drawer;
+      xjCallout("<b>5 · 照相机</b><br>"+esc(pname(drawer))+" 喊「照相机」后全场定格，先动的人受罚。",
+        '<button class="btn" id="xjFreeze">开始 3 秒定格</button>'+xjLoserBtn());
+      bindXjLoser();
+      $("#xjFreeze").onclick=function(){
+        var btn=this;btn.disabled=true;var s=3;btn.textContent="定格！"+s;
+        vibrate(60);
+        var iv=setInterval(function(){
+          s--;
+          if(s>0){btn.textContent="定格！"+s}
+          else{clearInterval(iv);btn.textContent="可以动了";btn.disabled=false;vibrate([60,40,60]);toast("定格结束，先动的受罚")}
+        },1000);
+      };
+      renderXjStatsOnly();
+    }else if(r===5){
+      xjCallout("<b>6 · 柳树扭</b><br>"+esc(pname(drawer))+" 先说「1 棵柳树扭 1 扭」并扭 1 下，下一位 2 棵扭 2 下，依次加下去，说错或扭错的人受罚。",xjLoserBtn());
+      bindXjLoser();
+    }else if(r===6){
+      xjCallout("<b>7 · 逢 7 过</b><br>从 "+esc(pname(drawer))+" 开始报数：1、2、3……遇到 7 和 7 的倍数（7、14、21…）要喊「过」，喊错的人受罚。",xjLoserBtn());
+      bindXjLoser();
+    }else if(r===7){
+      xj.toilet[drawer]=(xj.toilet[drawer]||0)+1;
+      xjCallout("<b>8 · 厕所牌</b><br>"+esc(pname(drawer))+" 收好这张牌，之后轮到自己受罚时可以免罚一次。");
+      renderXjStatsOnly();
+    }else if(r===8){
+      xjCallout("<b>9 · 自罚</b><br>"+esc(pname(drawer))+" 自己受罚。");
+      setTimeout(function(){xjPunish(drawer)},450);
+    }else if(r===9){
+      var oldN=xj.neuro;xj.neuro=drawer;
+      xjCallout("<b>10 · 神经病</b><br><b>"+esc(pname(drawer))+"</b> 成为神经病"+
+        (oldN>=0&&oldN!==drawer?"，接替 "+esc(pname(oldN)):"")+
+        "。谁跟他说话谁受罚，直到下一张 10 交接。玩的过程中有人中招，点下面选人。",
+        xjLoserBtn("有人跟他说话了 · 选人受罚"));
+      bindXjLoser();renderXjStatsOnly();
+    }else if(r===10){
+      xjCallout("<b>J · 左边受罚</b><br>"+esc(pname(drawer))+" 左手边的 <b>"+esc(pname(leftIdx))+"</b> 受罚。");
+      setTimeout(function(){xjPunish(leftIdx)},450);
+    }else if(r===11){
+      xjCallout("<b>Q · 右边受罚</b><br>"+esc(pname(drawer))+" 右手边的 <b>"+esc(pname(rightIdx))+"</b> 受罚。");
+      setTimeout(function(){xjPunish(rightIdx)},450);
+    }else if(r===12){
+      xj.kingCount++;
+      if(xj.kingCount===1){
+        xjCallout("<b>K · 国王牌</b><br>"+esc(pname(drawer))+" 是国王，定一条全场规则（比如：说话前先拍手）。");
+        setTimeout(function(){
+          openSheet('<h3>国王定规则</h3><p class="sub">'+esc(pname(drawer))+' 定一条全场都要遵守的规则，之后再抽到 K 的人要执行并受罚加倍。</p>'+
+            '<div class="name-row"><input id="kingInput" maxlength="30" placeholder="例如：说话前先拍一下手"></div>'+
+            '<div class="sheet-btns"><button class="btn pink" id="kingSave">就这条</button></div>');
+          $("#kingSave").onclick=function(){
+            xj.kingRule=$("#kingInput").value.trim()||"说话前先拍一下手";
+            closeSheet();renderXjStatsOnly();
+            $("#xjCallout").innerHTML="<b>K · 国王牌</b><br>国王规则已定：<b>"+esc(xj.kingRule)+"</b>，全场遵守！";
+            toast("国王规则："+xj.kingRule);
+          };
+        },450);
+      }else{
+        xjCallout("<b>K · 国王牌（第 "+xj.kingCount+" 张）</b><br>"+esc(pname(drawer))+
+          " 执行国王规则「"+esc(xj.kingRule||"（未定）")+"」，并受罚加倍。");
+        setTimeout(function(){xjPunish(drawer,true)},450);
+      }
+    }
+    renderXjStatsOnly();
+  },620);
+  renderXjStatsOnly();
+}
+function renderXjStatsOnly(){
+  /* 只刷新状态条和历史，不动操作按钮（避免冲掉选输家按钮） */
+  var keepActions=$("#xjActions").innerHTML;
+  var keepCallout=$("#xjCallout").innerHTML;
+  var keepDisplay=$("#xjCallout").style.display;
+  renderXj();
+  if(keepActions){$("#xjActions").innerHTML=keepActions;rebindXjActions()}
+  $("#xjCallout").innerHTML=keepCallout;
+  $("#xjCallout").style.display=keepDisplay;
+}
+function rebindXjActions(){
+  var nb=$("#xjNext");if(nb)nb.onclick=xjDraw;
+  var rb=$("#xjReshuffle");if(rb)rb.onclick=xjReset;
+  bindXjLoser();
+  var fz=$("#xjFreeze");
+  if(fz&&!fz.disabled)fz.onclick=function(){
+    var btn=this;btn.disabled=true;var s=3;btn.textContent="定格！"+s;vibrate(60);
+    var iv=setInterval(function(){s--;
+      if(s>0)btn.textContent="定格！"+s;
+      else{clearInterval(iv);btn.textContent="可以动了";btn.disabled=false;vibrate([60,40,60]);toast("定格结束，先动的受罚")}
+    },1000);
+  };
+}
+/* ================= 鳄鱼牙齿 ================= */
+var croc={trap:-1,pressed:{},over:false,player:0,safeLeft:12};
+function crocReset(){
+  croc.trap=Math.floor(Math.random()*13);
+  croc.pressed={};croc.over=false;croc.safeLeft=12;
+  croc.player=state.turn;
+  $("#crocHead").classList.remove("bite","shaking");
+  $("#crocHint").textContent="轮流按一颗牙，按到机关牙鳄鱼就会合嘴咬人。";
+  renderCroc();
+}
+function renderCroc(){
+  var up="",low="";
+  for(var i=0;i<7;i++)up+='<button class="tooth'+(croc.pressed[i]?" pressed":"")+(croc.over&&i===croc.trap?" trap-hit":"")+'" data-tooth="'+i+'"'+((croc.pressed[i]||croc.over)?" disabled":"")+' aria-label="上排牙 '+(i+1)+'"><i></i></button>';
+  for(var j=0;j<6;j++){var idx=7+j;low+='<button class="tooth'+(croc.pressed[idx]?" pressed":"")+(croc.over&&idx===croc.trap?" trap-hit":"")+'" data-tooth="'+idx+'"'+((croc.pressed[idx]||croc.over)?" disabled":"")+' aria-label="下排牙 '+(j+1)+'"><i></i></button>'}
+  $("#teethUpper").innerHTML=up;
+  $("#teethLower").innerHTML=low;
+  $$("[data-tooth]").forEach(function(b){b.onclick=function(){pressTooth(+b.dataset.tooth)}});
+  $("#crocStatus").innerHTML=
+    '<span class="stat hl">'+(croc.over?"本局结束":"轮到 <b>"+esc(pname(croc.player))+"</b> 按牙")+'</span>'+
+    '<span class="stat">还剩安全牙 <b>'+croc.safeLeft+'</b> 颗</span>'+
+    '<span class="stat">已按 <b>'+Object.keys(croc.pressed).length+'</b> / 13</span>';
+}
+function pressTooth(i){
+  if(croc.over||croc.pressed[i])return;
+  croc.pressed[i]=true;
+  if(i===croc.trap){
+    croc.over=true;
+    renderCroc();
+    var head=$("#crocHead");
+    head.classList.add("bite","shaking");
+    vibrate([120,60,180]);
+    $("#crocHint").textContent="咬到了！"+pname(croc.player)+" 按到了机关牙。";
+    var loser=croc.player;
+    setTimeout(function(){
+      showPunish(loser,{onDone:function(){
+        state.turn=(loser+1)%state.players.length;save();
+        $("#crocHint").textContent="点「再来一局」重新随机机关牙，下一局从 "+pname(state.turn)+" 开始。";
+      }});
+    },800);
+  }else{
+    croc.safeLeft--;
+    vibrate(25);
+    croc.player=(croc.player+1)%state.players.length;
+    state.turn=croc.player;save();
+    renderCroc();
+    $("#crocHint").textContent="安全！换 "+pname(croc.player)+" 按下一颗。";
+  }
+}
+$("#crocRestart").onclick=function(){crocReset();toast("新的一局，机关牙已重新藏好")};
+
+/* ================= 扫雷 ================= */
+var mine={mode:"solo",diff:"easy",rows:9,cols:9,mines:10,board:[],started:false,over:false,won:false,
+          flags:0,revealed:0,flagMode:false,player:0,seconds:0,timer:null,firstClick:true};
+function mineReset(){
+  var cfg=mine.diff==="easy"?{rows:9,cols:9,mines:10}:{rows:12,cols:12,mines:24};
+  mine.rows=cfg.rows;mine.cols=cfg.cols;mine.mines=cfg.mines;
+  mine.board=[];mine.started=false;mine.over=false;mine.won=false;
+  mine.flags=0;mine.revealed=0;mine.seconds=0;mine.firstClick=true;
+  mine.player=state.turn;
+  clearInterval(mine.timer);mine.timer=null;
+  for(var r=0;r<mine.rows;r++){var row=[];
+    for(var c=0;c<mine.cols;c++)row.push({mine:false,open:false,flag:false,num:0,boom:false});
+    mine.board.push(row);
+  }
+  renderMine();
+}
+function mineNeighbors(r,c){
+  var out=[];
+  for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){
+    if(!dr&&!dc)continue;
+    var nr=r+dr,nc=c+dc;
+    if(nr>=0&&nr<mine.rows&&nc>=0&&nc<mine.cols)out.push([nr,nc]);
+  }
+  return out;
+}
+function minePlant(safeR,safeC){
+  var safe={};safe[safeR+","+safeC]=1;
+  mineNeighbors(safeR,safeC).forEach(function(p){safe[p[0]+","+p[1]]=1});
+  var spots=[];
+  for(var r=0;r<mine.rows;r++)for(var c=0;c<mine.cols;c++)
+    if(!safe[r+","+c])spots.push([r,c]);
+  shuffle(spots);
+  for(var i=0;i<mine.mines;i++)mine.board[spots[i][0]][spots[i][1]].mine=true;
+  for(var r2=0;r2<mine.rows;r2++)for(var c2=0;c2<mine.cols;c2++)
+    mine.board[r2][c2].num=mineNeighbors(r2,c2).filter(function(p){return mine.board[p[0]][p[1]].mine}).length;
+}
+function mineReveal(r,c){
+  var cell=mine.board[r][c];
+  if(cell.open||cell.flag)return;
+  cell.open=true;mine.revealed++;
+  if(cell.num===0&&!cell.mine)
+    mineNeighbors(r,c).forEach(function(p){mineReveal(p[0],p[1])});
+}
+function renderMine(){
+  var board=$("#mineBoard");
+  board.style.gridTemplateColumns="repeat("+mine.cols+",1fr)";
+  var html="";
+  for(var r=0;r<mine.rows;r++)for(var c=0;c<mine.cols;c++){
+    var cell=mine.board[r][c],inner="",cls="mine-cell";
+    if(cell.open){
+      cls+=" open";
+      if(cell.mine){inner='<span class="bomb"></span>';if(cell.boom)cls+=" boom"}
+      else if(cell.num>0)inner='<span class="n'+cell.num+'">'+cell.num+"</span>";
+    }else if(cell.flag){
+      inner='<span class="flag"></span>';
+      if(mine.over&&mine.started&&!cell.mine)inner='<span style="color:var(--red);font-weight:900">✕</span>';
+    }else if(mine.over&&cell.mine){
+      inner='<span class="bomb"></span>';
+    }
+    html+='<button class="'+cls+'" data-mr="'+r+'" data-mc="'+c+'" aria-label="格子 '+(r+1)+'-'+(c+1)+'">'+inner+"</button>";
+  }
+  board.innerHTML=html;
+  $$("#mineBoard .mine-cell").forEach(function(el){
+    var r=+el.dataset.mr,c=+el.dataset.mc,pressTimer=null,longPressed=false;
+    el.addEventListener("pointerdown",function(){
+      longPressed=false;
+      pressTimer=setTimeout(function(){longPressed=true;mineToggleFlag(r,c);vibrate(40)},450);
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+      el.addEventListener(ev,function(){clearTimeout(pressTimer)});
+    });
+    el.addEventListener("click",function(){
+      if(longPressed){longPressed=false;return}
+      if(mine.flagMode)mineToggleFlag(r,c);else mineClick(r,c);
+    });
+    el.addEventListener("contextmenu",function(e){e.preventDefault();mineToggleFlag(r,c)});
+  });
+  var who=mine.mode==="multi"
+    ?'<span class="stat hl">轮到 <b>'+esc(pname(mine.player))+'</b> 点一格</span>'
+    :'<span class="stat hl"><b>'+esc(pname(mine.player))+'</b> 单人挑战</span>';
+  var stateTxt=mine.won?'<span class="stat" style="border-color:var(--green);color:var(--green)"><b>扫雷成功！</b></span>'
+    :mine.over?'<span class="stat" style="border-color:var(--red);color:var(--red)"><b>踩雷了</b></span>':"";
+  $("#mineStatus").innerHTML=who+
+    '<span class="stat">剩余雷 <b>'+(mine.mines-mine.flags)+'</b></span>'+
+    '<span class="stat">用时 <b>'+mine.seconds+'</b> 秒</span>'+stateTxt;
+  var ft=$("#flagToggle");
+  ft.textContent="插旗模式："+(mine.flagMode?"开（点格插旗）":"关");
+  ft.classList.toggle("on",mine.flagMode);
+}
+function mineToggleFlag(r,c){
+  if(mine.over)return;
+  var cell=mine.board[r][c];
+  if(cell.open)return;
+  cell.flag=!cell.flag;
+  mine.flags+=cell.flag?1:-1;
+  renderMine();
+}
+function mineClick(r,c){
+  if(mine.over)return;
+  var cell=mine.board[r][c];
+  if(cell.open||cell.flag)return;
+  if(mine.firstClick){
+    minePlant(r,c);mine.firstClick=false;mine.started=true;
+    mine.timer=setInterval(function(){mine.seconds++;renderMineStatusOnly()},1000);
+  }
+  var clicker=mine.player;
+  if(cell.mine){
+    cell.open=true;cell.boom=true;mine.over=true;mine.won=false;
+    clearInterval(mine.timer);
+    /* 全盘揭晓 */
+    for(var i=0;i<mine.rows;i++)for(var j=0;j<mine.cols;j++)
+      if(mine.board[i][j].mine&&!mine.board[i][j].flag)mine.board[i][j].open=true;
+    vibrate([150,60,200]);
+    renderMine();
+    setTimeout(function(){
+      showPunish(clicker,{onDone:function(){
+        state.turn=(clicker+1)%state.players.length;save();
+        toast("点「重开一局」再来");
+      }});
+    },650);
+    return;
+  }
+  mineReveal(r,c);
+  if(mine.revealed>=mine.rows*mine.cols-mine.mines){
+    mine.over=true;mine.won=true;clearInterval(mine.timer);
+    mine.flags=mine.mines;
+    renderMine();
+    setTimeout(function(){
+      openSheet('<h3>扫雷成功！</h3><p class="sub">'+esc(pname(clicker))+' 用时 '+mine.seconds+' 秒，把 '+
+        mine.mines+' 颗雷全避开了'+(mine.mode==="multi"?"，最后一手是他点的":"")+'。不用受罚，换个难度或重开再来。</p>'+
+        '<div class="sheet-btns"><button class="btn green" id="mineWinAgain">再来一局</button><button class="btn ghost" id="mineWinClose">先看看棋盘</button></div>');
+      $("#mineWinAgain").onclick=function(){closeSheet();mineReset()};
+      $("#mineWinClose").onclick=closeSheet;
+    },400);
+    return;
+  }
+  if(mine.mode==="multi"){
+    mine.player=(mine.player+1)%state.players.length;
+    state.turn=mine.player;save();
+  }
+  renderMine();
+}
+function renderMineStatusOnly(){
+  /* 计时只更新状态条，避免重绘棋盘打断长按 */
+  var stats=$$("#mineStatus .stat");
+  if(stats.length>=3)stats[2].innerHTML="用时 <b>"+mine.seconds+"</b> 秒";
+}
+$("#flagToggle").onclick=function(){mine.flagMode=!mine.flagMode;renderMine();toast(mine.flagMode?"插旗模式开：点格子插旗":"插旗模式关")};
+$("#mineRestart").onclick=function(){mineReset();toast("新的一局")};
+$$("#mineModeSeg button").forEach(function(b){b.onclick=function(){
+  mine.mode=b.dataset.mm;
+  $$("#mineModeSeg button").forEach(function(x){x.classList.toggle("on",x===b)});
+  mineReset();
+}});
+$$("#mineDiffSeg button").forEach(function(b){b.onclick=function(){
+  mine.diff=b.dataset.md;
+  $$("#mineDiffSeg button").forEach(function(x){x.classList.toggle("on",x===b)});
+  mineReset();
+}});
+/* ================= 炸金花：牌型判定 ================= */
+function cardVal(c){return c.rank===0?14:c.rank+1}
+var CAT_NAMES=["单张","对子","顺子","金花","顺金","豹子"];
+function evalHand(cards){
+  var vals=cards.map(cardVal).sort(function(a,b){return b-a});
+  var flush=cards[0].suit===cards[1].suit&&cards[1].suit===cards[2].suit;
+  var uniq=vals.filter(function(v,i){return vals.indexOf(v)===i});
+  var straight=false,high=0;
+  if(uniq.length===3){
+    if(vals[0]-vals[2]===2){straight=true;high=vals[0]}
+    else if(vals[0]===14&&vals[1]===3&&vals[2]===2){straight=true;high=3}
+  }
+  var special235=!flush&&vals[0]===5&&vals[1]===3&&vals[2]===2;
+  if(uniq.length===1)return{cat:5,tie:[vals[0]],special:false};
+  if(straight&&flush)return{cat:4,tie:[high],special:false};
+  if(flush)return{cat:3,tie:vals,special:false};
+  if(straight)return{cat:2,tie:[high],special:false};
+  if(uniq.length===2){
+    var pair=vals[0]===vals[1]?vals[0]:vals[1];
+    var kicker=vals[0]===vals[1]?vals[2]:vals[0];
+    return{cat:1,tie:[pair,kicker],special:false};
+  }
+  return{cat:0,tie:vals,special:special235};
+}
+/* 返回 1 = a 赢，-1 = a 输，0 = 完全相同 */
+function compareHands(a,b){
+  var ea=evalHand(a),eb=evalHand(b);
+  if(ea.special&&eb.cat===5)return 1;
+  if(eb.special&&ea.cat===5)return -1;
+  if(ea.cat!==eb.cat)return ea.cat>eb.cat?1:-1;
+  for(var i=0;i<Math.max(ea.tie.length,eb.tie.length);i++){
+    var x=ea.tie[i]||0,y=eb.tie[i]||0;
+    if(x!==y)return x>y?1:-1;
+  }
+  return 0;
+}
+function handName(cards){
+  var e=evalHand(cards);
+  if(e.special)return "235（专吃豹子）";
+  var top=e.tie[0]===14?"A":e.tie[0]===13?"K":e.tie[0]===12?"Q":e.tie[0]===11?"J":e.tie[0];
+  return CAT_NAMES[e.cat]+" · "+top+" 大";
+}
+
+/* ================= 炸金花：单人打 AI ================= */
+var AI_NAMES=["小梦","阿星","月亮"];
+var pk={mode:"ai",hand:null,dealer:3,handId:0,comparePicking:false,localCount:3,local:null};
+function pkLog(msg){
+  if(!pk.hand)return;
+  pk.hand.log.push(msg);
+  if(pk.hand.log.length>40)pk.hand.log.shift();
+}
+function pkRequired(p){return (p.seen?2:1)*pk.hand.base}
+function pkToCall(p){return Math.max(0,pkRequired(p)-p.committed)}
+function pkPay(p,amt,countCommitted){
+  amt=Math.min(amt,p.chips);
+  p.chips-=amt;pk.hand.pot+=amt;
+  if(countCommitted)p.committed+=amt;
+  state.pkChips[p.idx]=p.chips;save();
+  return amt;
+}
+function pkActive(){return pk.hand.players.filter(function(p){return !p.folded})}
+function pkSatisfied(p){return p.folded||p.chips===0||(p.acted&&p.committed>=pkRequired(p))}
+function pkNewHand(){
+  if(state.pkChips[0]<10){toast("你的筹码不够底注了，先点补码");renderPoker();return}
+  pk.handId++;pk.comparePicking=false;
+  var deck=makeDeck();
+  var players=[];
+  for(var i=0;i<4;i++){
+    if(i>0&&state.pkChips[i]<10){state.pkChips[i]+=1000}
+    players.push({
+      idx:i,name:i===0?"你":AI_NAMES[i-1],isAI:i>0,
+      cards:[deck.pop(),deck.pop(),deck.pop()],
+      chips:state.pkChips[i],folded:false,seen:false,committed:0,acted:false
+    });
+  }
+  pk.dealer=(pk.dealer+1)%4;
+  pk.hand={players:players,pot:0,base:10,round:1,turn:(pk.dealer+1)%4,over:false,
+           winner:-1,reveal:false,covered:true,log:[],pendingPunish:false,showdown:false};
+  players.forEach(function(p){pkPay(p,10,false)});
+  pkLog("新一局开始，每人底注 10，奖池 "+pk.hand.pot+"。点自己的牌可以看牌。");
+  save();renderPoker();pkAiLoop();
+}
+function pkFinish(winnerIdx,reason){
+  var h=pk.hand;if(h.over)return;
+  h.over=true;h.winner=winnerIdx;
+  var w=h.players[winnerIdx];
+  w.chips+=h.pot;state.pkChips[winnerIdx]=w.chips;save();
+  pkLog(w.name+" 赢下奖池 "+h.pot+"（"+reason+"）");
+  h.pot=0;
+  renderPoker();
+  var needPunish=state.pkPunish&&winnerIdx!==0&&
+    (h.pendingPunish||(h.showdown&&!h.players[0].folded));
+  if(needPunish){
+    setTimeout(function(){
+      if(currentView==="poker")showPunish(0,{});
+    },950);
+  }
+}
+function pkShowdown(openerIdx){
+  var h=pk.hand;h.showdown=true;h.reveal=true;h.covered=false;
+  var active=pkActive();
+  var best=active[0];
+  active.slice(1).forEach(function(p){
+    var cmp=compareHands(p.cards,best.cards);
+    if(cmp>0)best=p;
+    else if(cmp===0&&best.idx===openerIdx)best=p; /* 完全相同，先开牌者输 */
+  });
+  pkLog("开牌："+active.map(function(p){return p.name+" "+handName(p.cards)}).join("；"));
+  pkFinish(best.idx,"开牌最大");
+}
+function pkAdvance(){
+  var h=pk.hand;if(!h||h.over)return;
+  var active=pkActive();
+  if(active.length===1){pkFinish(active[0].idx,"其他人都弃牌");return}
+  if(active.every(pkSatisfied)){
+    if(h.round>=4){pkShowdown(h.turn);return}
+    h.round++;h.base=10;
+    active.forEach(function(p){p.committed=0;p.acted=false});
+    h.turn=active[0].idx;
+    pkLog("第 "+h.round+" 轮开始，注额重置为 10（看过牌的跟注 20）。");
+    renderPoker();pkAiLoop();return;
+  }
+  var t=h.turn;
+  do{t=(t+1)%4}while(h.players[t].folded||pkSatisfied(h.players[t]));
+  h.turn=t;
+  renderPoker();pkAiLoop();
+}
+function pkDoFold(p){
+  p.folded=true;p.acted=true;
+  pkLog(p.name+" 弃牌");
+}
+function pkDoCall(p){
+  var amt=pkPay(p,pkToCall(p),true);p.acted=true;
+  pkLog(p.name+(amt===0?" 过牌（已跟齐）":" 跟注 "+amt)+(p.chips===0?"，全下了":""));
+}
+function pkDoRaise(p,amt){
+  h_baseRaise(amt);
+  var pay=pkPay(p,pkToCall(p),true);p.acted=true;
+  pkLog(p.name+" 加注到 "+pk.hand.base+"，本手付出 "+pay);
+  function h_baseRaise(a){pk.hand.base+=a}
+}
+function pkDoCompare(p,target){
+  var fee=pkPay(p,pkToCall(p)+pk.hand.base,true);p.acted=true;
+  var cmp=compareHands(p.cards,target.cards);
+  pkLog(p.name+" 花 "+fee+" 向 "+target.name+" 比牌……");
+  if(cmp>0){
+    target.folded=true;target.acted=true;
+    pkLog(target.name+" 牌小，弃牌出局");
+    if(target.idx===0)pk.hand.pendingPunish=true;
+  }else{
+    p.folded=true;
+    pkLog(p.name+(cmp===0?" 点数完全相同，比牌者输":" 牌小")+"，弃牌出局");
+    if(p.idx===0)pk.hand.pendingPunish=true;
+  }
+}
+function pkAiDecision(p){
+  var h=pk.hand;
+  if(!p.seen&&Math.random()<0.78){p.seen=true;pkLog(p.name+" 看牌了")}
+  var e=evalHand(p.cards);
+  var score=e.cat*22+(e.tie[0]||0)+(e.special?30:0)+Math.random()*20;
+  var toCall=pkToCall(p);
+  var active=pkActive();
+  if(p.seen&&e.cat>=3&&active.length<=3&&Math.random()<0.4){
+    var targets=active.filter(function(x){return x.idx!==p.idx});
+    pkDoCompare(p,targets[Math.floor(Math.random()*targets.length)]);
+    return;
+  }
+  if(score>80&&p.chips>toCall+30&&h.base<80){pkDoRaise(p,Math.random()<0.5?20:50);return}
+  if(score>60&&p.chips>toCall+15&&Math.random()<0.55){pkDoRaise(p,10);return}
+  if(score<27&&toCall>=10&&Math.random()<0.72){pkDoFold(p);return}
+  if(toCall>p.chips&&score<42){pkDoFold(p);return}
+  pkDoCall(p);
+}
+function pkAiLoop(){
+  var h=pk.hand;if(!h||h.over)return;
+  var p=h.players[h.turn];
+  if(!p.isAI||p.folded)return;
+  if(h.players[0].folded){
+    /* 你已出局，AI 快速打完 */
+    var guard=0;
+    while(!h.over&&guard++<300){
+      var active=pkActive();
+      if(active.length===1){h.reveal=true;pkFinish(active[0].idx,"其他人都弃牌");break}
+      if(active.every(pkSatisfied)){
+        if(h.round>=4){pkShowdown(h.turn);break}
+        h.round++;h.base=10;
+        active.forEach(function(x){x.committed=0;x.acted=false});
+        h.turn=active[0].idx;continue;
+      }
+      var cur=h.players[h.turn];
+      if(cur.folded||pkSatisfied(cur)){
+        var t=h.turn;do{t=(t+1)%4}while(h.players[t].folded||pkSatisfied(h.players[t]));
+        h.turn=t;continue;
+      }
+      pkAiDecision(cur);
+    }
+    renderPoker();return;
+  }
+  var id=pk.handId;
+  setTimeout(function(){
+    if(id!==pk.handId||!pk.hand||pk.hand.over)return;
+    var cur=pk.hand.players[pk.hand.turn];
+    if(!cur.isAI||cur.folded)return;
+    pkAiDecision(cur);
+    pkAdvance();
+  },750);
+}
+function pkHuman(action,arg){
+  var h=pk.hand;if(!h||h.over)return;
+  var me=h.players[0];
+  if(h.turn!==0||me.folded)return;
+  pk.comparePicking=false;
+  if(action==="call")pkDoCall(me);
+  else if(action==="raise")pkDoRaise(me,arg);
+  else if(action==="fold"){pkDoFold(me);renderPoker();pkAdvance();return}
+  else if(action==="compare"){pkDoCompare(me,h.players[arg]);renderPoker();pkAdvance();return}
+  else if(action==="open"){
+    if(!me.seen){toast("先点自己的牌看牌，再开牌");return}
+    pkPay(me,pkToCall(me),true);me.acted=true;
+    pkLog("你要求开牌");
+    pkShowdown(0);return;
+  }
+  renderPoker();pkAdvance();
+}
+function renderPoker(){
+  if(pk.mode==="local"){renderPkLocal();return}
+  var h=pk.hand;
+  var seatsHtml="";
+  for(var i=1;i<4;i++){
+    var chips=state.pkChips[i],p=h?h.players[i]:null;
+    var cardsHtml=p?p.cards.map(function(c){
+      return (h.reveal&&!p.folded)?cardHTML(c,"mini"):cardBackHTML("mini");
+    }).join(""):cardBackHTML("mini")+cardBackHTML("mini")+cardBackHTML("mini");
+    var st="等待发牌";
+    if(p){
+      if(h.over&&h.winner===i)st="赢家";
+      else if(p.folded)st="已弃牌";
+      else if(h.reveal)st=handName(p.cards);
+      else st=(p.seen?"已看牌":"闷牌")+(p.committed?" · 已下 "+p.committed:"");
+    }
+    seatsHtml+='<div class="seat'+(p&&!h.over&&h.turn===i?" turn":"")+(p&&p.folded?" folded":"")+(h&&h.over&&h.winner===i?" winner":"")+'">'+
+      '<div class="s-name">'+AI_NAMES[i-1]+'</div>'+
+      '<div class="s-chips">筹码 '+(p?p.chips:chips)+'</div>'+
+      '<div class="seat-cards">'+cardsHtml+'</div>'+
+      '<div class="s-state">'+esc(st)+'</div></div>';
+  }
+  $("#pkSeats").innerHTML=seatsHtml;
+  $("#pkPot").textContent=h?h.pot:0;
+  $("#pkRoundInfo").textContent=h
+    ?(h.over?"本局结束":"第 "+h.round+" / 4 轮 · 当前注 "+h.base+" · 轮到 "+h.players[h.turn].name)
+    :"底注 10 · 点下方发牌开始";
+  $("#pkMyName").textContent="你（"+pname(0)+"）";
+  var me=h?h.players[0]:null;
+  $("#pkMyChips").textContent="筹码 "+(me?me.chips:state.pkChips[0])+
+    (me&&!h.over?(me.folded?" · 已弃牌":(me.seen?" · 已看牌（跟注双倍）":" · 闷牌")):"");
+  $("#pkMyCards").innerHTML=me?me.cards.map(function(c){
+    return (!h.covered||h.reveal)?cardHTML(c,"small"):cardBackHTML("small");
+  }).join(""):cardBackHTML("small")+cardBackHTML("small")+cardBackHTML("small");
+  $("#pkMyHand").textContent=me&&me.seen&&(!h.covered||h.reveal)?handName(me.cards)
+    :(me&&!h.over?"点牌翻开看牌，再点盖住":"");
+  /* 控制区 */
+  var ctl="";
+  var needRebuy=state.pkChips.some(function(c){return c<10});
+  if(!h||h.over){
+    ctl+='<button class="btn pink" id="pkDeal" style="font-size:16px;padding:12px 28px">'+(h?"再来一局":"发牌开始")+'</button>';
+    if(needRebuy)ctl+='<button class="btn green" id="pkRebuy">补码（每人补到 1000）</button>';
+  }else if(pk.comparePicking){
+    ctl+='<span style="font-weight:700;align-self:center">选比牌对象：</span>';
+    pkActive().filter(function(p){return p.idx!==0}).forEach(function(p){
+      ctl+='<button class="btn" data-compare="'+p.idx+'">比 '+esc(p.name)+'</button>';
+    });
+    ctl+='<button class="btn ghost" id="pkCompareCancel">取消</button>';
+  }else if(h.turn===0&&!me.folded){
+    var tc=pkToCall(me);
+    ctl+='<button class="btn pink" id="pkCall">'+(tc===0?"过牌":"跟注 "+Math.min(tc,me.chips))+'</button>';
+    [10,20,50].forEach(function(a){
+      ctl+='<button class="btn ghost" data-raise="'+a+'"'+(me.chips<=tc?" disabled":"")+'>加注 +'+a+'</button>';
+    });
+    ctl+='<button class="btn" id="pkCompare"'+(me.seen?"":" disabled")+'>比牌</button>';
+    ctl+='<button class="btn" id="pkOpen">开牌</button>';
+    ctl+='<button class="btn ghost" id="pkFold">弃牌</button>';
+    if(!me.seen)ctl+='<div style="width:100%;text-align:center;font-size:12.5px;color:var(--muted)">闷牌跟注单倍；点自己的牌看牌后，跟注双倍、才能比牌</div>';
+  }else{
+    ctl+='<span style="font-weight:700;color:var(--muted)">等待 '+esc(h.players[h.turn].name)+' 行动……</span>';
+  }
+  $("#pkControls").innerHTML=ctl;
+  var deal=$("#pkDeal");if(deal)deal.onclick=pkNewHand;
+  var rb=$("#pkRebuy");if(rb)rb.onclick=function(){
+    state.pkChips=state.pkChips.map(function(c){return c<1000?1000:c});
+    save();toast("已补码到 1000");renderPoker();
+  };
+  var call=$("#pkCall");if(call)call.onclick=function(){pkHuman("call")};
+  $$("[data-raise]").forEach(function(b){b.onclick=function(){pkHuman("raise",+b.dataset.raise)}});
+  var cmp=$("#pkCompare");if(cmp)cmp.onclick=function(){pk.comparePicking=true;renderPoker()};
+  var cc=$("#pkCompareCancel");if(cc)cc.onclick=function(){pk.comparePicking=false;renderPoker()};
+  $$("[data-compare]").forEach(function(b){b.onclick=function(){pkHuman("compare",+b.dataset.compare)}});
+  var op=$("#pkOpen");if(op)op.onclick=function(){pkHuman("open")};
+  var fd=$("#pkFold");if(fd)fd.onclick=function(){pkHuman("fold")};
+  $("#pkLog").innerHTML=h?h.log.slice(-8).map(function(l){return "<div>"+esc(l)+"</div>"}).join("")
+    :"<div>你 + 3 个 AI 对手，底注 10。豹子最大，杂色 235 专吃豹子。</div>";
+  $("#pkPunishSwitch").classList.toggle("on",state.pkPunish);
+}
+$("#pkMyCards").addEventListener("click",function(){
+  var h=pk.hand;if(!h||h.over)return;
+  var me=h.players[0];if(me.folded)return;
+  if(!me.seen){
+    me.seen=true;h.covered=false;
+    pkLog("你看牌了（之后跟注双倍）");
+    /* 看牌后若已跟齐的注额不够，等轮到你时再补 */
+    renderPoker();
+  }else{
+    h.covered=!h.covered;renderPoker();
+  }
+});
+$("#pkPunishSwitch").onclick=function(){
+  state.pkPunish=!state.pkPunish;save();
+  $("#pkPunishSwitch").classList.toggle("on",state.pkPunish);
+  toast(state.pkPunish?"输了抽惩罚：开":"输了抽惩罚：关");
+};
+$$("#pkModeSeg button").forEach(function(b){b.onclick=function(){
+  pk.mode=b.dataset.pm;
+  $$("#pkModeSeg button").forEach(function(x){x.classList.toggle("on",x===b)});
+  $("#pkAiZone").style.display=pk.mode==="ai"?"":"none";
+  $("#pkLocalZone").style.display=pk.mode==="local"?"":"none";
+  renderPoker();
+}});
+
+/* ================= 炸金花：多人同屏 ================= */
+function pkLocalStart(){
+  var deck=makeDeck();
+  var hands=[];
+  for(var i=0;i<pk.localCount;i++){
+    hands.push({name:state.players[i]?state.players[i].name:("玩家"+(i+1)),
+                cards:[deck.pop(),deck.pop(),deck.pop()]});
+  }
+  pk.local={stage:"peek",hands:hands,idx:0,revealed:false,punished:false};
+  renderPkLocal();
+}
+function renderPkLocal(){
+  $("#pkLocalCount").textContent=pk.localCount+" 人";
+  var stage=$("#pkLocalStage"),L=pk.local;
+  if(!L||L.stage==="idle"){
+    stage.innerHTML='<div class="panel" style="text-align:center"><p style="margin:4px 0 14px;line-height:1.65">'+
+      pk.localCount+' 名真人各发 3 张，轮流按住看自己的牌（松手盖住），都看完一起开牌排名，最小的人抽惩罚。</p>'+
+      '<button class="btn pink" id="pkLocalDeal" style="font-size:16px;padding:12px 28px">发牌</button></div>';
+    $("#pkLocalDeal").onclick=pkLocalStart;
+    return;
+  }
+  if(L.stage==="peek"){
+    var cur=L.hands[L.idx];
+    stage.innerHTML=
+      '<div class="hold-zone" id="holdZone" role="button" aria-label="按住看牌，松手盖住">'+
+      '<div style="font-weight:900;font-size:18px">请把手机交给 '+esc(cur.name)+'</div>'+
+      '<div style="color:var(--muted);font-size:13.5px;margin-top:4px">按住下方区域看牌，松手自动盖住（第 '+(L.idx+1)+' / '+L.hands.length+' 人）</div>'+
+      '<div class="hz-cards">'+cur.cards.map(function(c){
+        return L.revealed?cardHTML(c,"small"):cardBackHTML("small");
+      }).join("")+'</div>'+
+      '<div style="font-weight:700;min-height:20px">'+(L.revealed?handName(cur.cards):"按住看牌")+'</div></div>'+
+      '<div class="action-row"><button class="btn pink" id="pkLocalNext">'+
+      (L.idx<L.hands.length-1?"看完了，下一位":"都看完了，开牌排名")+'</button></div>';
+    var hz=$("#holdZone");
+    function show(e){e.preventDefault();if(!L.revealed){L.revealed=true;renderPkLocal()}}
+    function hide(){if(L.revealed){L.revealed=false;renderPkLocal()}}
+    hz.addEventListener("pointerdown",show);
+    hz.addEventListener("pointerup",hide);
+    hz.addEventListener("pointerleave",hide);
+    hz.addEventListener("pointercancel",hide);
+    hz.addEventListener("contextmenu",function(e){e.preventDefault()});
+    $("#pkLocalNext").onclick=function(){
+      L.revealed=false;
+      if(L.idx<L.hands.length-1){L.idx++;renderPkLocal()}
+      else{L.stage="done";renderPkLocal();
+        if(!L.punished){L.punished=true;
+          var ranked=pkLocalRanked();
+          var loser=ranked[ranked.length-1];
+          var loserIdx=L.hands.indexOf(loser);
+          setTimeout(function(){
+            if(currentView==="poker"&&pk.mode==="local")
+              showPunish(Math.min(loserIdx,state.players.length-1),{});
+          },900);
+        }
+      }
+    };
+    return;
+  }
+  /* done：排名 */
+  var ranked=pkLocalRanked();
+  stage.innerHTML='<div class="panel"><h3>开牌排名</h3>'+
+    ranked.map(function(p,i){
+      return '<div class="rank-row"><span class="rank" style="width:26px;height:26px;border-radius:8px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px">'+(i+1)+'</span>'+
+      '<span class="r-name">'+esc(p.name)+(i===0?" · 最大":i===ranked.length-1?" · 最小，受罚":"")+'</span>'+
+      '<span style="font-size:13px;color:var(--muted)">'+handName(p.cards)+'</span>'+
+      '<span class="r-cards">'+p.cards.map(function(c){return cardHTML(c,"mini")}).join("")+'</span></div>';
+    }).join("")+
+    '<div class="action-row"><button class="btn pink" id="pkLocalAgain">重新发牌</button></div></div>';
+  $("#pkLocalAgain").onclick=pkLocalStart;
+}
+function pkLocalRanked(){
+  return pk.local.hands.slice().sort(function(a,b){
+    var cmp=compareHands(b.cards,a.cards);
+    if(cmp!==0)return cmp;
+    return pk.local.hands.indexOf(b)-pk.local.hands.indexOf(a); /* 完全相同，先看牌者靠后 */
+  });
+}
+$("#pkLocalMinus").onclick=function(){if(pk.localCount>2){pk.localCount--;pk.local=null;renderPkLocal()}else toast("最少 2 人")};
+$("#pkLocalPlus").onclick=function(){if(pk.localCount<6){pk.localCount++;pk.local=null;renderPkLocal()}else toast("最多 6 人")};
+
+/* ================= 初始化 ================= */
+$("#xjRulesAlways").innerHTML=XJ_RULES.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("");
+renderMode();
+renderHome();
+xjReset();
+crocReset();
+mineReset();
+renderPoker();
+go("home");
+</script>
+</body>
+</html>
