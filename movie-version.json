@@ -1,7 +1,7 @@
 {
-  "version": "1.1.5",
-  "build": 7,
-  "ipa_url": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.5.ipa",
-  "size": 1165095,
-  "notes": "退出播放恢复竖屏；标题清洗；大图顶栏；教父解析修复；豆花线路；分类翻页；广告预告过滤；Jable兜底；继续观看缩小；观看历史上移。"
+  "version": "1.1.6",
+  "build": 8,
+  "ipa_url": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.6.ipa",
+  "size": 1247074,
+  "notes": "底部只剩首页/我的，搜索首页弹层，收藏点统计卡；成人4源默认隐藏、片源内一键开关；新增泥巴影院/4K影视/XVideos/Pornhub（需梯子）；下架低端荐片；最新更新合并一个；大图轮播滑动点进详情；签名头像永久会员；海报大小统一；各片源分类。"
 }
