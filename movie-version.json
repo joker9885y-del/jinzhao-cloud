@@ -1,7 +1,7 @@
 {
-  "version": "1.1.3",
-  "build": 5,
-  "ipa_url": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.3.ipa",
-  "size": 1094436,
-  "notes": "教父登录后带登录态出片；详情自动点网盘标签出资源；66等加密播放地址解密+解析接口，软件内直接播；MissAV详情直链播放；搜索并行增量显示；返回首页不回顶；片源旁显眼登录按钮；全部展开变折叠；首页顶部今日推荐最新高分；更新改用打开方式菜单选轻松签。"
+  "version": "1.1.4",
+  "build": 6,
+  "ipa_url": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.4.ipa",
+  "size": 1100424,
+  "notes": "推荐只挑7.5分以上置顶；66大片网下架；独播库海报修复；片源默认折叠；版本号去掉括号。"
 }
