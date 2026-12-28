@@ -131,6 +131,12 @@ export default {
           await kv.put("code:" + codeHash, JSON.stringify(rec));
           return json({ ok: true, expiresAt: rec.expiresAt || 0 });
         }
+        if (path === "/party-api/admin/icon" && request.method === "POST") {
+          const size = String(body.size || "");
+          if ((size !== "192" && size !== "512") || !body.b64) return json({ ok: false, error: "bad icon" }, 400);
+          await kv.put("icon-" + size, String(body.b64));
+          return json({ ok: true, size });
+        }
         if (path === "/party-api/admin/stats" && request.method === "GET") {
           const list = await kv.list({ prefix: "code:" });
           return json({ ok: true, cleanMode, total: list.keys.length });
