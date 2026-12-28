@@ -1659,10 +1659,10 @@ $("#pwaBtn").onclick=async function(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   var ua=navigator.userAgent||"";
   var tip=/iPhone|iPad|iPod/.test(ua)
-    ?"在 Safari 里点底部「分享」按钮，再选「添加到主屏幕」，桌面就会有聚会游戏图标。"
+    ?"在 Safari 里点底部「分享」按钮，再选「添加到主屏幕」，桌面就会有灵狐派对图标。"
     :/MicroMessenger/.test(ua)
     ?"微信里不能直接添加：点右上角「…」选「在浏览器打开」，再用浏览器菜单「添加到主屏幕」。"
-    :"用浏览器菜单里的「添加到主屏幕 / 安装应用」，桌面就会有聚会游戏图标。";
+    :"用浏览器菜单里的「添加到主屏幕 / 安装应用」，桌面就会有灵狐派对图标。";
   openSheet('<h3>添加到主屏幕</h3><p class="sub">'+tip+'</p><div class="sheet-btns"><button class="btn pink" id="pwaOk">知道了</button></div>');
   $("#pwaOk").onclick=closeSheet;
 };
