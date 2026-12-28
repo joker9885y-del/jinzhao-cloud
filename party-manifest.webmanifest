@@ -1,0 +1,16 @@
+{
+  "name": "灵狐派对",
+  "short_name": "灵狐派对",
+  "description": "八款线下聚会游戏：真心话大冒险、谁是卧底、吹牛骰盅、鳄鱼牙齿等，2-10人一起玩",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#241a47",
+  "theme_color": "#6c4bd8",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

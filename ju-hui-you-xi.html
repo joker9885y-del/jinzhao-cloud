@@ -6,15 +6,15 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:,">
-<title>聚会游戏合集</title>
+<title>灵狐派对</title>
 <meta name="description" content="小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险八合一，正常版、喝酒版与成人版三套惩罚。免安装免登录，点开链接就能玩。">
-<meta property="og:title" content="聚会游戏合集">
+<meta property="og:title" content="灵狐派对">
 <meta property="og:description" content="小姐牌 · 鳄鱼牙齿 · 扫雷 · 炸金花 · 谁是卧底 · 数字炸弹 · 吹牛骰盅 · 真心话大冒险，输了抽惩罚，点开就能玩。">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#6c4bd8">
 <style>
 /* ============================================================
-   聚会游戏合集 · 视觉体系 v2
+   灵狐派对 · 视觉体系 v2
    深紫墨 + 宝石色，瓷白 / 夜紫双模式；只动样式，不动玩法与数据
    ============================================================ */
 :root{
@@ -105,7 +105,11 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .mode-seg{display:flex;background:var(--card2);border:1px solid var(--line-soft);border-radius:999px;padding:3px;gap:2px;
   box-shadow:inset 0 1px 3px rgba(46,30,96,.08)}
 .mode-seg button{border-radius:999px;padding:4px 13px;font-size:13px;font-weight:750;color:var(--muted);min-height:30px;
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;
   transition:background .18s,color .18s,box-shadow .18s}
+.mode-seg .lock-ico{display:inline-flex;flex:none}
+.mode-seg .lock-ico svg{width:11px;height:11px;display:block}
+.mode-seg button.hide-mode{display:none}
 .mode-seg button.on-normal{background:linear-gradient(135deg,#2bb673,var(--green-deep));color:#fff;box-shadow:0 3px 10px rgba(31,148,87,.4),inset 0 1px 0 rgba(255,255,255,.3)}
 .mode-seg button.on-adult{background:linear-gradient(135deg,#f0568f,var(--accent2-deep));color:#fff;box-shadow:0 3px 10px rgba(224,68,127,.42),inset 0 1px 0 rgba(255,255,255,.3)}
 .mode-seg button.on-drink{background:linear-gradient(135deg,#e08a1e,#9a4a08);color:#fff;box-shadow:0 3px 10px rgba(180,83,9,.42),inset 0 1px 0 rgba(255,255,255,.3)}
@@ -216,6 +220,28 @@ input,textarea,select{font:inherit;color:var(--ink)}
   .pc-ctrl b{font-size:24px}
   .game-grid{grid-auto-rows:92px;margin-top:9px}
 }
+
+/* 成人上锁 / 干净版条 */
+.lock-bar{margin:9px 0 0;border-radius:var(--r-md);border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow-sm);padding:2px 13px}
+.lock-row{display:flex;align-items:center;gap:10px;padding:8px 0;min-height:52px}
+.lock-row + .lock-row{border-top:1px dashed var(--line-soft)}
+.lock-row .lk-main{flex:1;min-width:0}
+.lock-row .lk-title{font-size:14px;font-weight:850;display:flex;align-items:center;gap:6px;line-height:1.3}
+.lock-row .lk-title svg{width:14px;height:14px;flex:none}
+.lock-row .lk-sub{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:1px}
+.lock-row .btn{flex:none}
+.lock-pill{font-size:11px;font-weight:850;padding:2px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line-soft);color:var(--muted);white-space:nowrap}
+.lock-pill.on{background:rgba(224,68,127,.1);border-color:rgba(224,68,127,.4);color:var(--accent2)}
+.switch.clean.on{background:linear-gradient(135deg,#2bb673,var(--green-deep))}
+.code-input{width:100%;height:48px;border-radius:13px;border:1.5px solid var(--line);background:var(--card2);
+  padding:0 14px;font-size:16px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;outline:none;margin-top:12px}
+.code-input:focus{border-color:var(--accent2);background:var(--card)}
+.code-input.err{border-color:var(--red);background:rgba(217,59,78,.06)}
+.lock-err{display:none;color:var(--red);font-size:13px;font-weight:750;margin-top:8px;line-height:1.5}
+.lock-err.show{display:block}
+.lock-demo{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:12px;text-align:center}
+.confirm-item.pink.on{border-color:var(--accent2);background:rgba(224,68,127,.08)}
+.confirm-item.pink.on .box{background:var(--accent2);border-color:var(--accent2)}
 
 /* 面板 / 筹码 / 记分 */
 .panel{background:var(--card);border:1px solid var(--line-soft);border-radius:18px;padding:14px 15px;margin:13px 0;box-shadow:var(--shadow-sm)}
@@ -713,6 +739,13 @@ textarea.fb:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px
 .tabbar button.on svg{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="灵狐派对">
 </head>
 <body>
 
@@ -722,12 +755,12 @@ textarea.fb:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       首页
     </button>
-    <div class="top-title" id="topTitle">聚会游戏合集</div>
+    <div class="top-title" id="topTitle">灵狐派对</div>
     <div class="top-spacer"></div>
     <div class="mode-seg" role="group" aria-label="惩罚模式">
       <button id="modeNormalBtn">正常版</button>
       <button id="modeDrinkBtn">喝酒版</button>
-      <button id="modeAdultBtn">成人版</button>
+      <button id="modeAdultBtn" aria-label="成人版（需激活）">成人版<span class="lock-ico" id="adultLockIco"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="2.4" fill="none"/></svg></span></button>
     </div>
     <button class="icon-btn" id="playersBtn" aria-label="玩家设置">
       <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.4" stroke="currentColor" stroke-width="2"/><path d="M3.5 19.5c.8-3 2.9-4.5 5.5-4.5s4.7 1.5 5.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" stroke="currentColor" stroke-width="2"/><path d="M16.4 15.2c2.2.2 3.7 1.6 4.3 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -746,6 +779,23 @@ textarea.fb:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px
     </div>
 
     <div class="mode-banner" id="modeBanner"></div>
+
+    <div class="lock-bar" id="lockBar">
+      <div class="lock-row" id="adultLockRow">
+        <div class="lk-main">
+          <div class="lk-title"><svg viewBox="0 0 24 24" fill="none" style="color:var(--accent2)"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>成人档<span class="lock-pill" id="adultLockPill">未激活</span></div>
+          <div class="lk-sub" id="adultLockSub">暧昧 / 火辣 / 极辣三档需激活后开启</div>
+        </div>
+        <button class="btn small pink" id="adultLockBtn">激活解锁</button>
+      </div>
+      <div class="lock-row" id="pwaRow">
+        <div class="lk-main">
+          <div class="lk-title">添加到主屏幕</div>
+          <div class="lk-sub">桌面有图标、点开全屏像软件，激活状态记得更稳</div>
+        </div>
+        <button class="btn small ghost" id="pwaBtn">添加</button>
+      </div>
+    </div>
 
     <div class="player-count-bar">
       <div class="pc-label">玩家人数<span>2–10 人</span></div>
@@ -1280,6 +1330,57 @@ try{
 }catch(e){}
 /* 存档里永远只写正常版，成人/喝酒档不落盘；玩家名字人数记分照常保留 */
 function save(){storeSet(LS_KEY,JSON.stringify(Object.assign({},state,{mode:"normal",adultTier:"soft"})))}
+/* 成人上锁（正式版）：服务端激活，一码一设备、服务端记到期；
+   成人题库不在本文件里，验证通过后由服务端下发，只存内存。 */
+var UNLOCK_KEY="juhui-adult-token-v1",DEVICE_KEY="juhui-device-v1";
+var adultUnlocked=false,adultExpiry="",cleanMode=false,adultToken="";
+function deviceId(){
+  var d=storeGet(DEVICE_KEY);
+  if(!d){d="d-"+Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2);storeSet(DEVICE_KEY,d)}
+  return d;
+}
+function fmtExpiry(ms){
+  if(!ms)return "永久";
+  var d=new Date(ms);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function fillAdult(c){
+  PUNISH_ADULT=c.punishSoft||[];PUNISH_HOT=c.punishHot||[];PUNISH_XHOT=c.punishXhot||[];
+  TOD_TRUTH_ADULT=c.truthAdult||[];TOD_DARE_ADULT=c.dareAdult||[];
+  punishDecks.soft=[];punishDecks.hot=[];punishDecks.xhot=[];
+}
+function clearAdult(){
+  PUNISH_ADULT=[];PUNISH_HOT=[];PUNISH_XHOT=[];TOD_TRUTH_ADULT=[];TOD_DARE_ADULT=[];
+}
+async function apiPost(path,body){
+  var r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var j={};try{j=await r.json()}catch(e){}
+  return {status:r.status,json:j};
+}
+async function loadAdult(){
+  if(!adultToken)return false;
+  try{
+    var r=await apiPost("/party-api/adult",{token:adultToken});
+    if(r.json&&r.json.ok){fillAdult(r.json.content);adultUnlocked=true;adultExpiry=fmtExpiry(r.json.expiresAt);return true}
+    if(r.json&&r.json.cleanMode){cleanMode=true}
+    adultUnlocked=false;clearAdult();
+    if(r.status===403&&!(r.json&&r.json.cleanMode)){adultToken="";storeSet(UNLOCK_KEY,"")}
+    return false;
+  }catch(e){return false}
+}
+async function initLock(){
+  try{
+    var r=await fetch("/party-api/config",{cache:"no-store"});
+    var j=await r.json();
+    cleanMode=!!j.cleanMode;
+  }catch(e){}
+  adultToken=storeGet(UNLOCK_KEY)||"";
+  if(adultToken&&!cleanMode)await loadAdult();
+  if(cleanMode){state.mode="normal";clearAdult()}
+  save();renderMode();initLock();
+}
+function canAdult(){return adultUnlocked&&!cleanMode}
+function effMode(){if(cleanMode)return "normal";if(state.mode==="adult"&&!adultUnlocked)return "normal";if(state.mode==="drink"&&cleanMode)return "normal";return state.mode}
 save();/* 启动即清掉旧存档里残留的成人/喝酒档 */
 function pname(i){return state.players[i]?state.players[i].name:"玩家"}
 function curName(){return pname(state.turn)}
@@ -1336,244 +1437,9 @@ var PUNISH_NORMAL=[
 "给今晚的赢家端一杯饮料，并鞠躬说「大佬请用」",
 "下一轮你当裁判兼发牌员，负责发牌和判定输赢"
 ];
-var PUNISH_ADULT=[
-"和你选的指定对象对视 10 秒，先笑的再来一轮",
-"在指定对象耳边说一句你最撩的话",
-"牵指定对象的手一分钟",
-"拥抱指定对象 10 秒",
-"和指定对象交杯喝一口",
-"亲指定对象的脸颊一下",
-"坐到指定对象腿上 10 秒",
-"用嘴叼着一颗水果或零食，喂给指定对象",
-"给指定对象按摩肩膀 1 分钟",
-"在指定对象耳边轻轻吹一口气",
-"解开自己一颗纽扣，或脱一件外衣 / 配饰",
-"说出最想和在场谁单独待一晚，并说原因",
-"摆一个性感姿势拍照留念",
-"咬一口指定对象递来的食物，慢慢吃完",
-"贴着指定对象的耳朵说一句情话",
-"和指定对象十指相扣 30 秒",
-"用你最性感的声音念一句广告词",
-"对指定对象做一个飞吻，再眨一下眼",
-"让指定对象喂你喝一口，你不许用手",
-"和指定对象贴脸自拍一张",
-"说出你觉得自己最性感的一个部位和原因",
-"用电影里撩人的眼神看指定对象 10 秒",
-"给指定对象捏肩或捶腿 1 分钟",
-"在指定对象耳边从 1 数到 10，声音越来越轻",
-"和指定对象鼻尖碰鼻尖 5 秒",
-"解开外衣一颗纽扣，保持到下一轮结束",
-"说一句你最想听对方对你说的话，要看着他说",
-"用手指在指定对象手心写一个字，让他猜",
-"和指定对象靠着肩坐一分钟",
-"和指定对象用一根吸管两头传递一颗糖",
-"对指定对象跳 10 秒慢舞，可以保持距离",
-"说出今晚到现在最让你心动的一个瞬间",
-"让指定对象在你耳边说一句情话，你再大声复述出来",
-"和指定对象额头贴额头 10 秒",
-"用嘴唇轻碰指定对象的手背一下",
-"选一个人，告诉他如果今晚只剩你们两个，你想带他去做什么",
-"用最撩人的语气，叫指定对象的名字三遍",
-"说一段你最心动的经历，只讲心动不讲细节",
-"和指定对象借位模仿一次吻别，不真碰到",
-"看着指定对象，说出他最吸引你的一个点",
-"用气声把这条惩罚慢慢朗读一遍，读给指定对象听",
-"对指定对象抛三次媚眼，一次比一次夸张",
-"和指定对象背靠背坐 30 秒",
-"说一个你能接受的亲密小要求，让指定对象决定做不做",
-"让指定对象从拥抱、牵手、对视里选一个，你照做",
-"对指定对象撒娇求原谅，直到他说「原谅你了」为止",
-"和指定对象耳语交换一个小秘密",
-"帮指定对象整理衣领和头发，动作要慢",
-"和指定对象一起比心拍照一张",
-"指定在场一对人，让他们各做一条正常版惩罚",
-"和指定对象手心贴手心，比一比谁的手大，保持十秒",
-"双手轻轻捧住指定对象的脸，看着他五秒",
-"轻捏指定对象的脸颊一下，再夸他一句",
-"帮指定对象按摩手指和手腕一分钟",
-"用掌心捂住指定对象的手十秒，帮他暖手",
-"和指定对象击掌后握住他的手不放五秒",
-"挽着指定对象的胳膊绕桌子走一圈",
-"帮指定对象把袖口整理好，动作放慢",
-"给指定对象倒一杯水或饮料，双手递过去并说一句关心的话",
-"用手喂指定对象吃一颗水果或一口零食",
-"唱一句情歌的副歌，全程看着指定对象",
-"把一句情话写在纸条上折好递给指定对象，看不看由他决定",
-"给指定对象起一个只有今晚用的昵称，用这个昵称叫他三遍",
-"说出指定对象今天穿搭里最吸引你的一个细节",
-"闭上眼睛，听指定对象在耳边说三个词，再一字不差复述出来",
-"和指定对象手背贴手背保持十秒，不许躲",
-"让指定对象的脸颊轻轻贴在你的手心上五秒",
-"和指定对象共用一副耳机听一首歌三十秒，肩膀靠着肩膀",
-"和指定对象轮流说对方一个优点，说满三个都不许笑场",
-"用指尖轻轻点一下指定对象的鼻尖",
-"让指定对象靠在你肩上，你轻拍他的背十秒",
-"张开手臂等指定对象主动抱你，他不愿意就改成击掌",
-"说出你最想和指定对象一起完成的一件小事",
-"模仿指定对象笑起来的样子，让他评价像不像",
-"和指定对象面对面坐着，膝盖轻轻碰着聊三十秒",
-"在指定对象耳边哼一句情歌",
-"看着指定对象的眼睛，夸一句他的眼睛",
-"在指定对象头顶用双手比一个心，不碰到他",
-"让指定对象三选一：听你讲笑话、唱歌还是夸他，他选哪个你做哪个",
-"说出指定对象身上最让你有安全感的一个特质",
-"闭上眼睛伸出手，让指定对象轻碰你的手背、手心或指尖，猜他碰的是哪里",
-"和指定对象手拉手像跳舞一样转一圈",
-"用最温柔的语气问指定对象今天累不累，认真听他把话说完",
-"帮指定对象擦掉嘴角的食物残渣，动作要轻",
-"模仿偶像剧主角撩一下头发，深情地看着指定对象",
-"说出你觉得指定对象笑起来最好看的一个时刻",
-"和指定对象借位摆一个靠肩拍照的姿势，不真贴上",
-"轻轻拉住指定对象的衣角撒娇说一句「陪我一会儿」",
-"让指定对象决定下一轮你坐他左边还是右边，贴着他坐",
-"半蹲下来看着指定对象，说一句告白台词",
-"帮指定对象系好鞋带或整理好鞋面，站起来时对他笑一下",
-"说出如果带指定对象去约会，你会安排的三个地方，按顺序说",
-"像睡前一样对指定对象说一句晚安，声音放轻",
-"帮指定对象摘下或戴好一件配饰，只限他自愿摘戴的那件",
-"让指定对象选一首情歌，你跟着哼副歌给他听",
-"和指定对象一起看同一块手机屏幕三十秒，头靠得近一点",
-"说出今晚指定对象做过的哪件小事最让你心动",
-"给指定对象递一张纸巾或一杯水，凑近时在他耳边说一句悄悄话",
-"说一句你平时不好意思当面说的话，只对指定对象说",
-"和指定对象交换一个今晚的小约定，说好谁输下一轮谁兑现"
-];
-var PUNISH_HOT=[
-"亲指定对象的脖子、锁骨或耳垂，位置由对方选，停留三秒",
-"坐到指定对象大腿上，贴身拥抱十秒",
-"贴身和指定对象热舞一分钟，手放在对方腰上",
-"用嘴叼着一颗水果或含一口饮料，喂到指定对象嘴边",
-"轻咬指定对象的耳垂或下唇一下，咬哪由对方选",
-"把手放在指定对象大腿上十秒不动，看着他的眼睛",
-"解开指定对象一颗外衣扣子，再慢慢给他系上",
-"脱掉自己一件外套披到指定对象身上，贴近帮他整理好领口",
-"蒙上眼睛，摸指定对象的脸和脖子猜他是谁",
-"壁咚指定对象，鼻尖贴鼻尖、嘴唇停在他唇边三秒不亲",
-"按摩指定对象的大腿或腰背一分钟，位置由对方选",
-"公主抱指定对象转一圈，或背着他贴身走一圈",
-"在指定对象耳边低声说一句最想对他做的事，说完轻吹一下耳朵",
-"贴身拥抱指定对象三十秒，感受他的心跳并数出来",
-"在指定对象耳边或脖子边留一个口红印或贴纸印记",
-"和指定对象额头贴额头、十指相扣，呼吸同步十秒",
-"喂指定对象吃东西时故意凑近到他嘴边，停住三秒再喂进去",
-"说出指定对象身上最性感的部位，并轻碰一下那个位置",
-"亲指定对象的嘴唇一下，停留三秒",
-"坐到指定对象大腿上正对着他，双手搭他肩上对视十秒",
-"从背后环抱指定对象的腰，下巴搭在他肩上二十秒",
-"亲指定对象的手腕内侧，再顺着小臂亲一下",
-"在指定对象耳边说一句最撩的话，说完轻咬一下耳垂",
-"手掌贴在指定对象腰侧，贴身慢慢晃二十秒",
-"解开自己一颗外衣扣子，让指定对象亲手给你系上",
-"蒙眼让指定对象喂你一口吃的，猜是什么，猜错亲他脸颊一下",
-"和指定对象从两头共咬一颗水果，咬到中间停住对视",
-"给指定对象按摩肩颈一分钟，最后在他耳边轻轻吹一口气",
-"拉指定对象坐到你大腿上，喂他喝一口",
-"贴着指定对象的耳朵，说出最想和他单独去的地方和想做的事",
-"亲指定对象的锁骨一下，停留三秒",
-"用手指从指定对象手腕慢慢划到手心，再和他十指相扣",
-"贴身抱着指定对象，在他耳边从 1 数到 10，声音越来越轻",
-"让指定对象三选一：亲脖子、咬耳垂、坐大腿，他选哪个你做哪个",
-"脸贴脸蹭指定对象三下，嘴唇擦过他的脸颊",
-"在指定对象脖子边轻吹一口气，再亲一下刚才吹过的位置",
-"拉住指定对象衣领轻轻拉近，嘴唇停在他耳边说一句情话",
-"亲指定对象的下颌线一下，停留三秒",
-"吻指定对象的手心，停留三秒",
-"用鼻尖蹭指定对象的耳后",
-"用手指慢慢划过指定对象的锁骨",
-"亲指定对象的肩膀一下",
-"给指定对象按摩小腿一分钟",
-"摸指定对象的头发，顺势亲他的额头",
-"双手扶住指定对象的腰，把他拉近到贴身，停住对视十秒",
-"亲指定对象的手臂内侧一下",
-"帮指定对象卷起袖子，手指擦过他的小臂",
-"坐到指定对象身边大腿贴着大腿，手搭在他膝盖上十秒",
-"从侧面抱住指定对象，亲他脸颊靠近嘴角的位置",
-"用嘴唇轻碰指定对象的耳垂，不咬，停留三秒",
-"把指定对象的手放在你腰上，贴着他慢慢晃二十秒",
-"喂指定对象吃一颗水果，手指轻轻碰到他的嘴唇",
-"从背后抱住指定对象，双手扣在他腰前保持三十秒",
-"坐到指定对象大腿上，帮他按摩肩颈一分钟",
-"贴身拥抱指定对象，轻拍他的后背，在他耳边说一句晚安",
-"用手指从指定对象耳垂滑到下巴，轻轻抬起他的下巴对视",
-"亲指定对象的鼻尖一下",
-"让指定对象靠进你怀里，你环抱着他一分钟",
-"轻捏指定对象的腰侧一下，看他的反应",
-"帮指定对象摘下手表或手链，手指擦过他的手腕，只摘他自愿摘的那件",
-"贴身站在指定对象面前，双手搭他肩上，慢慢靠近到能听见彼此呼吸时停住",
-"侧坐在指定对象大腿上，手臂环住他的脖子十秒",
-"蒙上眼睛，靠闻指定对象身上的味道猜他是谁，猜错亲他脸颊一下",
-"双手捧住指定对象的脸，亲他的额头",
-"拉指定对象的手放在你心口，让他感受你的心跳十秒",
-"帮指定对象按摩手掌和手指，最后亲他的手背",
-"和指定对象额头贴额头，手扶在他的后颈上十秒",
-"把一条腿搭在指定对象腿上十秒，看着他说话",
-"用手指轻轻刮指定对象的掌心，看着他的反应",
-"亲指定对象耳后的位置，停留三秒",
-"和指定对象贴身站着，你的手放在他后腰，他的手放在你肩上，保持二十秒",
-"让指定对象三选一：亲下颌线、吻手心、扶腰贴近，他选哪个你做哪个"
-];
-var PUNISH_XHOT=[
-"和指定对象舌吻十秒",
-"在指定对象脖子或锁骨上种一颗草莓，位置由对方选",
-"脱掉自己一件衣服，到内衣为止停，自愿选脱哪件",
-"摸指定对象的胸或臀十秒，部位由对方选",
-"坐到指定对象大腿上，贴身扭腰十秒",
-"嘴对嘴喂指定对象一口饮料",
-"蒙上眼睛摸指定对象的身体猜部位，猜错再摸一次，范围由对方划定",
-"咬指定对象的锁骨、耳垂或下唇，留一个轻印，位置由对方选",
-"贴着指定对象的耳朵模仿喘息声十秒",
-"说出自己一个性幻想，指定对象可以指定你讲细一点",
-"选一位同意的人进小房间独处五分钟，出来不许问发生了什么",
-"用脚蹭指定对象的小腿十秒",
-"解开指定对象两颗外衣扣子，手贴在他胸口感受心跳",
-"贴身和指定对象热舞一分钟，手放在对方臀上",
-"亲指定对象的大腿，位置由对方选",
-"和指定对象交换一件外层衣物，穿到游戏结束",
-"在指定对象耳边说一句最露骨的情话",
-"坐到指定对象大腿上正对着他贴身拥抱，嘴唇停在他耳边说一句想对他做的事",
-"亲吻指定对象的脖子一路到锁骨，停留五秒",
-"摸指定对象的大腿十秒，手不许乱动，位置由对方选",
-"蒙眼让指定对象亲你的脸、脖子或手背，猜他亲在哪",
-"脱掉自己一件外套或上衣给指定对象穿上，再亲他一下，到内衣为止停",
-"和指定对象贴身慢舞一分钟，额头相抵，手放在对方腰臀上",
-"咬指定对象一根手指，慢慢松口，全程看着他",
-"贴在指定对象胸口听心跳三十秒，数出来",
-"让指定对象三选一：舌吻、种草莓、坐大腿扭腰，他选哪个你做哪个",
-"亲指定对象的腰侧，停留三秒",
-"背对着坐到指定对象大腿上，靠进他怀里十秒",
-"用嘴唇从指定对象耳垂慢慢滑到脖子边停住",
-"说出最想和指定对象尝试的亲密事，对方可以当场决定做不做",
-"用舌尖轻舔指定对象的耳垂，再慢慢亲到他的脖子边停住",
-"亲指定对象的胸口，停留三秒",
-"亲指定对象的后颈，停留三秒",
-"用嘴唇沿着指定对象的下颌线慢慢滑到耳垂",
-"脱掉鞋袜，把脚搭在指定对象腿上让他帮你按摩脚一分钟",
-"手从指定对象腰侧慢慢滑到臀部停住",
-"轻咬指定对象的肩膀，留一个轻印",
-"蒙上眼睛，让指定对象牵着你的手放到他选定的位置，范围由他定",
-"和指定对象约定一个只属于今晚的亲密暗号，说出暗号的人要亲对方一下",
-"让指定对象决定接下来十秒亲你哪里，脸、脖子、手背或锁骨，你不许躲",
-"壁咚指定对象后和他舌吻十秒",
-"用手指勾住指定对象的衣领把他拉近，亲他的脖子",
-"让指定对象说一个他的亲密幻想，你复述一遍并告诉他你愿不愿意尝试",
-"当面邀请指定对象散场后单独待一会儿，他可以拒绝，拒绝不许生气",
-"用命令的语气在指定对象耳边说一句让他心跳加速的话",
-"亲指定对象的耳后并在那里种一颗草莓",
-"抱起指定对象贴身转一圈，放下后亲他的脖子",
-"坐到指定对象大腿上双手环住他的脖子，嘴唇贴在他耳边说一句想对他做的事",
-"用手掌慢慢摸过指定对象的背脊线",
-"亲指定对象的小腹，停留三秒",
-"用脚趾轻轻勾住指定对象的脚踝十秒",
-"让指定对象亲手解开你一颗外衣扣子，再亲你的锁骨",
-"背对着坐到指定对象大腿上靠进他怀里，他的手扶在你大腿上十秒",
-"亲指定对象的手指，一根一根慢慢亲",
-"用脚背蹭指定对象的小腿，一路蹭到膝盖",
-"蒙上眼睛品尝指定对象喂你的食物，猜错就和他舌吻十秒",
-"说出你最想在指定对象身上留印记的位置，他同意你就种一颗草莓",
-"和指定对象约定一个今晚有效的亲密惩罚，谁输下一轮谁执行，双方都可以改或拒绝",
-"站着贴身抱住指定对象，双手放在他臀上十秒",
-"让指定对象三选一：坐大腿舌吻、亲小腹、蒙眼猜亲吻位置，他选哪个你做哪个"
-];
+var PUNISH_ADULT=[];
+var PUNISH_HOT=[];
+var PUNISH_XHOT=[];
 
 /* 喝酒版：只有喝的量，没有文字任务。glasses 是每杯的满杯比例，图形照着画 */
 var PUNISH_DRINK=[
@@ -1619,7 +1485,9 @@ var punishDecks={normal:[],soft:[],hot:[],xhot:[],drink:[]};
 function punishPool(key){return key==="drink"?PUNISH_DRINK:key==="xhot"?PUNISH_XHOT:key==="hot"?PUNISH_HOT:key==="soft"?PUNISH_ADULT:PUNISH_NORMAL}
 function tierName(t){return t==="xhot"?"极辣":t==="hot"?"火辣":"暧昧"}
 function drawPunishText(key){
-  if(!key)key=state.mode==="adult"?state.adultTier:state.mode;
+  if(!key)key=effMode()==="adult"?state.adultTier:effMode();
+  if((key==="soft"||key==="hot"||key==="xhot")&&!canAdult())key="normal";
+  if(key==="drink"&&cleanMode)key="normal";
   var pool=punishPool(key);
   if(!punishDecks[key].length)punishDecks[key]=shuffle(pool.map(function(_,i){return i}));
   return pool[punishDecks[key].pop()];
@@ -1636,7 +1504,9 @@ overlay.addEventListener("click",function(e){if(e.target===overlay&&!overlay.dat
 function showPunish(playerIdx,opts){
   if(!state.players[playerIdx])return; /* 改人数后旧轮次的受罚者已不在名单，不弹不崩 */
   opts=opts||{};
-  if(!opts._tier)opts._tier=state.mode==="adult"?state.adultTier:state.mode;
+  if(!opts._tier)opts._tier=effMode()==="adult"?state.adultTier:effMode();
+  if((opts._tier==="soft"||opts._tier==="hot"||opts._tier==="xhot")&&!canAdult())opts._tier="normal";
+  if(opts._tier==="drink"&&cleanMode)opts._tier="normal";
   var drawn=drawPunishText(opts._tier);
   var isDrink=opts._tier==="drink";
   var text=isDrink?drawn.text:drawn;
@@ -1692,11 +1562,30 @@ function showPunish(playerIdx,opts){
   };
 }
 /* ================= 模式切换 ================= */
+var LOCK_SVG='<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>';
+var UNLOCK_SVG='<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 7.8-1.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+function paintLockBar(){
+  $("#adultLockRow").style.display=cleanMode?"none":"";
+  var pill=$("#adultLockPill"),sub=$("#adultLockSub"),btn=$("#adultLockBtn");
+  if(adultUnlocked){
+    pill.textContent="已解锁";pill.classList.add("on");
+    sub.textContent="已解锁"+(adultExpiry?" · 到期 "+adultExpiry:"")+"，点右上角「成人版」选档";
+    btn.textContent="更换激活码";btn.className="btn small ghost";
+  }else{
+    pill.textContent="未激活";pill.classList.remove("on");
+    sub.textContent="暧昧 / 火辣 / 极辣三档需激活后开启";
+    btn.textContent="激活解锁";btn.className="btn small pink";
+  }
+}
 function renderMode(){
-  var adult=state.mode==="adult",drink=state.mode==="drink";
-  $("#modeNormalBtn").className=state.mode==="normal"?"on-normal":"";
-  $("#modeDrinkBtn").className=drink?"on-drink":"";
-  $("#modeAdultBtn").className=adult?"on-adult":"";
+  var em=effMode();
+  var adult=em==="adult",drink=em==="drink";
+  $("#modeNormalBtn").className=em==="normal"?"on-normal":"";
+  $("#modeDrinkBtn").className=(drink?"on-drink":"")+(cleanMode?" hide-mode":"");
+  $("#modeAdultBtn").className=(adult?"on-adult":"")+(cleanMode?" hide-mode":"");
+  $("#adultLockIco").innerHTML=adultUnlocked?UNLOCK_SVG:LOCK_SVG;
+  $("#modeAdultBtn").setAttribute("aria-label",adultUnlocked?"成人版（已解锁）":"成人版（需激活）");
+  paintLockBar();
   $$("[data-mode-badge]").forEach(function(b){
     b.textContent=adult?("惩罚：成人版·"+tierName(state.adultTier)):drink?"惩罚：喝酒版":"惩罚：正常版";
     b.classList.toggle("adult",adult);
@@ -1706,18 +1595,23 @@ function renderMode(){
   banner.classList.toggle("adult",adult);
   banner.classList.toggle("drink",drink);
   banner.innerHTML=adult
-    ?"<b>当前惩罚：成人版 · "+tierName(state.adultTier)+"档</b>　仅限成年且全员自愿；涉及接触先征得对方同意，任何人可换一条或跳过。点右上角「成人版」可换档，「正常版」随时切回。"
+    ?"<b>当前惩罚：成人版 · "+tierName(state.adultTier)+"档</b>　已解锁"+(adultExpiry?" · 到期 "+adultExpiry:"")+"。仅限成年且全员自愿；涉及接触先征得对方同意，任何人可换一条或跳过。点右上角「成人版」可换档，「正常版」随时切回。"
     :drink
     ?"<b>当前惩罚：喝酒版</b>　输了只抽喝的量：小半杯、半杯、一杯、分三次小口喝完，弹窗里有酒杯图照着喝。<b>量力而行，酒一律可用饮料或水代替</b>，未成年和要开车的人请用饮料；喝不下可换一条或跳过。点右上角随时切回「正常版」。"
-    :"<b>当前惩罚：正常版</b>　搞笑不伤人，全家都能玩。只想喝酒定输赢，点右上角切「喝酒版」；想玩亲密向，切到「成人版」。";
+    :cleanMode
+    ?"<b>当前惩罚：正常版</b>　搞笑不伤人，全家都能玩。"
+    :adultUnlocked
+    ?"<b>当前惩罚：正常版</b>　搞笑不伤人，全家都能玩。成人档已解锁"+(adultExpiry?" · 到期 "+adultExpiry:"")+"，点右上角「成人版」选档；只想喝酒定输赢，切「喝酒版」。"
+    :"<b>当前惩罚：正常版</b>　搞笑不伤人，全家都能玩。只想喝酒定输赢，点右上角切「喝酒版」；想玩亲密向，点「成人版」激活后开启。";
   try{renderTod()}catch(e){}
 }
 $("#modeNormalBtn").onclick=function(){
-  if(state.mode==="normal")return;
+  if(effMode()==="normal")return;
   state.mode="normal";save();renderMode();toast("已切回正常版惩罚");
 };
 $("#modeDrinkBtn").onclick=function(){
-  if(state.mode==="drink"){toast("已经是喝酒版：输了只抽喝的量");return}
+  if(cleanMode)return;
+  if(effMode()==="drink"){toast("已经是喝酒版：输了只抽喝的量");return}
   openDrinkSheet();
 };
 function openDrinkSheet(){
@@ -1753,12 +1647,117 @@ function openDrinkSheet(){
   };
   $("#drinkNo").onclick=closeSheet;
 }
-$("#modeAdultBtn").onclick=function(){openAdultSheet()};
+$("#modeAdultBtn").onclick=function(){
+  if(cleanMode)return;
+  if(!adultUnlocked){openLockSheet();return}
+  openAdultSheet();
+};
+$("#adultLockBtn").onclick=function(){openLockSheet()};
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e});
+$("#pwaBtn").onclick=async function(){
+  if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
+  var ua=navigator.userAgent||"";
+  var tip=/iPhone|iPad|iPod/.test(ua)
+    ?"在 Safari 里点底部「分享」按钮，再选「添加到主屏幕」，桌面就会有聚会游戏图标。"
+    :/MicroMessenger/.test(ua)
+    ?"微信里不能直接添加：点右上角「…」选「在浏览器打开」，再用浏览器菜单「添加到主屏幕」。"
+    :"用浏览器菜单里的「添加到主屏幕 / 安装应用」，桌面就会有聚会游戏图标。";
+  openSheet('<h3>添加到主屏幕</h3><p class="sub">'+tip+'</p><div class="sheet-btns"><button class="btn pink" id="pwaOk">知道了</button></div>');
+  $("#pwaOk").onclick=closeSheet;
+};
+if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone){
+  var _pr=$("#pwaRow");if(_pr)_pr.style.display="none";
+}
+function lockAdult(){
+  adultUnlocked=false;adultExpiry="";adultToken="";clearAdult();
+  storeSet(UNLOCK_KEY,"");
+  try{if(storageOK)localStorage.removeItem(UNLOCK_KEY)}catch(e){}
+  if(state.mode==="adult")state.mode="normal";
+  save();renderMode();closeSheet();
+  toast("成人档已锁定，回到未激活状态");
+}
+function openLockSheet(){
+  var ageOk=adultUnlocked; /* 已解锁换码时年龄已确认过 */
+  var changing=adultUnlocked;
+  openSheet(
+    '<h3>'+(changing?"更换激活码":"成人档需激活")+'</h3>'+
+    '<p class="sub">'+(changing
+      ?"输入新激活码（续费/升级都走这里），<b>换成功才替换</b>，输错原激活不受影响。激活码只需填一次，本机记住。"
+      :"暧昧、火辣、极辣三档惩罚和成人向真心话大冒险，<b>激活后才能开启</b>。未激活时只有正常版（和喝酒版），任何游戏都抽不到成人内容。激活码只需填一次，本机记住。")+'</p>'+
+    '<div class="confirm-list">'+
+      '<button class="confirm-item pink" id="ageCheck"><span class="box"></span>我已满 18 岁，在场所有人均已成年且全员自愿</button>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px;align-items:stretch">'+
+      '<input class="code-input" id="codeInput" style="flex:1;margin-top:12px" type="text" placeholder="输入激活码" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="激活码">'+
+      '<button class="btn ghost" id="pasteBtn" style="margin-top:12px;flex:none">粘贴</button>'+
+    '</div>'+
+    '<div class="lock-err" id="lockErr"></div>'+
+    '<div class="sheet-btns">'+
+      '<button class="btn pink" id="unlockYes" disabled>'+(changing?"换成这个码":"解锁成人档")+'</button>'+
+      (changing?'<button class="btn ghost" id="lockOff">锁定退出</button>':"")+
+      '<button class="btn ghost" id="unlockNo">取消</button>'+
+    '</div>'
+  );
+  function paint(){
+    $("#ageCheck").classList.toggle("on",ageOk);
+    $("#ageCheck").querySelector(".box").textContent=ageOk?"✓":"";
+    $("#unlockYes").disabled=!(ageOk&&$("#codeInput").value.trim().length>0);
+  }
+  function showErr(msg){
+    $("#codeInput").classList.add("err");
+    $("#lockErr").textContent=msg;
+    $("#lockErr").classList.add("show");
+    vibrate(60);
+  }
+  $("#ageCheck").onclick=function(){ageOk=!ageOk;paint()};
+  $("#codeInput").addEventListener("input",function(){
+    $("#codeInput").classList.remove("err");
+    $("#lockErr").classList.remove("show");
+    paint();
+  });
+  $("#codeInput").addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!$("#unlockYes").disabled)$("#unlockYes").click();
+  });
+  $("#pasteBtn").onclick=async function(){
+    try{
+      var t=await navigator.clipboard.readText();
+      if(t){$("#codeInput").value=t.trim();$("#codeInput").dispatchEvent(new Event("input"))}
+    }catch(e){toast("粘贴不了，长按输入框手动粘贴")}
+  };
+  $("#unlockYes").onclick=async function(){
+    var code=$("#codeInput").value.trim().toUpperCase();
+    if(!ageOk){showErr("请先确认已满 18 岁。");return}
+    var btn=$("#unlockYes");btn.disabled=true;btn.textContent="验证中…";
+    try{
+      var r=await apiPost("/party-api/activate",{code:code,deviceId:deviceId(),ageConfirmed:true});
+      if(!r.json||!r.json.ok){
+        btn.disabled=false;btn.textContent=changing?"换成这个码":"解锁成人档";
+        showErr((r.json&&r.json.error)||"激活失败，请核对激活码后再试。");
+        return;
+      }
+      adultToken=r.json.token;
+      storeSet(UNLOCK_KEY,adultToken);
+      var ok=await loadAdult();
+      renderMode();closeSheet();
+      if(ok){toast("成人档已解锁 · 到期 "+adultExpiry);openAdultSheet()}
+      else toast("已激活，但成人内容加载失败，检查网络后重开试试");
+    }catch(e){
+      btn.disabled=false;btn.textContent=changing?"换成这个码":"解锁成人档";
+      showErr("网络连不上，检查网络后再试。");
+    }
+  };
+  if(changing)$("#lockOff").onclick=lockAdult;
+  $("#unlockNo").onclick=closeSheet;
+  paint();
+}
 function openAdultSheet(){
-  var already=state.mode==="adult";
+  if(!canAdult()){openLockSheet();return}
+  var already=effMode()==="adult";
   var tier=already?state.adultTier:"soft";
   openSheet(
     '<h3>'+(already?"成人版换一档":"切换到成人版惩罚？")+'</h3>'+
+    '<p class="sub">已解锁'+(adultExpiry?" · 到期 "+adultExpiry:"")+'</p>'+
     '<p class="sub">成人版分三档，选一档再确认：</p>'+
     '<div class="tier-pick">'+
       '<button data-tier="soft"><b>暧昧档</b><span>对视、耳边情话、拥抱、交杯，暧昧但克制</span></button>'+
@@ -1766,10 +1765,11 @@ function openAdultSheet(){
       '<button data-tier="xhot"><b>极辣档</b><span>舌吻、种草莓、脱一件，成人聚会上限尺度</span></button>'+
     '</div>'+
     '<p class="sub"><b>适龄提示：成人版仅限 18 岁以上、全员自愿时启用。</b>启用前请确认在场所有人都已满 18 岁并且全员自愿；涉及身体接触的条目，必须先得到对方明确同意才能做，对方不同意可降一档。任何人随时可以跳过或换一条，不需要理由。<br><br>'+
-    '分享链接不携带成人版状态：每次打开或刷新链接都默认正常版，成人版只在本次打开期间、由你手动确认后开启，关掉或刷新就回到正常版。</p>'+
+    '每次打开仍默认正常版，需手动切到成人版；解锁状态会保留到到期，点「锁定退出」后需重新激活。</p>'+
     '<div class="sheet-btns">'+
       '<button class="btn pink" id="adultYes"></button>'+
-      '<button class="btn ghost" id="adultNo">'+(already?"不换了":state.mode==="drink"?"保持喝酒版":"还是正常版")+'</button>'+
+      '<button class="btn ghost" id="adultNo">'+(already?"不换了":effMode()==="drink"?"保持喝酒版":"还是正常版")+'</button>'+
+      '<button class="btn ghost" id="adultLock">锁定 / 退出成人档</button>'+
     '</div>'
   );
   function paint(){
@@ -1783,6 +1783,7 @@ function openAdultSheet(){
     toast("成人版惩罚已启用："+tierName(tier)+"档");
   };
   $("#adultNo").onclick=closeSheet;
+  $("#adultLock").onclick=lockAdult;
 }
 
 /* ================= 导航 ================= */
@@ -1790,7 +1791,7 @@ var currentView="home";
 var homeScrollY=0; /* 离开首页时的滚动位置，返回时恢复，不强制回顶 */
 var scrollMain=$("#scrollMain"); /* 顶底栏固定，滚动只发生在中间内容区 */
 if("scrollRestoration" in history)history.scrollRestoration="manual";
-var VIEW_TITLES={home:"聚会游戏合集",xj:"小姐牌",croc:"鳄鱼牙齿",mine:"扫雷",poker:"梦幻炸金花",wd:"谁是卧底",bomb:"数字炸弹",dice:"吹牛骰盅",tod:"真心话大冒险"};
+var VIEW_TITLES={home:"灵狐派对",xj:"小姐牌",croc:"鳄鱼牙齿",mine:"扫雷",poker:"梦幻炸金花",wd:"谁是卧底",bomb:"数字炸弹",dice:"吹牛骰盅",tod:"真心话大冒险"};
 function go(view,fromHistory){
   if(view===currentView)return; /* 已在当前页点导航不滚动 */
   if(currentView==="home")homeScrollY=scrollMain.scrollTop||0;
@@ -2031,7 +2032,7 @@ function openFeedback(){
   $("#fbCopy").onclick=function(){
     var v=$("#fbText").value.trim();
     if(!v){toast("先写点内容再复制");return}
-    var text="【聚会游戏合集 · 意见反馈】\n"+v;
+    var text="【灵狐派对 · 意见反馈】\n"+v;
     function done(){toast("已复制，粘贴发送即可");closeSheet()}
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done,function(){fallback()});
@@ -2062,7 +2063,7 @@ function copyTextFallback(text,okMsg){
 }
 $("#shareBtn").onclick=function(){
   var url="https://game.jinzhao.xyz/";
-  var text="聚会游戏合集：小姐牌、鳄鱼牙齿、扫雷、炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险，点开就能玩";
+  var text="灵狐派对：小姐牌、鳄鱼牙齿、扫雷、炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险，点开就能玩";
   var inWeChat=/MicroMessenger/i.test(navigator.userAgent||"");
   if(inWeChat){
     /* 微信内系统分享常不可用：先复制链接并明确提示，也可点右上角菜单转发 */
@@ -2072,7 +2073,7 @@ $("#shareBtn").onclick=function(){
   if(navigator.share){
     toast("正在打开分享…");
     try{
-      var pr=navigator.share({title:"聚会游戏合集",text:text,url:url});
+      var pr=navigator.share({title:"灵狐派对",text:text,url:url});
       if(pr&&pr.then)pr.then(function(){toast("分享完成")},function(err){
         if(err&&err.name==="AbortError"){toast("已取消分享");return}
         copyTextFallback(url,"链接已复制，发给朋友就能玩");
@@ -2128,7 +2129,7 @@ function openRules(key){
 }
 $$("[data-rules]").forEach(function(b){b.onclick=function(){openRules(b.dataset.rules)}});
 $("#aboutBtn").onclick=function(){
-  openSheet('<h3>关于聚会游戏合集</h3><div class="rules-body">'+
+  openSheet('<h3>关于灵狐派对</h3><div class="rules-body">'+
     '<p>八款聚会游戏：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险，共用一套惩罚系统。底部导航有首页和八款游戏共九个入口，点哪个进哪个。</p>'+
      '<h4>惩罚版本</h4><p><b>正常版</b>搞笑不伤人；<b>喝酒版</b>只有喝的量，首次启用需确认已成年、不驾车、全员自愿；量力而行、可用饮料或水代替，陪喝只邀请自愿者，不勉强；<b>成人版</b>分暧昧、火辣、极辣三档，<b>仅限 18 岁以上、全员自愿</b>时启用。涉及身体接触的条目必须先得到对方明确同意，任何人随时可跳过或换一条，不需要理由。右上角随时切换，各游戏页都能看到当前版本。</p>'+
     '<p>分享链接不携带成人版状态：每次打开或刷新链接都默认正常版，成人版和喝酒版都只在本次打开期间、手动确认后才开启，关掉或刷新就回到正常版。</p>'+
@@ -3416,42 +3417,17 @@ var TOD_DARE=[
 "选一个合适的联系人发一句「想你了」","用最夸张的语气把这条大冒险大声朗读一遍",
 "和右边的人石头剪刀布三局两胜，输的人做 5 个深蹲","给今晚的赢家端一杯饮料并鞠躬说「大佬请用」","模仿一种职业表演 30 秒让大家猜",
 "讲一个冷笑话，没人笑就再讲一个","学企鹅走路绕场一圈"];
-var TOD_TRUTH_ADULT=[
-"你最心动的一次接吻是什么感觉？只讲感觉不讲是谁","你对在场谁有过好感？可以只说有没有","你最想和在场谁单独待一晚？说原因",
-"你理想中的约会夜晚是什么样？","你最受不了对方做哪个小动作？会让你瞬间心动的那种","你第一次心动是什么时候？因为什么？",
-"你觉得自己最性感的部位是哪里？","你最想听对方在耳边对你说什么？","你谈恋爱时最黏人的表现是什么？",
-"你有没有做过关于在场某个人的梦？梦见了什么？","你最喜欢被怎么抱？","你对一见钟情信不信？经历过吗？",
-"你最撩人的一次经历是什么？","如果今晚只能选一个人陪你看日出，你选谁？","你最想尝试但一直没试的浪漫小事是什么？",
-"你吃醋时是什么样子？","你觉得在场谁的声音最好听？","你最难忘的一次拥抱是什么时候？",
-"你喜欢主动还是被动？说说为什么","你最想收到什么样的小惊喜？","你对在场谁的第一印象是「有魅力」？",
-"你说过最肉麻的一句情话是什么？","你最怕在喜欢的人面前出什么糗？","你理想型是什么样？对照在场的人说说谁最接近",
-"你最近一次心跳加速是因为谁或什么事？","你最喜欢对方身上的什么味道？","你愿意为喜欢的人做过最傻的事是什么？",
-"你觉得牵手、拥抱、亲吻哪个最让你心动？","你有没有偷偷保存过谁的照片？","你最想和喜欢的人一起去哪里旅行？做什么？",
-"你对「暧昧期」最享受的是什么？","如果可以对在场一个人说一句真心话，你想对谁说什么？"];
-var TOD_DARE_ADULT=[
-"和你选的指定对象对视 10 秒，先笑的再来一轮","在指定对象耳边说一句你最撩的话",
-"牵指定对象的手一分钟","拥抱指定对象 10 秒","和指定对象交杯喝一口",
-"亲指定对象的脸颊一下","给指定对象按摩肩膀 1 分钟",
-"在指定对象耳边轻轻吹一口气","用你最性感的声音念一句广告词","对指定对象做一个飞吻，再眨一下眼",
-"和指定对象贴脸自拍一张","用电影里撩人的眼神看指定对象 10 秒","在指定对象耳边从 1 数到 10，声音越来越轻",
-"和指定对象鼻尖碰鼻尖 5 秒","用手指在指定对象手心写一个字，让他猜",
-"和指定对象靠着肩坐一分钟","对指定对象跳 10 秒慢舞，可以保持距离",
-"和指定对象额头贴额头 10 秒","用嘴唇轻碰指定对象的手背一下",
-"用最撩人的语气，叫指定对象的名字三遍","用气声把这条大冒险慢慢朗读一遍，读给指定对象听","对指定对象抛三次媚眼，一次比一次夸张",
-"和指定对象背靠背坐 30 秒","对指定对象撒娇求原谅，直到他说「原谅你了」为止","帮指定对象整理衣领和头发，动作要慢",
-"和指定对象一起比心拍照一张","让指定对象喂你喝一口，你不许用手",
-"贴着指定对象的耳朵说一句情话","解开自己一颗纽扣，或脱一件外衣 / 配饰",
-"摆一个性感姿势拍照留念","和指定对象十指相扣 30 秒",
-"说一句你最想听对方对你说的话，要看着他说"];
+var TOD_TRUTH_ADULT=[];
+var TOD_DARE_ADULT=[];
 var tod={phase:"idle",who:-1,type:"",question:null,rolling:false,decks:{},qMode:"normal"};
 function todPool(type){
-  if(type==="truth")return state.mode==="adult"?TOD_TRUTH_ADULT:TOD_TRUTH;
-  if(state.mode==="adult")return TOD_DARE_ADULT;
+  if(type==="truth")return effMode()==="adult"?TOD_TRUTH_ADULT:TOD_TRUTH;
+  if(effMode()==="adult")return TOD_DARE_ADULT;
   return TOD_DARE;
 }
 function todDrawQuestion(type){
-  if(state.mode==="drink"&&type==="dare")return drawPunishText("drink");
-  var key=type+"-"+state.mode,pool=todPool(type);
+  if(effMode()==="drink"&&type==="dare")return drawPunishText("drink");
+  var key=type+"-"+effMode(),pool=todPool(type);
   if(!tod.decks[key]||!tod.decks[key].length)tod.decks[key]=shuffle(pool.map(function(_,i){return i}));
   return pool[tod.decks[key].pop()];
 }
@@ -3460,8 +3436,8 @@ function renderTod(){
   syncPlayerBars();
   var main=$("#todMain"),st=$("#todStatus");
   if(!main)return;
-  var modeNote=state.mode==="adult"?"成人向题库 · 暧昧尺度，同意才做，可换可跳"
-    :state.mode==="drink"?"大冒险改为喝的量 · 可用饮料代替":"正常向题库 · 全家能玩";
+  var modeNote=effMode()==="adult"?"成人向题库 · 暧昧尺度，同意才做，可换可跳"
+    :effMode()==="drink"?"大冒险改为喝的量 · 可用饮料代替":"正常向题库 · 全家能玩";
   st.innerHTML='<span class="stat hl">'+modeNote+'</span>';
   if(tod.phase==="idle"||tod.phase==="rolling"){
     main.innerHTML='<div class="big-stage"><div class="tod-wheel'+(tod.rolling?" spinning":"")+'" id="todWheel">'+
@@ -3495,14 +3471,14 @@ function renderTod(){
       '<div class="action-row"><button class="btn pink" id="todTruth" style="font-size:17px;padding:14px 30px">真心话</button>'+
       '<button class="btn" id="todDare" style="font-size:17px;padding:14px 30px">大冒险</button></div>'+
       '<div class="action-row"><button class="btn ghost" id="todRepick">换个人</button></div></div>';
-    $("#todTruth").onclick=function(){tod.type="truth";tod.qMode=state.mode;tod.question=todDrawQuestion("truth");tod.phase="question";renderTod()};
-    $("#todDare").onclick=function(){tod.type="dare";tod.qMode=state.mode;tod.question=todDrawQuestion("dare");tod.phase="question";renderTod()};
+    $("#todTruth").onclick=function(){tod.type="truth";tod.qMode=effMode();tod.question=todDrawQuestion("truth");tod.phase="question";renderTod()};
+    $("#todDare").onclick=function(){tod.type="dare";tod.qMode=effMode();tod.question=todDrawQuestion("dare");tod.phase="question";renderTod()};
     $("#todRepick").onclick=todReset;
     return;
   }
   if(tod.phase==="question"){
-    if(tod.qMode!==state.mode){tod.qMode=state.mode;tod.question=todDrawQuestion(tod.type)}
-    var isDrinkDare=state.mode==="drink"&&tod.type==="dare";
+    if(tod.qMode!==effMode()){tod.qMode=effMode();tod.question=todDrawQuestion(tod.type)}
+    var isDrinkDare=effMode()==="drink"&&tod.type==="dare";
     var qHtml;
     if(isDrinkDare){
       var d=tod.question;
@@ -3514,7 +3490,7 @@ function renderTod(){
     }
     main.innerHTML='<div class="big-stage"><div class="stage-cap">'+esc(pname(tod.who))+' 的'+(tod.type==="truth"?"真心话":"大冒险")+'</div>'+
       '<div class="q-card"><div class="q-type">'+(tod.type==="truth"?"真 心 话":"大 冒 险")+'</div>'+qHtml+'</div>'+
-      (state.mode==="adult"?'<p class="hint">涉及接触先征得对方同意；不愿意可以换一条或拒绝受罚，任何人都可以跳过。</p>':"")+
+      (effMode()==="adult"?'<p class="hint">涉及接触先征得对方同意；不愿意可以换一条或拒绝受罚，任何人都可以跳过。</p>':"")+
       '<div class="action-row"><button class="btn green" id="todDone">完成了 · 下一位</button>'+
       '<button class="btn ghost" id="todSwap">换一条</button>'+
       '<button class="btn danger" id="todRefuse">'+(tod.type==="truth"?"拒绝回答":"做不到")+' · 抽惩罚</button></div></div>';
@@ -3539,6 +3515,12 @@ renderWd();
 renderDice();
 renderTod();
 go("home");
+</script>
+
+<script>
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
+}
 </script>
 </body>
 </html>
