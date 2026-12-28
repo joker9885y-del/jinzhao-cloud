@@ -7,25 +7,25 @@
       "name": "今朝影视",
       "bundleIdentifier": "com.kit.movieplayer",
       "developerName": "Kit",
-      "version": "1.4.1",
-      "versionDate": "2026-12-28 09:28",
-      "versionDescription": "巨量影视替教父、溢出修、小分类真切换、成人带日期、黄果封面点哪进哪、全部十倍翻页、全屏铺满细进度、MissAV/4K软件内播",
-      "downloadURL": "http://39.97.44.244/movie-player-v1.4.1.ipa",
+      "version": "1.5.2",
+      "versionDate": "2026-12-28 12:47",
+      "versionDescription": "金边框配色还原原型、海报14张顺滑不方正、成人不上海报标需梯子、全屏无黑边、头像无白边、删独播库豆花、底栏小巧",
+      "downloadURL": "http://39.97.44.244/movie-player-v1.5.2.ipa",
       "localizedDescription": "今朝影视",
       "iconURL": "",
-      "size": 1299108
+      "size": 1341805
     },
     {
       "name": "助眠",
       "bundleIdentifier": "com.kit.sleepcrosstalk",
       "developerName": "Kit",
-      "version": "1.2.2",
-      "versionDate": "2026-12-28 05:52",
-      "versionDescription": "主页填满、播放页美化、拖进度不跳、关定时有声、底部固定、英语新概念353节连播、更新反馈进设置",
-      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v1.2.2.ipa",
+      "version": "1.2.3",
+      "versionDate": "2026-12-28 10:04",
+      "versionDescription": "拖进度不跳、喇叭系统音量同步、睡眠记录垃圾桶删除、署名、去日期和音量提示",
+      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v1.2.3.ipa",
       "localizedDescription": "助眠：相声评书白噪音冥想等十类，睡眠检测睡着自动停。",
       "iconURL": "",
-      "size": 778204
+      "size": 938463
     },
     {
       "name": "灵狐分流",
