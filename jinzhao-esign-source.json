@@ -1,30 +1,43 @@
 {
   "name": "今朝软件源",
   "identifier": "com.kit.source",
-  "sourceURL": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/jinzhao-esign-source.json",
+  "sourceURL": "http://39.97.44.244/jinzhao-esign-source.json",
   "apps": [
     {
       "name": "今朝影视",
       "bundleIdentifier": "com.kit.movieplayer",
       "developerName": "Kit",
-      "version": "1.1.5",
-      "versionDate": "2026-12-27",
-      "versionDescription": "退出播放恢复竖屏；标题清洗；大图顶栏；教父解析修复；豆花线路；分类翻页；广告预告过滤；Jable兜底；继续观看缩小；观看历史上移。",
-      "downloadURL": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/movie-player-v1.1.5.ipa",
+      "version": "1.4.1",
+      "versionDate": "2026-12-28 09:28",
+      "versionDescription": "巨量影视替教父、溢出修、小分类真切换、成人带日期、黄果封面点哪进哪、全部十倍翻页、全屏铺满细进度、MissAV/4K软件内播",
+      "downloadURL": "http://39.97.44.244/movie-player-v1.4.1.ipa",
       "localizedDescription": "今朝影视",
       "iconURL": "",
-      "size": 1165095
+      "size": 1299108
     },
     {
       "name": "助眠",
       "bundleIdentifier": "com.kit.sleepcrosstalk",
       "developerName": "Kit",
-      "version": "1.2.0",
-      "versionDate": "2026-12-27",
-      "versionDescription": "十类节目，英语历史扩充，美化，秒放，定时检测，冥想页。",
-      "downloadURL": "https://cdn.jsdmirror.com/gh/joker9885y-del/jinzhao-cloud@main/sleep-crosstalk-v1.2.0.ipa",
+      "version": "1.2.2",
+      "versionDate": "2026-12-28 05:52",
+      "versionDescription": "主页填满、播放页美化、拖进度不跳、关定时有声、底部固定、英语新概念353节连播、更新反馈进设置",
+      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v1.2.2.ipa",
       "localizedDescription": "助眠：相声评书白噪音冥想等十类，睡眠检测睡着自动停。",
-      "size": 581925
+      "iconURL": "",
+      "size": 778204
+    },
+    {
+      "name": "灵狐分流",
+      "bundleIdentifier": "com.kit.linghufenliu",
+      "developerName": "Kit",
+      "version": "1.0.3",
+      "versionDate": "2026-12-28 07:24",
+      "versionDescription": "修复小火箭跳转导入。",
+      "downloadURL": "http://39.97.44.244/linghu-fenliu-v1.0.3.ipa",
+      "localizedDescription": "灵狐分流：白名单分流配置生成器，配套小火箭等主流客户端。",
+      "iconURL": "http://39.97.44.244/linghu-icon-1024.png",
+      "size": 6292385
     }
   ],
   "news": []
