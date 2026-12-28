@@ -101,6 +101,23 @@ export default {
         return json({ ok: true, expiresAt: rec.expiresAt || 0, content: JSON.parse(contentRaw) });
       }
 
+
+      if (path === "/party-api/feedback" && request.method === "POST") {
+        const text = String(body.text || "").trim().slice(0, 1000);
+        if (!text) return json({ ok: false, error: "反馈内容不能为空" }, 400);
+        const ip = request.headers.get("cf-connecting-ip") || "unknown";
+        const rlKey = "fb:" + ip;
+        const n = Number((await kv.get(rlKey)) || 0);
+        if (n >= 10) return json({ ok: false, error: "提交太频繁，请稍后再试" }, 429);
+        await kv.put(rlKey, String(n + 1), { expirationTtl: 3600 });
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        await kv.put("feedback:" + id, JSON.stringify({
+          text, contact: String(body.contact || "").trim().slice(0, 100),
+          at: Date.now(), ua: String(request.headers.get("user-agent") || "").slice(0, 120),
+        }));
+        return json({ ok: true, id });
+      }
+
       if (path.startsWith("/party-api/admin/")) {
         if (!env.PARTY_ADMIN_TOKEN || request.headers.get("x-admin-token") !== env.PARTY_ADMIN_TOKEN)
           return json({ ok: false, error: "unauthorized" }, 401);
@@ -136,6 +153,17 @@ export default {
           if ((size !== "192" && size !== "512") || !body.b64) return json({ ok: false, error: "bad icon" }, 400);
           await kv.put("icon-" + size, String(body.b64));
           return json({ ok: true, size });
+        }
+
+        if (path === "/party-api/admin/feedback" && request.method === "GET") {
+          const list = await kv.list({ prefix: "feedback:" });
+          const items = [];
+          for (const k of list.keys.slice(-100)) {
+            const raw = await kv.get(k.name);
+            if (raw) items.push({ id: k.name.slice(9), ...JSON.parse(raw) });
+          }
+          items.sort((a, b) => b.at - a.at);
+          return json({ ok: true, total: list.keys.length, items });
         }
         if (path === "/party-api/admin/stats" && request.method === "GET") {
           const list = await kv.list({ prefix: "code:" });

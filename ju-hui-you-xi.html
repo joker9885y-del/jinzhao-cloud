@@ -634,6 +634,12 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
 .count-ctrl b{font-size:20px;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
 textarea.fb{width:100%;border:1.5px solid var(--line-soft);background:var(--card2);border-radius:14px;padding:12px;font-size:15px;min-height:110px;resize:vertical}
 textarea.fb:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px var(--accent-soft)}
+input.fb-contact{width:100%;border:1.5px solid var(--line-soft);background:var(--card2);border-radius:14px;padding:12px;font-size:15px;margin-top:10px}
+input.fb-contact:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px var(--accent-soft)}
+.fb-status{display:none;margin-top:12px;font-size:13.5px;font-weight:750;line-height:1.6}
+.fb-status.show{display:block}
+.fb-status.ok{color:var(--green)}
+.fb-status.err{color:var(--red)}
 .rules-body{font-size:14.5px;line-height:1.78}
 .rules-body h4{margin:17px 0 5px;font-size:15.5px;font-weight:850;position:relative;padding-left:11px}
 .rules-body h4::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3.5px;border-radius:99px;
@@ -2200,22 +2206,73 @@ $$("[data-pc-rename]").forEach(function(b){b.onclick=openPlayers});
 /* ================= 意见反馈 ================= */
 function openFeedback(){
   openSheet(
-    '<h3>意见反馈</h3><p class="sub">写下你的想法，点「复制反馈」就能粘贴发给制作者。</p>'+
-    '<textarea class="fb" id="fbText" placeholder="例如：鳄鱼牙齿想加双人对战……"></textarea>'+
-    '<div class="sheet-btns"><button class="btn" id="fbCopy">复制反馈</button><button class="btn ghost" id="fbClose">关闭</button></div>'
+    '<h3>意见反馈</h3><p class="sub">写下你的想法，点「提交反馈」就会发给制作者。联系方式可选填，方便回复你。</p>'+
+    '<textarea class="fb" id="fbText" maxlength="2000" placeholder="例如：鳄鱼牙齿想加双人对战……"></textarea>'+
+    '<input class="fb-contact" id="fbContact" type="text" maxlength="120" placeholder="联系方式（选填，如微信 / 邮箱）" autocomplete="off">'+
+    '<div class="fb-status" id="fbStatus" aria-live="polite"></div>'+
+    '<div class="sheet-btns"><button class="btn" id="fbSubmit">提交反馈</button><button class="btn ghost" id="fbCopy">复制反馈</button><button class="btn ghost" id="fbClose">关闭</button></div>'
   );
   $("#fbClose").onclick=closeSheet;
-  $("#fbCopy").onclick=function(){
+  function setStatus(msg,kind){
+    var s=$("#fbStatus");
+    if(!s)return;
+    s.textContent=msg;
+    s.className="fb-status show "+kind;
+  }
+  function feedbackText(){
     var v=$("#fbText").value.trim();
-    if(!v){toast("先写点内容再复制");return}
-    var text="【灵狐派对 · 意见反馈】\n"+v;
-    function done(){toast("已复制，粘贴发送即可");closeSheet()}
+    var c=$("#fbContact").value.trim();
+    return {text:v,contact:c};
+  }
+  $("#fbSubmit").onclick=function(){
+    var fb=feedbackText();
+    if(!fb.text){toast("先写点内容再提交");$("#fbText").focus();return}
+    var btn=$("#fbSubmit");
+    btn.disabled=true;btn.textContent="提交中…";
+    var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort()},10000):null;
+    fetch("/party-api/feedback",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text:fb.text,contact:fb.contact}),
+      signal:ctrl?ctrl.signal:undefined
+    }).then(function(res){
+      if(timer)clearTimeout(timer);
+      if(!res.ok)throw new Error("feedback "+res.status);
+      btn.disabled=false;btn.textContent="提交反馈";
+      $("#fbText").value="";$("#fbContact").value="";
+      setStatus("反馈已收到，谢谢","ok");
+      toast("反馈已收到，谢谢");
+    }).catch(function(){
+      if(timer)clearTimeout(timer);
+      btn.disabled=false;btn.textContent="提交反馈";
+      setStatus("提交失败，请检查网络后重试；也可以点「复制反馈」复制文本发给制作者。","err");
+      toast("提交失败，请重试");
+    });
+  };
+  $("#fbCopy").onclick=function(){
+    var fb=feedbackText();
+    if(!fb.text){toast("先写点内容再复制");$("#fbText").focus();return}
+    var text="【灵狐派对 · 意见反馈】\n"+fb.text+(fb.contact?"\n联系方式："+fb.contact:"");
+    function done(){
+      setStatus("已复制反馈文本，粘贴发给制作者即可。","ok");
+      toast("已复制，粘贴发送即可");
+    }
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done,function(){fallback()});
     }else fallback();
     function fallback(){
-      var ta=$("#fbText");ta.value=text;ta.focus();ta.select();
-      try{document.execCommand("copy");done()}catch(e){toast("复制失败，请长按文本手动复制")}
+      var ta=document.createElement("textarea");
+      ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.focus();ta.select();
+      var ok=false;
+      try{ok=document.execCommand("copy")}catch(e){ok=false}
+      document.body.removeChild(ta);
+      if(ok)done();
+      else{
+        setStatus("复制失败，请长按上方文本手动复制。","err");
+        toast("复制失败，请长按文本手动复制");
+      }
     }
   };
 }
@@ -2310,7 +2367,7 @@ $("#aboutBtn").onclick=function(){
      '<h4>惩罚版本</h4><p><b>正常版</b>搞笑不伤人；<b>喝酒版</b>只有喝的量，首次启用需确认已成年、不驾车、全员自愿；量力而行、可用饮料或水代替，陪喝只邀请自愿者，不勉强；<b>成人版</b>分暧昧、火辣、极辣三档，<b>仅限 18 岁以上、全员自愿</b>时启用。涉及身体接触的条目必须先得到对方明确同意，任何人随时可跳过或换一条，不需要理由。右上角随时切换，各游戏页都能看到当前版本。</p>'+
     '<p>分享链接不携带成人版状态：每次打开或刷新链接都默认正常版，成人版和喝酒版都只在本次打开期间、手动确认后才开启，关掉或刷新就回到正常版。</p>'+
     '<h4>记分</h4><p>惩罚弹窗点「完成」才计入记分板；换一条、跳过不计分。玩家和记分保存在这台设备上；惩罚模式不保存，每次打开默认正常版。</p>'+
-    '<h4>隐私与免责</h4><p>玩家名字和记分只存在本机浏览器里，惩罚模式不保存、每次打开都是正常版，不上传、不收集个人信息，换设备不会同步。意见反馈只是把你写的内容复制成文本，由你自己决定发给谁，本页不会替你发送。派对游戏请量力而行，喝酒类惩罚一律可用饮料代替，不劝酒、不硬撑。</p>'+
+    '<h4>隐私与免责</h4><p>玩家名字和记分只存在本机浏览器里，惩罚模式不保存、每次打开都是正常版，换设备不会同步。你提交的意见反馈内容（包括你选填的联系方式）会提交到服务器供作者查看，除此之外不收集其他个人信息。派对游戏请量力而行，喝酒类惩罚一律可用饮料代替，不劝酒、不硬撑。</p>'+
     '<p>每个游戏页右上角都有该游戏的完整规则。</p></div>'+CREDIT_HTML+
     '<div class="sheet-btns"><button class="btn" id="aboutClose">知道了</button><button class="btn ghost" id="aboutFb">意见反馈</button></div>');
   $("#aboutClose").onclick=closeSheet;
