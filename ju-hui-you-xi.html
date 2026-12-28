@@ -7,9 +7,9 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:,">
 <title>灵狐派对</title>
-<meta name="description" content="小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险八合一，正常版、喝酒版与成人版三套惩罚。免安装免登录，点开链接就能玩。">
+<meta name="description" content="灵狐派对：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险八合一，正常版、喝酒版与成人版三套惩罚。免安装免登录，点开链接就能玩。">
 <meta property="og:title" content="灵狐派对">
-<meta property="og:description" content="小姐牌 · 鳄鱼牙齿 · 扫雷 · 炸金花 · 谁是卧底 · 数字炸弹 · 吹牛骰盅 · 真心话大冒险，输了抽惩罚，点开就能玩。">
+<meta property="og:description" content="灵狐派对 · 小姐牌 · 鳄鱼牙齿 · 扫雷 · 炸金花 · 谁是卧底 · 数字炸弹 · 吹牛骰盅 · 真心话大冒险，输了抽惩罚，点开就能玩。">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#6c4bd8">
 <style>
@@ -85,7 +85,7 @@ input,textarea,select{font:inherit;color:var(--ink)}
 }
 #scrollMain::-webkit-scrollbar{width:6px}
 #scrollMain::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
-.wrap{max-width:880px;margin:0 auto;padding:0 14px 26px}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px calc(38px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
 /* ---------- 顶栏 ---------- */
 .topbar{
@@ -512,6 +512,42 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
   font-size:13px;line-height:1.72;max-height:150px;overflow:auto;box-shadow:var(--shadow-sm)}
 .pk-log div{border-bottom:1px dashed var(--line-soft)}
 .pk-log div:last-child{border-bottom:none}
+/* 炸金花首屏压缩：发牌按钮与最小者开关在手机竖屏/桌面高度内完整可见，不被底栏遮住 */
+#view-poker{padding-top:8px}
+#view-poker .g-head{margin-bottom:6px}
+#view-poker .g-head h2{font-size:20px}
+#view-poker .game-pc-bar{margin:2px 0 8px;padding:6px 11px;row-gap:6px}
+#view-poker .pc-names .p-chip{padding:2px 9px;font-size:12px}
+#view-poker .poker-table{padding:12px 10px 10px}
+#view-poker .seats{gap:6px;margin:0 auto}
+#view-poker .seat{padding:6px 3px;border-radius:13px}
+#view-poker .seat .s-name{font-size:12.5px;line-height:1.3}
+#view-poker .seat .s-chips{font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-poker .seat .s-state{font-size:10.5px;min-height:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-poker .seat-cards{gap:3px;margin:4px 0 2px}
+#view-poker .seat-cards .pcard.mini{width:22px;height:32px;border-radius:5px}
+#view-poker .seat-cards .pcard.mini .corner{font-size:8px}
+#view-poker .seat-cards .pcard.mini .pip{font-size:12px}
+#view-poker .seats.many .seat{padding:5px 2px}
+#view-poker .seats.many .s-name{font-size:11.5px}
+#view-poker .seats.many .s-chips{font-size:10.5px}
+#view-poker .seats.many .s-state{font-size:10px}
+#view-poker .seats.many .seat-cards .pcard.mini{width:18px;height:26px}
+#view-poker .pot-zone{padding:7px 0 2px}
+#view-poker .pot-zone .pot{font-size:23px}
+#view-poker .chip-stack{margin-top:5px}
+#view-poker .chip-stack i{width:20px;height:20px}
+#pkRoundInfo{margin-top:3px!important;font-size:12.5px!important;line-height:1.35}
+#view-poker .my-zone{padding-top:5px}
+#view-poker .my-cards{gap:8px;margin:5px 0 2px}
+#view-poker .my-cards .pcard.small{width:54px;height:76px}
+#view-poker .my-cards .pcard.small .pip{font-size:25px}
+#view-poker .pk-controls{margin:10px 0 2px}
+#view-poker .switch-row{margin:7px 0}
+#view-poker .pk-log{max-height:118px}
+#pkRank .rank-row{gap:6px;padding:7px 2px}
+#pkRank .r-name{min-width:0;font-size:14.5px}
+#pkRank .r-cards .pcard.mini{width:24px;height:34px}
 .switch-row{display:flex;align-items:center;gap:10px;justify-content:center;font-size:14px;font-weight:650;margin:11px 0}
 .switch{width:50px;height:29px;min-height:29px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s;padding:0;
   box-shadow:inset 0 1px 4px rgba(46,30,96,.22)}
@@ -745,7 +781,7 @@ textarea.fb:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="灵狐派对">
+<meta name="apple-mobile-web-app-title" content="聚会游戏">
 </head>
 <body>
 
@@ -775,7 +811,7 @@ textarea.fb:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3.5px
   <section id="view-home">
     <div class="hero">
       <h1>今晚玩哪个？</h1>
-      <p>八款聚会游戏装进一个页面：抽牌、按牙、扫雷、炸金花、抓卧底、猜炸弹、吹牛骰盅、真心话大冒险。输了自动抽惩罚，先在右上角选好惩罚版本。</p>
+      <p>八款派对游戏装进一个页面：抽牌、按牙、扫雷、炸金花、抓卧底、猜炸弹、吹牛骰盅、真心话大冒险。输了自动抽惩罚，先在右上角选好惩罚版本。</p>
     </div>
 
     <div class="mode-banner" id="modeBanner"></div>
@@ -1316,6 +1352,18 @@ var memStore={},storageOK=false;
 try{localStorage.setItem("__juhui_test","1");localStorage.removeItem("__juhui_test");storageOK=true}catch(e){storageOK=false}
 function storeGet(k){try{return storageOK?localStorage.getItem(k):(memStore[k]||null)}catch(e){return memStore[k]||null}}
 function storeSet(k,v){memStore[k]=v;try{if(storageOK)localStorage.setItem(k,v)}catch(e){}}
+/* 刷新恢复（P0-2）：当前视图 + 滚动位置 + 可序列化局内状态（扫雷整盘/用时/模式、
+   数字炸弹范围与历史、鳄鱼已按牙）存 sessionStorage，刷新不回首页、不丢这三局。
+   不恢复：小姐牌/炸金花/卧底/骰盅/真心话局内状态（只回该游戏视图、该局重开）、
+   打开中的弹窗、喝酒/成人档（回正常版，见下方 state.mode 强制 normal）。 */
+var SESSION_KEY="juhui-session-v1";
+var sessionReady=false; /* 恢复完成前禁止写入，避免初始化的重置覆盖掉待恢复的存档 */
+var savedSession=(function(){
+  try{
+    var s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null");
+    return s&&s.v===1?s:null;
+  }catch(e){return null}
+})();
 var state={players:[{name:"玩家1",score:0},{name:"玩家2",score:0},{name:"玩家3",score:0},{name:"玩家4",score:0}],mode:"normal",adultTier:"soft",turn:0,pkChips:[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000],pkPunish:true,drinkOk:false};
 try{
   var saved=JSON.parse(storeGet(LS_KEY)||"null");
@@ -1659,10 +1707,10 @@ $("#pwaBtn").onclick=async function(){
   if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
   var ua=navigator.userAgent||"";
   var tip=/iPhone|iPad|iPod/.test(ua)
-    ?"在 Safari 里点底部「分享」按钮，再选「添加到主屏幕」，桌面就会有灵狐派对图标。"
+    ?"在 Safari 里点底部「分享」按钮，再选「添加到主屏幕」，桌面就会有聚会游戏图标。"
     :/MicroMessenger/.test(ua)
     ?"微信里不能直接添加：点右上角「…」选「在浏览器打开」，再用浏览器菜单「添加到主屏幕」。"
-    :"用浏览器菜单里的「添加到主屏幕 / 安装应用」，桌面就会有灵狐派对图标。";
+    :"用浏览器菜单里的「添加到主屏幕 / 安装应用」，桌面就会有聚会游戏图标。";
   openSheet('<h3>添加到主屏幕</h3><p class="sub">'+tip+'</p><div class="sheet-btns"><button class="btn pink" id="pwaOk">知道了</button></div>');
   $("#pwaOk").onclick=closeSheet;
 };
@@ -1792,6 +1840,7 @@ var homeScrollY=0; /* 离开首页时的滚动位置，返回时恢复，不强�
 var scrollMain=$("#scrollMain"); /* 顶底栏固定，滚动只发生在中间内容区 */
 if("scrollRestoration" in history)history.scrollRestoration="manual";
 var VIEW_TITLES={home:"灵狐派对",xj:"小姐牌",croc:"鳄鱼牙齿",mine:"扫雷",poker:"梦幻炸金花",wd:"谁是卧底",bomb:"数字炸弹",dice:"吹牛骰盅",tod:"真心话大冒险"};
+var VIEW_LIST=["home","xj","croc","mine","poker","wd","bomb","dice","tod"];
 function go(view,fromHistory){
   if(view===currentView)return; /* 已在当前页点导航不滚动 */
   if(currentView==="home")homeScrollY=scrollMain.scrollTop||0;
@@ -1810,7 +1859,7 @@ function go(view,fromHistory){
   if(view==="xj"){if(!xj.history.length)xj.drawer=state.turn;renderXj()}
   if(view==="croc"){if(!Object.keys(croc.pressed).length&&!croc.over)croc.player=state.turn;renderCroc();
     if(!croc.over)$("#crocHint").textContent="轮到 "+pname(croc.player)+" 按一颗牙，按到机关牙鳄鱼就会合嘴咬人。";}
-  if(view==="mine"){if(!mine.started)mine.player=state.turn;renderMine();mineResumeTimer()}
+  if(view==="mine"){if(!mine.started&&!mine.flags)mine.player=state.turn;renderMine();mineResumeTimer()}
   if(view==="poker")renderPoker();
   if(view==="wd")renderWd();
   if(view==="bomb")renderBomb();
@@ -1823,8 +1872,13 @@ function go(view,fromHistory){
     scrollMain.scrollTop=0;
   }
   if(typeof updateToTop==="function")updateToTop();
+  saveSession();
 }
-try{history.replaceState({view:"home"},"","#home")}catch(e){}
+/* 先记下加载时的 hash，初始化末尾再决定落点：hash 优先，其次 sessionStorage 恢复的视图 */
+var initialHashView=(function(){
+  var h=(location.hash||"").replace(/^#/,"");
+  return VIEW_LIST.indexOf(h)>=0?h:"";
+})();
 window.addEventListener("popstate",function(e){
   var v=(e.state&&e.state.view)||"home";
   if(["home","xj","croc","mine","poker","wd","bomb","dice","tod"].indexOf(v)<0)v="home";
@@ -1833,6 +1887,128 @@ window.addEventListener("popstate",function(e){
 $$("[data-go]").forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
 $$("[data-tab]").forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
 $("#backBtn").onclick=function(){go("home")};
+
+/* ================= 刷新恢复（P0-2） =================
+   只存可序列化状态：扫雷整盘/用时/模式、数字炸弹范围与历史、鳄鱼已按牙，
+   外加当前视图与滚动位置。喝酒/成人档、打开中的弹窗、其余五款的局内状态不存。 */
+function saveSession(){
+  if(!sessionReady)return;
+  try{
+    var data={
+      v:1,
+      view:currentView,
+      scrollY:scrollMain?scrollMain.scrollTop||0:0,
+      homeScrollY:currentView==="home"?(scrollMain?scrollMain.scrollTop||0:0):homeScrollY,
+      mine:null,bomb:null,croc:null
+    };
+    if(typeof mine!=="undefined"&&mine&&mine.board&&mine.board.length){
+      data.mine={mode:mine.mode,diff:mine.diff,rows:mine.rows,cols:mine.cols,mines:mine.mines,
+        board:mine.board,started:mine.started,over:mine.over,won:mine.won,flags:mine.flags,
+        revealed:mine.revealed,flagMode:mine.flagMode,player:mine.player,
+        seconds:mine.seconds,firstClick:mine.firstClick};
+    }
+    if(typeof bomb!=="undefined"&&bomb&&bomb.started){
+      data.bomb={max:bomb.max,secret:bomb.secret,lo:bomb.lo,hi:bomb.hi,turn:bomb.turn,
+        history:bomb.history,over:bomb.over,started:true,lastMsg:bomb.lastMsg};
+    }
+    if(typeof croc!=="undefined"&&croc&&croc.trap>=0){
+      data.croc={trap:croc.trap,pressed:croc.pressed,over:croc.over,player:croc.player,
+        safeLeft:croc.safeLeft,lastPressed:croc.lastPressed};
+    }
+    sessionStorage.setItem(SESSION_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+var sessionSaveTimer=null;
+function scheduleSessionSave(){
+  if(sessionSaveTimer)return;
+  sessionSaveTimer=setTimeout(function(){sessionSaveTimer=null;saveSession()},200);
+}
+window.addEventListener("pagehide",saveSession);
+window.addEventListener("beforeunload",saveSession);
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden")saveSession();
+});
+function clampPlayerIdx(i){
+  var n=state.players.length;
+  i=typeof i==="number"&&isFinite(i)?Math.floor(i):0;
+  return ((i%n)+n)%n;
+}
+/* 把 sessionStorage 里的三局状态装回内存并重绘；数据不合法就跳过该局，绝不崩 */
+function restoreSessionGames(){
+  if(!savedSession)return;
+  var s=savedSession;
+  try{
+    var m=s.mine;
+    if(m&&(m.mode==="solo"||m.mode==="multi")&&(m.diff==="easy"||m.diff==="normal")){
+      var cfg=m.diff==="easy"?{rows:9,cols:9,mines:10}:{rows:12,cols:12,mines:24};
+      if(m.rows===cfg.rows&&m.cols===cfg.cols&&m.mines===cfg.mines&&
+         Array.isArray(m.board)&&m.board.length===cfg.rows&&
+         m.board.every(function(row){return Array.isArray(row)&&row.length===cfg.cols})){
+        mine.mode=m.mode;mine.diff=m.diff;
+        mine.rows=cfg.rows;mine.cols=cfg.cols;mine.mines=cfg.mines;
+        mine.board=m.board.map(function(row){
+          return row.map(function(cell){
+            cell=cell||{};
+            return{mine:!!cell.mine,open:!!cell.open,flag:!!cell.flag,
+              num:typeof cell.num==="number"?cell.num:0,boom:!!cell.boom};
+          });
+        });
+        mine.started=!!m.started;mine.over=!!m.over;mine.won=!!m.won;
+        mine.flags=typeof m.flags==="number"?Math.max(0,Math.floor(m.flags)):0;
+        mine.revealed=typeof m.revealed==="number"?Math.max(0,Math.floor(m.revealed)):0;
+        mine.flagMode=!!m.flagMode;
+        mine.player=clampPlayerIdx(m.player);
+        mine.seconds=typeof m.seconds==="number"?Math.max(0,Math.floor(m.seconds)):0;
+        mine.firstClick=mine.started?false:!!m.firstClick;
+        minePauseTimer();
+        renderMine();
+      }
+    }
+  }catch(e){}
+  try{
+    var b=s.bomb;
+    if(b&&b.started&&(b.max===50||b.max===100||b.max===200)&&
+       typeof b.secret==="number"&&b.secret>=1&&b.secret<=b.max&&
+       typeof b.lo==="number"&&typeof b.hi==="number"&&
+       b.lo>=1&&b.hi<=b.max&&b.lo<=b.hi&&b.secret>=b.lo&&b.secret<=b.hi&&
+       Array.isArray(b.history)){
+      bomb.max=b.max;bomb.secret=Math.floor(b.secret);
+      bomb.lo=Math.floor(b.lo);bomb.hi=Math.floor(b.hi);
+      bomb.turn=clampPlayerIdx(b.turn);
+      bomb.history=b.history.filter(function(h){return h&&typeof h.n==="number"}).map(function(h){
+        return{by:clampPlayerIdx(h.by),n:Math.floor(h.n),hit:!!h.hit};
+      });
+      bomb.over=!!b.over;bomb.started=true;
+      bomb.lastMsg=typeof b.lastMsg==="string"&&b.lastMsg?b.lastMsg
+        :"炸弹藏在 1–"+bomb.max+" 之间，轮流猜，猜中者受罚。";
+      renderBomb();
+    }
+  }catch(e){}
+  try{
+    var c=s.croc;
+    if(c&&typeof c.trap==="number"&&c.trap>=0&&c.trap<=12&&c.pressed&&typeof c.pressed==="object"){
+      var pressed={};
+      Object.keys(c.pressed).forEach(function(k){
+        var i=+k;
+        if(i>=0&&i<=12&&c.pressed[k])pressed[i]=true;
+      });
+      croc.trap=Math.floor(c.trap);
+      croc.pressed=pressed;
+      croc.over=!!c.over;
+      croc.player=clampPlayerIdx(c.player);
+      croc.lastPressed=typeof c.lastPressed==="number"&&c.lastPressed>=-1&&c.lastPressed<=12
+        ?Math.floor(c.lastPressed):-1;
+      var pressedCount=Object.keys(pressed).length;
+      croc.safeLeft=Math.max(0,12-(pressedCount-(croc.over?1:0)));
+      renderCroc();
+      if(croc.over){
+        /* 已咬完的局只恢复画面，不重弹惩罚弹窗 */
+        setJaw(-15);
+        $("#crocHint").textContent="咬到了！"+pname(croc.player)+" 按到了机关牙。点「再来一局」重新随机机关牙。";
+      }
+    }
+  }catch(e){}
+}
 
 /* 回到顶部：滚动超过一屏才出现，到顶自动隐藏；首页和各游戏页通用 */
 var toTopBtn=$("#toTopBtn"),toTopTicking=false;
@@ -1843,7 +2019,7 @@ function updateToTop(){
 scrollMain.addEventListener("scroll",function(){
   if(toTopTicking)return;
   toTopTicking=true;
-  requestAnimationFrame(function(){toTopTicking=false;updateToTop()});
+  requestAnimationFrame(function(){toTopTicking=false;updateToTop();scheduleSessionSave()});
 },{passive:true});
 window.addEventListener("resize",updateToTop);
 toTopBtn.onclick=function(){
@@ -1999,7 +2175,7 @@ function syncGamesAfterPlayerChange(countChanged){
   }else{
     refreshCurrentGame();
   }
-  save();renderHome();syncPlayerBars();
+  save();renderHome();syncPlayerBars();saveSession();
 }
 function setPlayerCount(delta){
   var n=state.players.length+delta;
@@ -2117,7 +2293,7 @@ poker:'<h3>梦幻炸金花规则</h3><div class="rules-body">'+
   '<li><b>跟注</b>：补齐本轮注额；<b>加注</b>：抬高注额，别人要跟更多。</li>'+
   '<li><b>比牌</b>：看过牌后可选一个对手比大小，输的弃牌。</li>'+
   '<li><b>开牌</b>：全场摊牌排名，最大者拿走奖池，最小者抽惩罚。最多打 4 轮，第 4 轮跟齐自动开牌。</li>'+
-  '<li><b>弃牌</b>：放弃本局，不受惩罚。筹码不够时点「补码」补到 1000。</li></ul></div>',
+  '<li><b>弃牌</b>：放弃本局。若弃牌（或比牌出局）到只剩一人结束，全场亮牌，牌面最小者（赢家除外）抽惩罚；「最小者抽惩罚」开关关时不罚。筹码不够时点「补码」补到 1000。</li></ul></div>',
 wd:'<h3>谁是卧底规则</h3><div class="rules-body"><p>3–10 人玩。系统随机发词：平民拿到同一个词，卧底拿到一个相近但不同的词。</p><ul><li>轮流把手机交给每位玩家，<b>按住看自己的词，松手盖住</b>，别让别人看见。</li><li>每轮按顺序发言，用一句话描述自己的词，不能直接说出词，也别说得太明显。</li><li>发言完点「发言完毕，开始投票」，商量好直接点最像卧底的人名字出局，出局者身份当场公布。</li><li>卧底全部出局，平民胜；场上只剩 2 人且卧底还在，卧底胜。输方依次抽惩罚。</li></ul><p>卧底要装平民混过去，平民既要抓卧底、又不能把词说漏给卧底听。</p></div>',
 bomb:'<h3>数字炸弹规则</h3><div class="rules-body"><p>2–10 人玩。系统在选定范围里随机藏一个炸弹数字，玩家按顺序轮流猜：</p><ul><li>猜小了，范围下限抬到你的数字 +1；猜大了，范围上限降到你的数字 −1。</li><li>只能猜当前范围内的整数，范围会越收越窄。</li><li>猜中炸弹数字的人受罚；范围只剩一个数时，轮到的人只能猜中。</li></ul><p>猜中间最稳，贴边猜最容易把下家逼进死角。</p></div>',
 dice:'<h3>吹牛骰盅规则</h3><div class="rules-body"><p>2–10 人玩，每人 5 颗骰子。轮流按住看自己的骰子记住点数，然后按顺序叫数：</p><ul><li><b>叫数</b>「几个几点」指全场所有骰子加起来至少有几个该点数。首叫至少叫到人数个；之后叫数必须递增：个数比上家多，或个数相同、点数更大。</li><li><b>飞</b>：1 点是万能点，可以当任何点数。<b>斋</b>：1 点只算 1，不万能。开局前选好，全局不变。</li><li>轮到你时如果觉得上家在吹牛，点<b>开盅</b>：全场该点数达到叫数，叫数成立、开盅者输；达不到，叫数者输。输家抽惩罚。</li><li>叫数时可以按住偷看自己的骰子，松手盖住。</li></ul></div>',
@@ -2130,11 +2306,11 @@ function openRules(key){
 $$("[data-rules]").forEach(function(b){b.onclick=function(){openRules(b.dataset.rules)}});
 $("#aboutBtn").onclick=function(){
   openSheet('<h3>关于灵狐派对</h3><div class="rules-body">'+
-    '<p>八款聚会游戏：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险，共用一套惩罚系统。底部导航有首页和八款游戏共九个入口，点哪个进哪个。</p>'+
+    '<p>八款派对游戏：小姐牌、鳄鱼牙齿、扫雷、梦幻炸金花、谁是卧底、数字炸弹、吹牛骰盅、真心话大冒险，共用一套惩罚系统。底部导航有首页和八款游戏共九个入口，点哪个进哪个。</p>'+
      '<h4>惩罚版本</h4><p><b>正常版</b>搞笑不伤人；<b>喝酒版</b>只有喝的量，首次启用需确认已成年、不驾车、全员自愿；量力而行、可用饮料或水代替，陪喝只邀请自愿者，不勉强；<b>成人版</b>分暧昧、火辣、极辣三档，<b>仅限 18 岁以上、全员自愿</b>时启用。涉及身体接触的条目必须先得到对方明确同意，任何人随时可跳过或换一条，不需要理由。右上角随时切换，各游戏页都能看到当前版本。</p>'+
     '<p>分享链接不携带成人版状态：每次打开或刷新链接都默认正常版，成人版和喝酒版都只在本次打开期间、手动确认后才开启，关掉或刷新就回到正常版。</p>'+
     '<h4>记分</h4><p>惩罚弹窗点「完成」才计入记分板；换一条、跳过不计分。玩家和记分保存在这台设备上；惩罚模式不保存，每次打开默认正常版。</p>'+
-    '<h4>隐私与免责</h4><p>玩家名字和记分只存在本机浏览器里，惩罚模式不保存、每次打开都是正常版，不上传、不收集个人信息，换设备不会同步。意见反馈只是把你写的内容复制成文本，由你自己决定发给谁，本页不会替你发送。聚会游戏请量力而行，喝酒类惩罚一律可用饮料代替，不劝酒、不硬撑。</p>'+
+    '<h4>隐私与免责</h4><p>玩家名字和记分只存在本机浏览器里，惩罚模式不保存、每次打开都是正常版，不上传、不收集个人信息，换设备不会同步。意见反馈只是把你写的内容复制成文本，由你自己决定发给谁，本页不会替你发送。派对游戏请量力而行，喝酒类惩罚一律可用饮料代替，不劝酒、不硬撑。</p>'+
     '<p>每个游戏页右上角都有该游戏的完整规则。</p></div>'+CREDIT_HTML+
     '<div class="sheet-btns"><button class="btn" id="aboutClose">知道了</button><button class="btn ghost" id="aboutFb">意见反馈</button></div>');
   $("#aboutClose").onclick=closeSheet;
@@ -2501,6 +2677,7 @@ function renderCroc(){
     '<span class="stat hl">'+(croc.over?"本局结束":"轮到 <b>"+esc(pname(croc.player))+"</b> 按牙")+'</span>'+
     '<span class="stat">还剩安全牙 <b>'+croc.safeLeft+'</b> 颗</span>'+
     '<span class="stat">已按 <b>'+Object.keys(croc.pressed).length+'</b> / 13</span>';
+  saveSession();
 }
 function pressTooth(i){
   if(croc.over||croc.pressed[i])return;
@@ -2630,6 +2807,12 @@ function renderMine(){
   var ft=$("#flagToggle");
   ft.textContent="插旗模式："+(mine.flagMode?"开":"关");
   ft.classList.toggle("on",mine.flagMode);
+  syncMineSeg();
+  saveSession();
+}
+function syncMineSeg(){
+  $$("#mineModeSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.mm===mine.mode)});
+  $$("#mineDiffSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.md===mine.diff)});
 }
 function mineToggleFlag(r,c){
   if(mine.over)return;
@@ -2683,13 +2866,39 @@ function renderMineStatusOnly(){
   /* 计时只更新状态条，避免重绘棋盘打断长按 */
   var stats=$$("#mineStatus .stat");
   if(stats.length>=3)stats[2].innerHTML="用时 <b>"+mine.seconds+"</b> 秒";
+  saveSession(); /* 每秒把用时落盘，刷新后接着计 */
 }
 $("#flagToggle").onclick=function(){mine.flagMode=!mine.flagMode;renderMine();toast(mine.flagMode?"插旗模式开：点格子插旗":"插旗模式关")};
 $("#mineRestart").onclick=function(){mineReset();toast("新的一局")};
+/* P0-4：进行中切换单人/多人先弹站内确认（带已翻格数/用时），
+   取消不切换、不丢盘、计时照常；确认才重开。未开始/已结束直接切换。 */
 $$("#mineModeSeg button").forEach(function(b){b.onclick=function(){
-  mine.mode=b.dataset.mm;
-  $$("#mineModeSeg button").forEach(function(x){x.classList.toggle("on",x===b)});
-  mineReset();
+  var target=b.dataset.mm;
+  if(target===mine.mode)return;
+  var inProgress=!mine.over&&(mine.started||mine.flags>0||mine.revealed>0);
+  if(!inProgress){
+    mine.mode=target;
+    mineReset();
+    return;
+  }
+  var targetName=target==="multi"?"多人轮流":"单人挑战";
+  openSheet(
+    '<h3>切换到'+targetName+'？</h3>'+
+    '<p class="sub">当前这局已翻开 <b>'+mine.revealed+'</b> 格，用时 <b>'+mine.seconds+'</b> 秒'+
+      (mine.flags>0?'，已插旗 <b>'+mine.flags+'</b> 面':'')+
+      '。切换模式会重开一局，当前棋盘会被清掉。</p>'+
+    '<div class="sheet-btns">'+
+      '<button class="btn danger" id="mineSwitchYes">确认切换，重开一局</button>'+
+      '<button class="btn ghost" id="mineSwitchNo">取消，继续这局</button>'+
+    '</div>'
+  );
+  $("#mineSwitchNo").onclick=function(){closeSheet();syncMineSeg()};
+  $("#mineSwitchYes").onclick=function(){
+    mine.mode=target;
+    closeSheet();
+    mineReset();
+    toast("已切换到"+targetName+"，新的一局");
+  };
 }});
 $$("#mineDiffSeg button").forEach(function(b){b.onclick=function(){
   mine.diff=b.dataset.md;
@@ -2774,7 +2983,7 @@ function pkNewHand(){
   }
   pk.dealer=(pk.dealer+1)%pk.count;
   pk.hand={players:players,pot:0,base:10,round:1,turn:(pk.dealer+1)%pk.count,
-           over:false,reveal:false,peeking:false,showdown:false,winner:-1,loser:-1,log:[]};
+           over:false,reveal:false,peeking:false,showdown:false,foldEnd:false,winner:-1,loser:-1,log:[]};
   players.forEach(function(p){pkPay(p,10,false)});
   pkLog("新一局："+pk.count+" 人，每人底注 10，奖池 "+pk.hand.pot+"。轮到 "+players[pk.hand.turn].name+"，按住牌面看牌。");
   save();renderPoker();
@@ -2788,6 +2997,26 @@ function pkRanked(openerIdx){
     return a.idx-b.idx;
   });
 }
+function pkRankedAll(){
+  return pk.hand.players.slice().sort(function(a,b){
+    var cmp=compareHands(b.cards,a.cards);
+    if(cmp!==0)return cmp;
+    return a.idx-b.idx;
+  });
+}
+function pkFoldEnd(winnerIdx){
+  var h=pk.hand;h.reveal=true;h.foldEnd=true;h.peeking=false;
+  var ranked=pkRankedAll();
+  var candidates=ranked.filter(function(p){return p.idx!==winnerIdx});
+  var smallest=candidates[candidates.length-1];
+  h.loser=smallest?smallest.idx:-1;
+  pkLog("只剩 "+h.players[winnerIdx].name+"，全场亮牌排名："+ranked.map(function(p){return p.name+" "+handName(p.cards)}).join(" ＞ "));
+  if(smallest){
+    pkLog("牌面最小是 "+smallest.name+"（"+handName(smallest.cards)+"，赢家 "+h.players[winnerIdx].name+" 除外），"+
+      (state.pkPunish?smallest.name+" 抽惩罚":"最小者抽惩罚开关已关，本局不罚"));
+  }
+  pkFinish(winnerIdx,"其他人都弃牌");
+}
 function pkFinish(winnerIdx,reason){
   var h=pk.hand;if(h.over)return;
   h.over=true;h.winner=winnerIdx;h.peeking=false;
@@ -2796,7 +3025,7 @@ function pkFinish(winnerIdx,reason){
   pkLog(w.name+" 赢下奖池 "+h.pot);
   h.pot=0;
   renderPoker();
-  if(h.showdown&&state.pkPunish&&h.loser>=0&&h.loser!==winnerIdx){
+  if(state.pkPunish&&h.loser>=0&&h.loser!==winnerIdx){
     var loser=h.loser;
     setTimeout(function(){if(currentView==="poker"&&pk.hand&&pk.hand.over)showPunish(loser,{})},950);
   }
@@ -2806,13 +3035,16 @@ function pkShowdown(openerIdx){
   var ranked=pkRanked(openerIdx);
   h.loser=ranked[ranked.length-1].idx;
   pkLog("开牌排名："+ranked.map(function(p){return p.name+" "+handName(p.cards)}).join(" ＞ "));
+  var smallest=ranked[ranked.length-1];
+  pkLog("牌面最小是 "+smallest.name+"（"+handName(smallest.cards)+"），"+
+    (state.pkPunish?smallest.name+" 抽惩罚":"最小者抽惩罚开关已关，本局不罚"));
   pkFinish(ranked[0].idx,"开牌最大");
 }
 function pkAdvance(){
   var h=pk.hand;if(!h||h.over)return;
   h.peeking=false;pk.comparePicking=false;
   var active=pkActive();
-  if(active.length===1){h.reveal=true;pkFinish(active[0].idx,"其他人都弃牌");return}
+  if(active.length===1){pkFoldEnd(active[0].idx);return}
   if(active.every(pkSatisfied)){
     if(h.round>=4){pkShowdown(h.turn);return}
     h.round++;h.base=10;
@@ -2864,7 +3096,7 @@ function renderPoker(){
   for(var i=0;i<pk.count;i++){
     var p=h?h.players[i]:null;
     var cardsHtml=p?p.cards.map(function(c){
-      return (h.reveal&&!p.folded)?cardHTML(c,"mini"):cardBackHTML("mini");
+      return h.reveal?cardHTML(c,"mini"):cardBackHTML("mini");
     }).join(""):cardBackHTML("mini")+cardBackHTML("mini")+cardBackHTML("mini");
     var st="等待发牌";
     if(p){
@@ -2880,6 +3112,9 @@ function renderPoker(){
       '<div class="s-state">'+esc(st)+'</div></div>';
   }
   $("#pkSeats").className="seats"+(pk.count>=7?" many":"");
+  var pkCols=pk.count>=7?5:Math.min(pk.count,4);
+  $("#pkSeats").style.gridTemplateColumns="repeat("+pkCols+",minmax(0,1fr))";
+  $("#pkSeats").style.maxWidth=pk.count<=3?(pk.count*180)+"px":"";
   $("#pkSeats").innerHTML=seatsHtml;
   $("#pkPot").textContent=h?h.pot:0;
   $("#pkRoundInfo").textContent=h
@@ -2905,12 +3140,16 @@ function renderPoker(){
     $("#pkMyHand").textContent=h.peeking?handName(cur.cards):"按住牌面看牌，松手盖住";
   }
   /* 开牌排名 */
-  if(h&&h.showdown){
-    var ranked=pkRanked(-1);
-    $("#pkRank").innerHTML='<div class="panel"><h3>开牌排名</h3>'+
+  if(h&&(h.showdown||h.foldEnd)){
+    var ranked=h.foldEnd?pkRankedAll():pkRanked(-1);
+    $("#pkRank").innerHTML='<div class="panel"><h3>'+(h.foldEnd?"结算排名（全场亮牌）":"开牌排名")+'</h3>'+
       ranked.map(function(p,i){
+        var tags=[];
+        if(i===0)tags.push("最大");
+        if(p.idx===h.winner)tags.push("赢家");
+        if(p.idx===h.loser)tags.push(state.pkPunish?"最小，受罚":"最小");
         return '<div class="rank-row"><span class="rank" style="width:26px;height:26px;border-radius:8px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px">'+(i+1)+'</span>'+
-        '<span class="r-name">'+esc(p.name)+(i===0?" · 最大":i===ranked.length-1?" · 最小，受罚":"")+'</span>'+
+        '<span class="r-name">'+esc(p.name)+(tags.length?" · "+tags.join(" · "):"")+'</span>'+
         '<span style="font-size:13px;color:var(--muted)">'+handName(p.cards)+'</span>'+
         '<span class="r-cards">'+p.cards.map(function(c){return cardHTML(c,"mini")}).join("")+'</span></div>';
       }).join("")+'</div>';
@@ -3232,6 +3471,7 @@ function renderBomb(){
     guessBtn.onclick=doGuess;
     $("#bombInput").addEventListener("keydown",function(e){if(e.key==="Enter")doGuess()});
   }
+  saveSession();
 }
 $$("#bombRangeSeg button").forEach(function(b){b.onclick=function(){
   if(+b.dataset.br===bomb.max)return;
@@ -3514,7 +3754,27 @@ renderPoker();
 renderWd();
 renderDice();
 renderTod();
-go("home");
+/* 刷新恢复落点：hash 优先，其次 sessionStorage 里的视图，最后首页。
+   三局可序列化状态先装回；其余五款只回视图、该局重开（上面已重置）。 */
+restoreSessionGames();
+var initialView=initialHashView||
+  (savedSession&&VIEW_LIST.indexOf(savedSession.view)>=0?savedSession.view:"home");
+if(savedSession&&typeof savedSession.homeScrollY==="number"&&savedSession.homeScrollY>0)
+  homeScrollY=savedSession.homeScrollY;
+try{history.replaceState({view:initialView},"","#"+initialView)}catch(e){}
+if(initialView!=="home")go(initialView,true);
+else renderHome();
+/* 滚动位置：恢复的视图（或 hash 与存档视图一致）才还原存档滚动；
+   hash 指向别的视图时从顶部开始，首页则回到离开时的位置 */
+if(savedSession&&typeof savedSession.scrollY==="number"&&savedSession.scrollY>0&&
+   (!initialHashView||initialHashView===savedSession.view)){
+  scrollMain.scrollTop=savedSession.scrollY;
+}else if(initialView==="home"&&homeScrollY>0){
+  scrollMain.scrollTop=homeScrollY;
+}
+sessionReady=true;
+saveSession();
+updateToTop();
 </script>
 
 <script>
