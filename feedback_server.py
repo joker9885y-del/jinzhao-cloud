@@ -11,7 +11,9 @@ GET /feedback/list -> 只读列表（最新200条，时间/应用/版本/内容/
 import json, os, re, smtplib, ssl, threading, time
 from collections import defaultdict
 from email.message import EmailMessage
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import socketserver as ss
+class ThreadingHTTPServer(ss.ThreadingMixIn, HTTPServer): daemon_threads = True
 
 OUT = os.environ.get("FEEDBACK_OUT", "/var/www/feedback/feedback.jsonl")
 QUEUE = os.path.join(os.path.dirname(OUT), "mail-queue.jsonl")
