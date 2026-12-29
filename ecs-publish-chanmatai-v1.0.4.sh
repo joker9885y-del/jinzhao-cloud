@@ -1,14 +1,14 @@
 #!/bin/bash
 # 填入 jinzhao-cloud commit SHA 与 IPA sha256/size 后，在 ECS 终端整段粘贴执行（或一行版见汇报）
 set -e
-SHA=997e1fb2bf1f557ebacc2af3a8310605cf2755d8
+SHA=c22b84b630e4a4de3962543c80418f462eb83f03
 BASE=https://gcore.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@$SHA
 WEB=/var/www/audio
 cd /tmp
 curl -sf $BASE/chan-ma-tai-v1.0.4.ipa.b64 -o chan-ma-tai-v1.0.4.ipa.b64
 base64 -d chan-ma-tai-v1.0.4.ipa.b64 > chan-ma-tai-v1.0.4.ipa
-echo "4307061781e1d91899a5cb784b63327f4f33995847c5bfa0d7a0f7ed471d65c8  chan-ma-tai-v1.0.4.ipa" | sha256sum -c -
-test $(stat -c%s chan-ma-tai-v1.0.4.ipa) = 861649
+echo "9dac67507e71641106650ceb478d136bada897b8172aceb6dd213bdec2a215f8  chan-ma-tai-v1.0.4.ipa" | sha256sum -c -
+test $(stat -c%s chan-ma-tai-v1.0.4.ipa) = 861648
 cp $WEB/jinzhao-esign-source.json $WEB/jinzhao-esign-source.json.bak-$(date +%Y%m%d-%H%M)
 cp chan-ma-tai-v1.0.4.ipa $WEB/chan-ma-tai-v1.0.4.ipa
 curl -sf $BASE/chanmatai-version.json -o $WEB/chanmatai-version.json
