@@ -220,7 +220,7 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-const CURRENT_VERSION='1.0.4';
+const CURRENT_VERSION='1.0.5';
 route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
 // 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
 // 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
@@ -231,8 +231,8 @@ function verCmp(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number)
 function selfUpdateVersion(src){const m=/CURRENT_VERSION='([0-9]+\.[0-9]+\.[0-9]+)'/.exec(src)||/service:'chan-ma-tai-server',version:'([0-9]+\.[0-9]+\.[0-9]+)'/.exec(src);return m?m[1]:null;}
 function downloadText(url){return new Promise((resolve,reject)=>{
  const rq=https.get(url,{timeout:30000},rs=>{if(rs.statusCode!==200){rs.resume();return reject(new Error('http_'+rs.statusCode));}
-  let d='',n=0;rs.on('data',c=>{n+=c.length;if(n>2097152){rq.destroy();reject(new Error('too_large'));}else d+=c;});
-  rs.on('end',()=>resolve(d));});
+  const chunks=[];let n=0;rs.on('data',c=>{n+=c.length;if(n>2097152){rq.destroy();reject(new Error('too_large'));}else chunks.push(c);});
+  rs.on('end',()=>resolve(Buffer.concat(chunks).toString('utf8')));});
  rq.on('timeout',()=>rq.destroy(new Error('timeout')));rq.on('error',reject);});}
 route('POST','/api/admin/self-update',async(req,res,b)=>{
  const ip=(req.socket.remoteAddress||'')+'#su';const f=(fails.get(ip)||[]).filter(t=>now()-t<6e5);
