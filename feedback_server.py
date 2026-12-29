@@ -81,7 +81,7 @@ def norm_app(a):
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
-        if self.path.split("?")[0] not in ("/feedback/list", "/feedback"):
+        if self.path.split("?")[0] not in ("/feedback/list", "/feedback", "/feedback/counts"):
             return self._send(404)
         ip = self.headers.get("X-Real-IP", self.client_address[0])
         now = time.time()
@@ -129,8 +129,11 @@ class H(BaseHTTPRequestHandler):
         if want:
             items = [it for it in items if it["app"] == want]
         items = items[:200]
-        data = json.dumps({"ok": True, "total": total, "counts": counts, "count": len(items), "items": items},
-                          ensure_ascii=False).encode("utf-8")
+        if self.path.split("?")[0] == "/feedback/counts":
+            payload = {"ok": True, "total": total, "counts": counts}
+        else:
+            payload = {"ok": True, "total": total, "counts": counts, "count": len(items), "items": items}
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
@@ -155,13 +158,28 @@ class H(BaseHTTPRequestHandler):
             text = str(body.get("text", "")).strip()
             if not text or len(text) > 2000:
                 return self._send(400)
-            rec = {"recv_ts": int(now * 1000), "ip": ip,
+            ext_id = str(body.get("ext_id", ""))[:80]
+            ts = body.get("ts")
+            recv_ts = int(ts) if isinstance(ts, (int, float)) and 0 < ts <= now * 1000 + 86400000 else int(now * 1000)
+            rec = {"recv_ts": recv_ts, "ip": ip,
                    "app": norm_app(body.get("app", "")),
                    "platform": str(body.get("platform", ""))[:20],
                    "contact": str(body.get("contact", ""))[:60],
                    "version": str(body.get("version", ""))[:20],
+                   "ext_id": ext_id,
                    "text": text}
             with _lock:
+                if ext_id:
+                    try:
+                        with open(OUT, encoding="utf-8") as f:
+                            for line in f:
+                                try:
+                                    if json.loads(line).get("ext_id") == ext_id:
+                                        return self._send(200)
+                                except Exception:
+                                    continue
+                    except FileNotFoundError:
+                        pass
                 os.makedirs(os.path.dirname(OUT), exist_ok=True)
                 with open(OUT, "a", encoding="utf-8") as f:
                     f.write(json.dumps(rec, ensure_ascii=False) + "\n")
