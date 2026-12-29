@@ -112,9 +112,14 @@ export default {
         const rec = raw ? JSON.parse(raw) : null;
         if (!rec || rec.revoked || !(Array.isArray(rec.deviceHashes) ? rec.deviceHashes.includes(p.d) : rec.deviceHash === p.d)) return json({ ok: false, error: "激活无效" }, 403);
         if (rec.expiresAt && rec.expiresAt <= Date.now()) return json({ ok: false, error: "激活已到期", expiresAt: rec.expiresAt }, 403);
-        const contentRaw = await kv.get("adult-content");
+        const lang = ["en", "th"].includes(body.lang) ? body.lang : "zh";
+        const zhRaw = await kv.get("adult-content");
+        let contentRaw = lang === "zh" ? null : await kv.get("adult-content-" + lang);
+        if (!contentRaw) contentRaw = zhRaw;
         if (!contentRaw) return json({ ok: false, error: "内容未就绪" }, 500);
-        return json({ ok: true, expiresAt: rec.expiresAt || 0, content: JSON.parse(contentRaw) });
+        const resp = { ok: true, expiresAt: rec.expiresAt || 0, lang, content: JSON.parse(contentRaw) };
+        if (lang !== "zh" && zhRaw && contentRaw !== zhRaw) resp.contentZh = JSON.parse(zhRaw);
+        return json(resp);
       }
 
 
@@ -150,6 +155,20 @@ export default {
             codes.push(code);
           }
           return json({ ok: true, codes, days });
+        }
+        if (path === "/party-api/admin/content" && request.method === "POST") {
+          const lang = ["en", "th", "zh"].includes(body.lang) ? body.lang : null;
+          const c = body.content || {};
+          const want = { punishSoft: 100, punishHot: 72, punishXhot: 60, truthAdult: 32, dareAdult: 32 };
+          if (!lang) return json({ ok: false, error: "bad lang" }, 400);
+          for (const k of Object.keys(want)) {
+            if (!Array.isArray(c[k]) || c[k].length !== want[k] || c[k].some((x) => typeof x !== "string" || !x.trim()))
+              return json({ ok: false, error: "bad content " + k }, 400);
+          }
+          const payload = JSON.stringify(c);
+          if (payload.length > 300000) return json({ ok: false, error: "too large" }, 400);
+          await kv.put(lang === "zh" ? "adult-content" : "adult-content-" + lang, payload);
+          return json({ ok: true, lang, bytes: payload.length });
         }
         if (path === "/party-api/admin/clean" && request.method === "POST") {
           await kv.put("clean-mode", body.cleanMode === true ? "1" : "0");
