@@ -9,11 +9,16 @@ GET /feedback/list -> 只读列表（最新200条，时间/应用/版本/内容/
 环境变量：FEEDBACK_SMTP_HOST/PORT/USER/PASS/FROM/TO，FEEDBACK_SMTP_SSL=1 用 SSL。
 """
 import json, os, re, smtplib, ssl, threading, time
+from urllib.parse import urlparse, parse_qs
 from collections import defaultdict
 from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, HTTPServer
-import socketserver as ss
-class ThreadingHTTPServer(ss.ThreadingMixIn, HTTPServer): daemon_threads = True
+try:
+    from http.server import ThreadingHTTPServer
+except ImportError:
+    import socketserver
+    class ThreadingHTTPServer(socketserver.ThreadingMixIn, HTTPServer):
+        daemon_threads = True
 
 OUT = os.environ.get("FEEDBACK_OUT", "/var/www/feedback/feedback.jsonl")
 QUEUE = os.path.join(os.path.dirname(OUT), "mail-queue.jsonl")
@@ -68,6 +73,11 @@ def mask(text):
     text = re.sub(r"1[3-9]\d{9}", lambda m: m.group(0)[:3] + "****" + m.group(0)[-4:], text)
     return text
 
+APP_ALIAS={"无唱助眠相声":"助眠","助眠相声":"助眠","助眠":"助眠","影视":"影视","灵狐派对":"派对","派对":"派对","灵狐分流":"直流","灵狐直流":"直流","直流":"直流","分流":"直流","产码台":"产码台"}
+def norm_app(a):
+    a=str(a or "").strip()[:40]
+    return APP_ALIAS.get(a,a or "助眠")
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -91,7 +101,7 @@ class H(BaseHTTPRequestHandler):
                     except Exception:
                         continue
                     items.append({"recv_ts": r.get("recv_ts", 0),
-                                  "app": r.get("app", ""), "version": r.get("version", ""),
+                                  "app": norm_app(r.get("app", "")), "platform": str(r.get("platform",""))[:20], "version": r.get("version", ""),
                                   "text": mask(str(r.get("text", ""))), "status": "未处理"})
         except FileNotFoundError:
             pass
@@ -110,8 +120,16 @@ class H(BaseHTTPRequestHandler):
         except Exception:
             pass
         items.sort(key=lambda x: x["recv_ts"], reverse=True)
+        counts = {}
+        for it in items:
+            counts[it["app"]] = counts.get(it["app"], 0) + 1
+        total = len(items)
+        q = parse_qs(urlparse(self.path).query)
+        want = norm_app(q.get("app", [""])[0]) if q.get("app") else ""
+        if want:
+            items = [it for it in items if it["app"] == want]
         items = items[:200]
-        data = json.dumps({"ok": True, "count": len(items), "items": items},
+        data = json.dumps({"ok": True, "total": total, "counts": counts, "count": len(items), "items": items},
                           ensure_ascii=False).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -138,7 +156,9 @@ class H(BaseHTTPRequestHandler):
             if not text or len(text) > 2000:
                 return self._send(400)
             rec = {"recv_ts": int(now * 1000), "ip": ip,
-                   "app": str(body.get("app", ""))[:40],
+                   "app": norm_app(body.get("app", "")),
+                   "platform": str(body.get("platform", ""))[:20],
+                   "contact": str(body.get("contact", ""))[:60],
                    "version": str(body.get("version", ""))[:20],
                    "text": text}
             with _lock:
