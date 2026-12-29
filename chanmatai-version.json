@@ -2,7 +2,7 @@
   "version": "1.0.4",
   "build": 5,
   "ipa_url": "http://39.97.44.244/chan-ma-tai-v1.0.4.ipa",
-  "size": 861649,
+  "size": 861648,
   "notes": "V1.0.4：直流自用，产码台删直流只留派对（产码/仓库/补时/状态/计算器/话术/账单/反馈中心）；测试码已清理",
   "esign_source_url": "http://39.97.44.244/jinzhao-esign-source.json"
 }

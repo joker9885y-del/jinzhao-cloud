@@ -44,12 +44,12 @@
       "bundleIdentifier": "com.kit.chanmatai",
       "developerName": "Kit",
       "version": "1.0.4",
-      "versionDate": "2026-12-30 04:55",
+      "versionDate": "2026-12-30 05:08",
       "versionDescription": "V1.0.4：直流自用，产码台删直流只留派对（产码/仓库/补时/状态/计算器/话术/账单/反馈中心）；测试码已清理",
       "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.4.ipa",
       "localizedDescription": "产码台：直流与派对激活码产码、仓库、补时补偿、售后查码。",
       "iconURL": "",
-      "size": 861649
+      "size": 861648
     }
   ],
   "news": []
