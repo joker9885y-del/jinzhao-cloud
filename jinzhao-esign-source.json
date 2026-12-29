@@ -43,13 +43,13 @@
       "name": "产码台（iOS版）",
       "bundleIdentifier": "com.kit.chanmatai",
       "developerName": "Kit",
-      "version": "1.0.2",
-      "versionDate": "2026-12-30 02:15",
-      "versionDescription": "V1.0.2：去掉面容ID和万能码打开直接用、售后页全部码状态检测可折叠带手动刷新、真产码接通",
-      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.2.ipa",
+      "version": "1.0.4",
+      "versionDate": "2026-12-30 04:44",
+      "versionDescription": "V1.0.4：直流自用，产码台删直流只留派对（产码/仓库/补时/状态/计算器/话术/账单/反馈中心）；测试码已清理",
+      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.4.ipa",
       "localizedDescription": "产码台：直流与派对激活码产码、仓库、补时补偿、售后查码。",
       "iconURL": "",
-      "size": 866458
+      "size": 861649
     }
   ],
   "news": []

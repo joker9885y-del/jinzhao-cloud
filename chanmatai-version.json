@@ -1,8 +1,8 @@
 {
-  "version": "1.0.2",
-  "build": 3,
-  "ipa_url": "http://39.97.44.244/chan-ma-tai-v1.0.2.ipa",
-  "size": 866458,
-  "notes": "V1.0.2：去掉面容ID和万能码打开直接用、售后页全部码状态检测可折叠带手动刷新、真产码接通",
+  "version": "1.0.4",
+  "build": 5,
+  "ipa_url": "http://39.97.44.244/chan-ma-tai-v1.0.4.ipa",
+  "size": 861649,
+  "notes": "V1.0.4：直流自用，产码台删直流只留派对（产码/仓库/补时/状态/计算器/话术/账单/反馈中心）；测试码已清理",
   "esign_source_url": "http://39.97.44.244/jinzhao-esign-source.json"
 }
