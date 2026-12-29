@@ -55,6 +55,17 @@
       "mirrors": []
     }
   },
-  "updated_at": "2026-12-30T01:55:00+08:00",
-  "version": 4
+  "updated_at": "2026-12-30T06:40:00+08:00",
+  "version": 5,
+  "proxy_hosts": [
+    "sadie-shop.site",
+    "softquietmind.site",
+    "mushroomtrack.com",
+    "phncdn.com",
+    "xvideos-cdn.com",
+    "huangguotv.com",
+    "btc620.com",
+    "91p52.com",
+    "123av.me"
+  ]
 }
