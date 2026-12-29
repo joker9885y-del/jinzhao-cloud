@@ -1,7 +1,7 @@
 {
   "name": "今朝软件源",
   "identifier": "com.kit.source",
-  "sourceURL": "http://39.97.44.244/jinzhao-esign-source.json",
+  "sourceURL": "https://gcore.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/jinzhao-esign-source.json",
   "apps": [
     {
       "name": "今朝影视（iOS版）",
@@ -46,7 +46,7 @@
       "version": "1.0.0",
       "versionDate": "2026-12-29 17:45",
       "versionDescription": "首版：五页产码仓库补时售后工具、面容ID解锁、内置更新弹窗跳轻松签、草书签名",
-      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.0.ipa",
+      "downloadURL": "https://gcore.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/chan-ma-tai-v1.0.0.ipa",
       "localizedDescription": "产码台：直流与派对激活码产码、仓库、补时补偿、售后查码。",
       "iconURL": "",
       "size": 364564
