@@ -6,6 +6,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),crypto=require(
 const PORT=+(process.env.PORT||3200), DATA_DIR=process.env.DATA_DIR||path.join(__dirname,'data');
 const ADMIN_PASSWORD=process.env.ADMIN_PASSWORD||'', SESSION_SECRET=process.env.SESSION_SECRET||'';
 const MASTER_HASH=(process.env.MASTER_ENTRY_CODE_HASH||'').toLowerCase(); // sha256 hex, 服务端只存哈希
+const APP_SECRET=process.env.APP_SECRET||''; // iOS 设备自动会话签名密钥（App 内置可被提取，仅抬高滥用门槛，非强鉴权）
 if(!ADMIN_PASSWORD&&!MASTER_HASH) {console.error('missing ADMIN_PASSWORD or MASTER_ENTRY_CODE_HASH');process.exit(1);}
 if(SESSION_SECRET.length<16){console.error('SESSION_SECRET >=16 required');process.exit(1);}
 fs.mkdirSync(DATA_DIR,{recursive:true});
@@ -206,8 +207,20 @@ route('POST','/api/auth/login',async(req,res,b)=>{
  if(!b.password||!eq(b.password,ADMIN_PASSWORD)){f.push(now());fails.set(ip,f);return send(res,401,{ok:false,error:'bad_credentials'});}
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()});
 });
+// iOS 打开直接用：设备自动会话。App 以内置密钥对 deviceId+时间戳做 HMAC 签名换 8h 令牌，用户零输入。
+// 风险明说：内置密钥可从 IPA 提取，拿到的人可冒充 App 产码；靠限流+可轮换 APP_SECRET 兜底，不是强鉴权。
+route('POST','/api/auth/device',async(req,res,b)=>{
+ const ip=req.socket.remoteAddress||'';const f=(fails.get(ip)||[]).filter(t=>now()-t<6e5);
+ if(f.length>=30)return send(res,429,{ok:false,error:'rate_limited'});
+ if(!APP_SECRET)return send(res,503,{ok:false,error:'app_not_configured'});
+ const deviceId=String(b.deviceId||'').slice(0,64),ts=+b.ts||0;
+ if(!deviceId||Math.abs(now()-ts)>5*6e4)return send(res,400,{ok:false,error:'bad_device_request'});
+ const expect=crypto.createHmac('sha256',APP_SECRET).update(deviceId+'.'+ts).digest('hex');
+ if(!eq(String(b.sig||''),expect)){f.push(now());fails.set(ip,f);return send(res,401,{ok:false,error:'bad_signature'});}
+ fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
+});
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:'1.0.0'}));
+route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:'1.0.2'}));
 
 async function issueHandler(project,req,res,b){
  const tier=project==='linghu'?b.plan:String(b.days);
@@ -431,6 +444,115 @@ route('POST','/api/feedback',async(req,res,b)=>{
  if(!text||text.length>2000)return send(res,400,{ok:false,error:'bad_text'});
  const item=await mutate(()=>{const x={id:uid(),text,contact,at:iso(now())};(S.feedbacks=S.feedbacks||[]).push(x);if(S.feedbacks.length>1000)S.feedbacks=S.feedbacks.slice(-1000);log('feedback_submit',{});return x;});
  send(res,200,{ok:true,id:item.id,at:item.at});
+});
+// 全部码状态：聚合本地客户/库存/赠送码，refresh=1 时直流拉上游客户列表核状态；
+ // 派对上游无单码查询接口，如实标 upstreamChecked:false（本地记录），不假称已核。
+function codeStatus(c,inv){
+ if(c&&c.revoked)return'revoked';
+ if(inv&&inv.status==='void')return'void';
+ const exp=c?c.expiresAt:null;
+ if(exp&&exp<=now())return'expired';
+ if(c&&c.activated)return'active';
+ return'unactivated';
+}
+function tierLabel(project,tier){
+ if(project==='linghu')return (LINGHU[tier]?LINGHU[tier].label:tier);
+ return +tier===0?'永久':tier+'天';
+}
+async function refreshLinghuUpstream(){
+ const{base,token,prefix}=upstreamConfig('linghu');
+ if(!base||!token)return false;
+ try{
+  const r=await fetch(base.replace(/\/+$/,'')+prefix+'/customers?adminToken='+encodeURIComponent(token),{signal:AbortSignal.timeout(10000)});
+  const j=await r.json().catch(()=>({}));
+  const list=Array.isArray(j.customers)?j.customers:(Array.isArray(j.items)?j.items:null);
+  if(!r.ok||!list)return false;
+  await mutate(()=>{
+   for(const u of list){
+    const c=S.customers.find(x=>x.project==='linghu'&&x.upstreamCustomerId&&String(x.upstreamCustomerId)===String(u.customerId??u.id??''));
+    if(!c)continue;
+    if(typeof u.activated==='boolean')c.activated=u.activated;
+    if(typeof u.revoked==='boolean')c.revoked=u.revoked;
+    const exp=u.expiresAt?(typeof u.expiresAt==='number'?u.expiresAt:Date.parse(u.expiresAt)):null;
+    if(exp&&Number.isFinite(exp))c.expiresAt=exp;
+    if(Array.isArray(u.devices))c.devices=u.devices.map(String);
+    else if(Number.isInteger(u.deviceCount))c.upstreamDeviceCount=u.deviceCount;
+    c.upstreamCheckedAt=now();
+   }
+  });
+  return true;
+ }catch{return false;}
+}
+route('GET','/api/codes/status',async(req,res,b,url)=>{
+ const refresh=url.searchParams.get('refresh')==='1';
+ const linghuChecked=refresh?await refreshLinghuUpstream():false;
+ const items=[];
+ const seen=new Set();
+ for(const c of S.customers){
+  seen.add(c.code);
+  const inv=S.inventory.find(i=>i.code===c.code);
+  items.push({code:mask(c.code),project:c.project,tier:tierOf(c),tierLabel:tierLabel(c.project,tierOf(c)),kind:'main',
+   status:codeStatus(c,inv),issued:inv?inv.status:null,
+   devices:Array.isArray(c.devices)&&c.devices.length?c.devices.length:(c.upstreamDeviceCount||0),
+   deviceLimit:c.project==='linghu'?LINGHU[c.plan].devices:3,
+   activatedAt:c.activatedAt?iso(c.activatedAt):null,expiresAt:c.expiresAt?iso(c.expiresAt):null,
+   note:(inv&&inv.note)||c.nickname||c.note||'',source:c.source||'local',
+   upstreamChecked:c.project==='linghu'?!!c.upstreamCheckedAt:false});
+ }
+ for(const inv of S.inventory){
+  if(seen.has(inv.code))continue;
+  items.push({code:mask(inv.code),project:inv.project,tier:inv.tier,tierLabel:tierLabel(inv.project,inv.tier),kind:'main',
+   status:codeStatus(null,inv),issued:inv.status,devices:0,
+   deviceLimit:inv.project==='linghu'?(LINGHU[inv.tier]?LINGHU[inv.tier].devices:1):3,
+   activatedAt:null,expiresAt:null,note:inv.note||'',source:inv.source||'local',upstreamChecked:false});
+ }
+ for(const g of S.giftCodes){
+  items.push({code:mask(g.code),project:'party',tier:String(g.days),tierLabel:g.days+'天赠送',kind:'gift',
+   status:g.status==='activated'?(g.expiresAt&&g.expiresAt<=now()?'expired':'active'):(g.status==='expired'?'expired':'unactivated'),
+   issued:'issued',devices:g.deviceId?1:0,deviceLimit:1,
+   activatedAt:g.activatedAt?iso(g.activatedAt):null,expiresAt:g.expiresAt?iso(g.expiresAt):null,
+   note:'赠送码',source:'local',upstreamChecked:false});
+ }
+ const groups=['linghu','party'].map(project=>{
+  const list=items.filter(i=>i.project===project);
+  const counts={total:list.length,unactivated:0,active:0,expired:0,revoked:0,void:0};
+  for(const i of list)counts[i.status]=(counts[i.status]||0)+1;
+  return{project,name:project==='linghu'?'直流':'派对',counts,items:list};
+ });
+ send(res,200,{ok:true,checkedAt:iso(now()),refreshed:refresh,
+  upstream:{linghu:linghuChecked,party:false,partyNote:'派对上游无单码查询接口，派对状态为本地记录'},
+  total:items.length,groups});
+});
+// 存量码回填导入（真实码只进服务端数据，不进公开仓库）：幂等，已存在只补字段
+route('POST','/api/codes/import',async(req,res,b)=>{
+ if(!Array.isArray(b.items)||b.items.length>500)return send(res,400,{ok:false,error:'bad_items'});
+ const r=await mutate(()=>{
+  let imported=0,updated=0;
+  for(const it of b.items){
+   const code=String(it.code||'').trim().toUpperCase();if(!code)continue;
+   const project=it.project==='linghu'?'linghu':'party';
+   const tier=project==='linghu'?(it.plan||it.tier||'year'):String(it.days??it.tier??30);
+   let c=findCustomer(code);
+   if(!c){c={id:uid(),code,upstreamCustomerId:it.upstreamCustomerId?String(it.upstreamCustomerId):null,project,
+     plan:project==='linghu'?tier:null,days:project==='party'?+tier:null,activated:false,revoked:false,expiresAt:null,
+     pendingRenewDays:0,devices:[],platform:null,deviceId:null,email:'',nickname:'',note:'',source:'backfill',
+     rebindHistory:[],manualAllowRebind:false,anomaly:{level:'none',yellowCount:0,redAt:null,lastAt:null}};
+    S.customers.push(c);imported++;}else updated++;
+   if(typeof it.activated==='boolean')c.activated=it.activated;
+   if(typeof it.revoked==='boolean')c.revoked=it.revoked;
+   if(it.activatedAt)c.activatedAt=typeof it.activatedAt==='number'?it.activatedAt:Date.parse(it.activatedAt);
+   if(it.expiresAt)c.expiresAt=typeof it.expiresAt==='number'?it.expiresAt:Date.parse(it.expiresAt);
+   if(Number.isInteger(it.devices))c.upstreamDeviceCount=it.devices;
+   if(it.note)c.note=String(it.note).slice(0,200);
+   if(it.nickname)c.nickname=String(it.nickname).slice(0,100);
+   if(it.email)c.email=String(it.email).slice(0,200);
+   if(!S.inventory.find(i=>i.code===code))
+    S.inventory.push({id:uid(),code,project,tier,status:it.issued==='unissued'?'unissued':'issued',batch:'backfill',note:String(it.note||'存量回填').slice(0,200),at:now(),source:'backfill'});
+  }
+  log('codes_import',{imported,updated});
+  return{imported,updated};
+ });
+ send(res,200,{ok:true,...r});
 });
 route('GET','/api/backup/export',async(req,res)=>send(res,200,{ok:true,exportedAt:iso(now()),summary:{records:S.records.length,inventory:S.inventory.length,customers:S.customers.length,coupons:S.coupons.length,giftCodes:S.giftCodes.length,emails:S.emails.length,bills:S.bills.length,logs:S.logs.length},data:S}));
 route('POST','/api/backup/import',async(req,res,b)=>{

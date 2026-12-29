@@ -28,6 +28,7 @@ const mock=http.createServer((req,res)=>{let d='';req.on('data',c=>d+=c);req.on(
  process.env.PORT='0';process.env.DATA_DIR=dir;process.env.ADMIN_PASSWORD='test-password';
  process.env.SESSION_SECRET='test-session-secret-16+';process.env.LINGHU_API_BASE=`http://127.0.0.1:${mp}`;
  process.env.PARTY_API_BASE=`http://127.0.0.1:${mp}`;process.env.LINGHU_ADMIN_TOKEN='mock';process.env.PARTY_ADMIN_TOKEN='mock';
+ process.env.APP_SECRET='app-secret-test';
  process.env.MASTER_ENTRY_CODE_HASH=crypto.createHash('sha256').update('MASTER-TEST').digest('hex');
  const {server}=require('./server.js');await new Promise(r=>server.listen(0,r));const base=`http://127.0.0.1:${server.address().port}`;
  let cookie='';
@@ -154,5 +155,28 @@ const mock=http.createServer((req,res)=>{let d='';req.on('data',c=>d+=c);req.on(
  r=await raw('GET','/api/feedback-center',null,bearer);
  const cm=r.j.categories.find(c=>c.software==='chanmatai');
  ok(cm.connected===true&&cm.count===1&&cm.items[0].text==='产码台自有反馈测试'&&cm.items[0].contact==='wx-test'&&r.j.total===5,'反馈中心chanmatai含自有反馈总汇总5');
+ // V1.0.2 设备自动会话：签名对回token、签名错401、时间戳过期400
+ const devTs=Date.now();const devSig=crypto.createHmac('sha256','app-secret-test').update('dev-test-1.'+devTs).digest('hex');
+ r=await call('POST','/api/auth/device',{deviceId:'dev-test-1',ts:devTs,sig:'bad'},false);ok(r.status===401,'设备会话签名错401');
+ r=await call('POST','/api/auth/device',{deviceId:'dev-test-1',ts:devTs-10*6e4,sig:devSig},false);ok(r.status===400,'设备会话时间戳过期400');
+ r=await call('POST','/api/auth/device',{deviceId:'dev-test-1',ts:devTs,sig:devSig},false);
+ ok(r.status===200&&typeof r.j.token==='string','设备自动会话签名对回token零输入');
+ const devToken=r.j.token;
+ // V1.0.2 全部码状态 + 存量回填导入幂等
+ r=await raw('POST','/api/codes/import',{items:[
+  {code:'JH-BACK-0001-AAAA',project:'party',days:0,note:'存量永久',activated:true,devices:2},
+  {code:'JH-BACK-0002-BBBB',project:'party',days:7,note:'存量体验',activated:true,expiresAt:Date.now()-864e5},
+  {code:'LH-BACK-0003-CCCC',project:'linghu',plan:'year',note:'存量年付'}]},devToken);
+ ok(r.status===200&&r.j.imported===3,'存量码回填导入3张');
+ r=await raw('POST','/api/codes/import',{items:[{code:'JH-BACK-0001-AAAA',project:'party',days:0}]},devToken);
+ ok(r.j.imported===0&&r.j.updated===1,'存量回填幂等不重复');
+ r=await raw('GET','/api/codes/status?refresh=1',null,devToken);
+ const pg=r.j.groups.find(g=>g.project==='party'),lg=r.j.groups.find(g=>g.project==='linghu');
+ ok(r.status===200&&r.j.refreshed===true&&!!r.j.checkedAt,'全部码状态刷新回checkedAt');
+ ok(pg.counts.total>=3&&pg.items.some(i=>i.code.startsWith('JH-BA')&&i.status==='active'&&i.devices===2),'派对存量永久码已激活绑2台');
+ ok(pg.items.some(i=>i.status==='expired'),'派对存量过期码标已过期');
+ ok(lg.items.some(i=>i.source==='backfill'&&i.status==='unactivated'),'直流存量码未激活回填标记');
+ ok(r.j.upstream.party===false&&/无单码查询/.test(r.j.upstream.partyNote),'派对上游无单码查询如实标注');
+ ok(!JSON.stringify(r.j).includes('JH-BACK-0001-AAAA'),'状态接口码脱敏不回明文');
  console.log(`ALL PASS ${passed} assertions`);server.close();mock.close();process.exit(0);
 })().catch(e=>{console.error('FAIL',e);process.exit(1);});
