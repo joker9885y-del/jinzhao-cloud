@@ -417,8 +417,18 @@ route('GET','/api/bills',async(req,res)=>{
  for(const x of S.bills){total+=x.price;if(new Date(x.at).toISOString().slice(0,10)===today)todayTotal+=x.price;const k=x.project+'/'+x.channel;by[k]=(by[k]||0)+x.price;}
  const r1=v=>Math.round(v*10)/10;send(res,200,{ok:true,total:r1(total),today:r1(todayTotal),byProjectChannel:Object.fromEntries(Object.entries(by).map(([k,v])=>[k,r1(v)])),count:S.bills.length});
 });
-// 反馈中心：总汇总+按软件分类。派对/直流真代理上游（失败 connected:false 明说，不造假）；
-// 影视仅 mailto、助眠仅提交无读取接口、产码台自有反馈提交接口未部署，均未接通。
+// 统一反馈聚合口：GET {FEEDBACK_API_BASE}/feedback/list?app=影视|助眠|派对（默认 ECS 国内直连）
+// 影视/助眠真通道走聚合口；派对上游失败时回退聚合口（派对提交已同步聚合口）。
+async function fetchUnified(app){
+ const base=(process.env.FEEDBACK_API_BASE||'http://39.97.44.244').replace(/\/+$/,'');
+ let r;try{r=await fetch(base+'/feedback/list?app='+encodeURIComponent(app),{signal:AbortSignal.timeout(10000)});}
+ catch{throw upstreamError('upstream_fail',502,{action:'feedback',project:app});}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||j.ok===false||!Array.isArray(j.items))throw upstreamError('upstream_fail',502,{action:'feedback',project:app,upstreamStatus:r.status});
+ const items=j.items.filter(x=>!/^deploy-check/.test(x.text||'')&&x.text!=='check').map(x=>({id:x.recv_ts,text:x.text??'',contact:'',at:x.recv_ts?new Date(x.recv_ts).toISOString():null,status:x.status||'未处理',version:x.version||''})).sort(byAtDesc);
+ return{total:items.length,items};
+}
+// 反馈中心：总汇总+按软件分类。派对/直流真代理上游，影视/助眠走统一聚合口（失败 connected:false 明说，不造假）。
 // 上游无已读状态字段，故不回 unread（不拿 total 冒充未读）。
 route('GET','/api/party/feedback',async(req,res)=>{
  let r;try{r=await fetchFeedback('party');}catch(e){return sendUpstreamError(res,e);}
@@ -429,11 +439,17 @@ route('GET','/api/feedback-center',async(req,res)=>{
   try{const r=await fetchFeedback(project);return{software,name,count:r.total,connected:true,items:r.items};}
   catch(e){return{software,name,count:0,connected:false,note:failNote,error:e.upstreamError||'upstream_fail',...(e.upstreamStatus?{upstreamStatus:e.upstreamStatus}:{}),items:[]};}
  };
+ const liveUnified=async(software,name,app,failNote)=>{
+  try{const r=await fetchUnified(app);return{software,name,count:r.total,connected:true,items:r.items};}
+  catch(e){return{software,name,count:0,connected:false,note:failNote,error:e.upstreamError||'upstream_fail',items:[]};}
+ };
+ let partyCat=await live('party','派对','party','派对通道未接通');
+ if(!partyCat.connected)partyCat=await liveUnified('party','派对','派对','派对通道未接通');
  const categories=[
-  await live('party','派对','party','派对通道未接通'),
+  partyCat,
   await live('zhiliu','直流','linghu','直流通道未接通'),
-  {software:'yingshi',name:'影视',count:0,connected:false,note:'未接通：仅mailto邮件，无读取接口',items:[]},
-  {software:'zhumian',name:'助眠',count:0,connected:false,note:'未接通：只有提交接口，无读取接口',items:[]},
+  await liveUnified('yingshi','影视','影视','影视通道未接通'),
+  await liveUnified('zhumian','助眠','助眠','助眠通道未接通'),
   {software:'chanmatai',name:'产码台',count:(S.feedbacks||[]).length,connected:true,items:[...(S.feedbacks||[])].sort(byAtDesc).map(x=>({id:x.id,text:x.text,contact:x.contact||'',at:x.at}))},
  ];
  send(res,200,{ok:true,total:categories.reduce((n,c)=>n+(c.connected?c.count:0),0),categories});
