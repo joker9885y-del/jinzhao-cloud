@@ -9,11 +9,8 @@
       "mirrors": []
     },
     "missav": {
-      "base_url": "https://missav.live",
-      "mirrors": [
-        "https://missav.ws",
-        "https://missav.ai"
-      ]
+      "base_url": "https://123av.com",
+      "mirrors": []
     },
     "jable": {
       "base_url": "https://jable.tv",
@@ -58,6 +55,6 @@
       "mirrors": []
     }
   },
-  "updated_at": "2026-12-30T00:05:00+08:00",
-  "version": 3
+  "updated_at": "2026-12-30T01:55:00+08:00",
+  "version": 4
 }
