@@ -7,13 +7,13 @@
       "name": "今朝影视（iOS版）",
       "bundleIdentifier": "com.kit.movieplayer",
       "developerName": "Kit",
-      "version": "1.5.4",
-      "versionDate": "2026-12-29 22:24",
-      "versionDescription": "底栏放大适中、海报封面大框联动动画、头像签名抠干净、成人点开自动解析直播、成人源打开自愈、片源域名远程自动更新不用手动更、推荐过滤赛事",
-      "downloadURL": "http://39.97.44.244/movie-player-v1.5.4.ipa",
+      "version": "1.5.5",
+      "versionDate": "2026-12-29 23:46",
+      "versionDescription": "成人源修复不再全空、头像签名金色显示、黄果封面与播放TLS失败自动降级、详情右滑返回",
+      "downloadURL": "http://39.97.44.244/movie-player-v1.5.5.ipa",
       "localizedDescription": "今朝影视",
       "iconURL": "",
-      "size": 1386947
+      "size": 1402591
     },
     {
       "name": "助眠（iOS版）",
@@ -43,13 +43,13 @@
       "name": "产码台（iOS版）",
       "bundleIdentifier": "com.kit.chanmatai",
       "developerName": "Kit",
-      "version": "1.0.0",
-      "versionDate": "2026-12-29 17:45",
-      "versionDescription": "首版：五页产码仓库补时售后工具、面容ID解锁、内置更新弹窗跳轻松签、草书签名",
-      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.0.ipa",
+      "version": "1.0.1",
+      "versionDate": "2026-12-29 20:22",
+      "versionDescription": "V1.0.1：版本号只显V1.0.1无括号、金签图标、更新卡去署名更清爽",
+      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.1.ipa",
       "localizedDescription": "产码台：直流与派对激活码产码、仓库、补时补偿、售后查码。",
       "iconURL": "",
-      "size": 364564
+      "size": 838810
     }
   ],
   "news": []
