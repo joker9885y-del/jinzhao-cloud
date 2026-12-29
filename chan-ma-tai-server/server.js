@@ -220,7 +220,7 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:'1.0.2'}));
+route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:'1.0.3'}));
 
 async function issueHandler(project,req,res,b){
  const tier=project==='linghu'?b.plan:String(b.days);
@@ -461,8 +461,7 @@ route('POST','/api/feedback',async(req,res,b)=>{
  const item=await mutate(()=>{const x={id:uid(),text,contact,at:iso(now())};(S.feedbacks=S.feedbacks||[]).push(x);if(S.feedbacks.length>1000)S.feedbacks=S.feedbacks.slice(-1000);log('feedback_submit',{});return x;});
  send(res,200,{ok:true,id:item.id,at:item.at});
 });
-// 全部码状态：聚合本地客户/库存/赠送码，refresh=1 时直流拉上游客户列表核状态；
- // 派对上游无单码查询接口，如实标 upstreamChecked:false（本地记录），不假称已核。
+// 全部码状态：聚合本地客户/库存/赠送码，refresh=1 时直流拉上游客户列表、派对逐码调上游 query 核状态/绑台/到期。
 function codeStatus(c,inv){
  if(c&&c.revoked)return'revoked';
  if(inv&&inv.status==='void')return'void';
@@ -499,9 +498,42 @@ async function refreshLinghuUpstream(){
   return true;
  }catch{return false;}
 }
+async function refreshPartyUpstream(){
+ const{base,token,prefix}=upstreamConfig('party');
+ if(!base||!token)return false;
+ const codes=[...new Set([...S.customers.filter(c=>c.project==='party').map(c=>c.code),
+  ...S.inventory.filter(i=>i.project==='party').map(i=>i.code)])];
+ let checked=0;
+ for(let i=0;i<codes.length;i+=5){
+  await Promise.all(codes.slice(i,i+5).map(async code=>{
+   try{
+    const r=await fetch(base.replace(/\/+$/,'')+prefix+'/query',{method:'POST',
+     headers:{'Content-Type':'application/json','x-admin-token':token},
+     body:JSON.stringify({code}),signal:AbortSignal.timeout(10000)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.ok!==true)return;
+    await mutate(()=>{
+     let c=S.customers.find(x=>x.project==='party'&&x.code===code);
+     if(!c){const inv=S.inventory.find(x=>x.code===code);
+      c={id:uid(),code,upstreamCustomerId:null,project:'party',plan:null,days:j.days??(inv?+inv.tier:null),
+       activated:false,revoked:false,expiresAt:null,pendingRenewDays:0,devices:[],platform:null,deviceId:null,
+       email:'',nickname:'',note:(inv&&inv.note)||'',source:'upstream'};S.customers.push(c);}
+     c.activated=j.status==='active'||j.status==='expired';
+     c.revoked=!!j.revoked;
+     if(j.activatedAt)c.activatedAt=j.activatedAt;
+     c.expiresAt=j.expiresAt||null;
+     if(Number.isInteger(j.deviceCount))c.upstreamDeviceCount=j.deviceCount;
+     c.upstreamCheckedAt=now();checked++;
+    });
+   }catch{}
+  }));
+ }
+ return checked>0;
+}
 route('GET','/api/codes/status',async(req,res,b,url)=>{
  const refresh=url.searchParams.get('refresh')==='1';
  const linghuChecked=refresh?await refreshLinghuUpstream():false;
+ const partyChecked=refresh?await refreshPartyUpstream():false;
  const items=[];
  const seen=new Set();
  for(const c of S.customers){
@@ -513,7 +545,7 @@ route('GET','/api/codes/status',async(req,res,b,url)=>{
    deviceLimit:c.project==='linghu'?LINGHU[c.plan].devices:3,
    activatedAt:c.activatedAt?iso(c.activatedAt):null,expiresAt:c.expiresAt?iso(c.expiresAt):null,
    note:(inv&&inv.note)||c.nickname||c.note||'',source:c.source||'local',
-   upstreamChecked:c.project==='linghu'?!!c.upstreamCheckedAt:false});
+   upstreamChecked:!!c.upstreamCheckedAt});
  }
  for(const inv of S.inventory){
   if(seen.has(inv.code))continue;
@@ -536,7 +568,7 @@ route('GET','/api/codes/status',async(req,res,b,url)=>{
   return{project,name:project==='linghu'?'直流':'派对',counts,items:list};
  });
  send(res,200,{ok:true,checkedAt:iso(now()),refreshed:refresh,
-  upstream:{linghu:linghuChecked,party:false,partyNote:'派对上游无单码查询接口，派对状态为本地记录'},
+  upstream:{linghu:linghuChecked,party:partyChecked,...(partyChecked?{}:{partyNote:'派对上游未核到，状态为本地记录'})},
   total:items.length,groups});
 });
 // 存量码回填导入（真实码只进服务端数据，不进公开仓库）：幂等，已存在只补字段
