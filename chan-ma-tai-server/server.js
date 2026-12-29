@@ -220,7 +220,7 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-const CURRENT_VERSION='1.0.5';
+const CURRENT_VERSION='1.0.6';
 route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
 // 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
 // 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
@@ -645,16 +645,17 @@ route('POST','/api/codes/import',async(req,res,b)=>{
 // 清理测试/存量码本地记录（主人鉴权）：按明文码或备注包含匹配，只删本地客户/库存/赠送记录，不动上游（上游已封/已解绑的照旧）
 route('POST','/api/codes/purge',async(req,res,b)=>{
  const codesIn=Array.isArray(b.codes)?b.codes:null;
- const noteIn=typeof b.noteContains==='string'?b.noteContains.trim():'';
+ const noteIn=typeof b.noteContains==='string'?b.noteContains.trim():'';const sourceIn=b.source==='local'?'local':'';
  if(codesIn&&codesIn.length>500)return send(res,400,{ok:false,error:'bad_purge_filter'});
  if(noteIn.length>100)return send(res,400,{ok:false,error:'bad_purge_filter'});
  const targets=new Set((codesIn||[]).map(c=>String(c||'').trim().toUpperCase()).filter(Boolean));
- if(!targets.size&&!noteIn)return send(res,400,{ok:false,error:'bad_purge_filter'}); // 空条件绝不全删
+ if(!targets.size&&!noteIn&&!sourceIn)return send(res,400,{ok:false,error:'bad_purge_filter'}); // 空条件绝不全删
  const r=await mutate(()=>{
   if(noteIn){
    for(const c of S.customers)if(String(c.note||'').includes(noteIn)||String(c.nickname||'').includes(noteIn))targets.add(c.code);
    for(const i of S.inventory)if(String(i.note||'').includes(noteIn))targets.add(i.code);
   }
+  if(sourceIn){for(const c of S.customers)if(c.source===sourceIn)targets.add(c.code);for(const i of S.inventory)if(i.source===sourceIn)targets.add(i.code);}
   const removed=new Set();let customers=0,inventory=0,giftCodes=0;
   S.customers=S.customers.filter(c=>{if(targets.has(c.code)){customers++;removed.add(c.code);return false;}return true;});
   S.inventory=S.inventory.filter(i=>{if(targets.has(i.code)){inventory++;removed.add(i.code);return false;}return true;});
