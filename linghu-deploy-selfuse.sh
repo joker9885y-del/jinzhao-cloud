@@ -26,8 +26,8 @@ fetch(){ # name parts outfile sha256
   echo "$4  /tmp/$3" | sha256sum -c -
 }
 fetch server 1 linghu-server.tar.gz 969ecabb3cde90e5f7a4560af08a381d9a05b1aad13ef0ff255663dd28cccd1d
-fetch apk 1 linghu-fenliu-android-v1.0.0.apk b6bb34020a2c1dc573e5f91f7992dc087d9dc19d20c646dd264ad50b69d500a7
-fetch exe 10 linghu-fenliu-windows-v1.0.0.exe 9901f882610e2d8afceaf5be03817c197b166d8dcf8f91283dc73b8f5d15ce90
+fetch apk 3 linghu-fenliu-android-v1.0.0.apk b6bb34020a2c1dc573e5f91f7992dc087d9dc19d20c646dd264ad50b69d500a7
+fetch exe 31 linghu-fenliu-windows-v1.0.0.exe 9901f882610e2d8afceaf5be03817c197b166d8dcf8f91283dc73b8f5d15ce90
 echo "== 部署服务端（env/db 不动）"
 tar xzf /tmp/linghu-server.tar.gz -C /opt/linghu-fenliu
 id linghu >/dev/null 2>&1 && chown -R linghu:linghu /opt/linghu-fenliu /var/lib/linghu-fenliu || true
