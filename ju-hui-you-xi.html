@@ -439,6 +439,46 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
 .tier-pick button.on{border-color:var(--accent2);background:linear-gradient(150deg,rgba(224,68,127,.1),rgba(224,68,127,.04));box-shadow:0 5px 14px rgba(224,68,127,.16)}
 .tier-pick button.on b{color:var(--accent2)}
 
+/* ---------- 惩罚预览 ---------- */
+.preview-entry{width:100%;margin-top:8px;display:flex;align-items:center;gap:8px;text-align:left;
+  padding:8px 13px;min-height:38px;border-radius:13px;border:1px solid var(--line-soft);
+  background:linear-gradient(135deg,var(--card),var(--card2));box-shadow:var(--shadow-sm);
+  font-size:13.5px;font-weight:850;color:var(--accent);transition:transform .12s}
+.preview-entry:active{transform:scale(.985)}
+.preview-entry .pv-sub{font-size:12px;font-weight:650;color:var(--muted)}
+.preview-entry .pv-arrow{margin-left:auto;font-size:17px;line-height:1;color:var(--muted);font-weight:700}
+.pv-head{display:flex;align-items:center;gap:8px}
+.pv-head h3{margin:0}
+.mini-refresh{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;
+  padding:4px 11px;min-height:30px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);font-size:12.5px;font-weight:800;color:var(--accent);box-shadow:var(--shadow-sm)}
+.mini-refresh:active{transform:scale(.95)}
+.pv-card{margin-top:10px;border:1px solid var(--line-soft);border-radius:16px;padding:12px 13px;
+  background:linear-gradient(150deg,var(--card),var(--card2));box-shadow:var(--shadow-sm)}
+.pv-card.cur{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent-soft),var(--shadow-sm)}
+.pv-top{display:flex;align-items:center;gap:8px}
+.pv-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.pv-name{font-size:15.5px;font-weight:900;letter-spacing:.02em}
+.pv-pick{margin-left:auto;flex:none}
+.btn.amber{background:linear-gradient(145deg,#e08a1e,#9a4a08);box-shadow:0 7px 18px rgba(180,83,9,.34),inset 0 1px 0 rgba(255,255,255,.32)}
+.pv-scale{margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.pv-list{list-style:none;margin:8px 0 0;padding:0;counter-reset:pvn}
+.pv-list li{counter-increment:pvn;display:flex;gap:8px;align-items:flex-start;margin-top:6px;
+  padding:7px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);
+  font-size:13px;line-height:1.55}
+.pv-list li::before{content:counter(pvn);flex:none;width:17px;height:17px;margin-top:1px;border-radius:6px;
+  background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:850;
+  display:flex;align-items:center;justify-content:center}
+.pv-lock{margin-top:8px;padding:11px 10px;border-radius:10px;border:1px dashed var(--line);
+  text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6;background:var(--card)}
+.pv-lock svg{width:15px;height:15px;vertical-align:-2.5px;margin-right:4px;color:var(--accent2)}
+.pv-note{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.65}
+.tier-preview{margin-top:12px;border:1px solid var(--line-soft);border-radius:14px;padding:11px 12px;
+  background:linear-gradient(150deg,var(--card),var(--card2))}
+.tier-preview .tp-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:900}
+.tier-preview .tp-head .tp-tier{color:var(--accent2)}
+.tier-preview.drink .tp-head .tp-tier{color:var(--amber)}
+
 /* ---------- 扫雷 ---------- */
 .mine-board{display:grid;gap:4px;max-width:488px;margin:0 auto;width:100%;padding:10px;border-radius:18px;
   background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line-soft);box-shadow:var(--shadow-sm)}
@@ -821,6 +861,7 @@ input.fb-contact:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 
     </div>
 
     <div class="mode-banner" id="modeBanner"></div>
+    <button class="preview-entry" id="previewEntry"><span>惩罚预览</span><span class="pv-sub">看看各档都罚什么，再选档</span><span class="pv-arrow">›</span></button>
 
     <div class="lock-bar" id="lockBar">
       <div class="lock-row" id="adultLockRow">
@@ -1650,6 +1691,7 @@ function renderMode(){
   $("#adultLockIco").innerHTML=adultUnlocked?UNLOCK_SVG:LOCK_SVG;
   $("#modeAdultBtn").setAttribute("aria-label",adultUnlocked?"成人版（已解锁）":"成人版（需激活）");
   paintLockBar();
+  $("#previewEntry").style.display=cleanMode?"none":"";
   $$("[data-mode-badge]").forEach(function(b){
     b.textContent=adult?("惩罚：成人版·"+tierName(state.adultTier)):drink?"惩罚：喝酒版":"惩罚：正常版";
     b.classList.toggle("adult",adult);
@@ -1673,6 +1715,78 @@ $("#modeNormalBtn").onclick=function(){
   if(effMode()==="normal")return;
   state.mode="normal";save();renderMode();toast("已切回正常版惩罚");
 };
+
+/* ================= 惩罚预览 ================= */
+/* 示例独立随机抽，不动 punishDecks，正式抽惩罚顺序不受预览影响 */
+function previewSample(key,n){
+  var pool=punishPool(key)||[];
+  if(!pool.length)return [];
+  var idx=shuffle(pool.map(function(_,i){return i})).slice(0,Math.min(n||3,pool.length));
+  return idx.map(function(i){var it=pool[i];return typeof it==="string"?it:(it&&it.text)||""});
+}
+function previewListHTML(key){
+  var items=previewSample(key,3);
+  if(!items.length)return '<div class="pv-lock">这一档示例暂时加载不出来</div>';
+  return '<ol class="pv-list">'+items.map(function(t){return "<li>"+esc(t)+"</li>"}).join("")+"</ol>";
+}
+var PREVIEW_TIERS=[
+  {key:"normal",name:"正常版",dot:"var(--green)",scale:"搞笑不伤人，全家都能玩"},
+  {key:"drink",name:"喝酒版",dot:"var(--gold)",scale:"只有喝的量，没有文字任务；量力而行，可用饮料或水代替"},
+  {key:"soft",name:"成人版 · 暧昧档",dot:"#f0568f",scale:"对视、耳边情话、拥抱、交杯，暧昧但克制"},
+  {key:"hot",name:"成人版 · 火辣档",dot:"var(--accent2)",scale:"亲吻、坐大腿、贴身慢舞，真成人聚会尺度"},
+  {key:"xhot",name:"成人版 · 极辣档",dot:"var(--accent2-deep)",scale:"舌吻、种草莓、脱一件，成人聚会上限尺度"}
+];
+function previewCurrentKey(){
+  var em=effMode();
+  return em==="adult"?state.adultTier:em;
+}
+function openPreviewSheet(){
+  if(cleanMode)return;
+  var cur=previewCurrentKey();
+  var adultReady=canAdult();
+  var cards=PREVIEW_TIERS.map(function(t){
+    var isAdult=t.key==="soft"||t.key==="hot"||t.key==="xhot";
+    var locked=isAdult&&!(adultReady&&(punishPool(t.key)||[]).length);
+    var isCur=t.key===cur;
+    var body=locked
+      ?'<div class="pv-lock"><span style="display:inline-flex;vertical-align:-2px">'+LOCK_SVG.replace("<svg",'<svg width="15" height="15"')+'</span>激活后可看真实示例</div>'
+      :'<div data-pv-list="'+t.key+'">'+previewListHTML(t.key)+"</div>";
+    var btn=isCur
+      ?'<button class="btn small ghost pv-pick" disabled>使用中</button>'
+      :locked
+      ?'<button class="btn small pink pv-pick" data-pv-pick="'+t.key+'">激活解锁</button>'
+      :'<button class="btn small pv-pick'+(isAdult?" pink":t.key==="drink"?" amber":" green")+'" data-pv-pick="'+t.key+'">选这一档</button>';
+    return '<div class="pv-card'+(isCur?" cur":"")+'">'+
+      '<div class="pv-top"><span class="pv-dot" style="background:'+t.dot+'"></span>'+
+      '<span class="pv-name">'+t.name+"</span>"+btn+"</div>"+
+      '<div class="pv-scale">'+t.scale+"</div>"+body+"</div>";
+  }).join("");
+  openSheet(
+    '<div class="pv-head"><h3>惩罚预览</h3>'+
+    '<button class="mini-refresh" id="pvRefresh">换一批示例</button></div>'+
+    '<p class="sub" style="margin-top:7px">每档随机抽 3 条真实惩罚给你看尺度，选好档点「选这一档」；正式玩时输了随机抽，弹窗里可换一条或跳过。</p>'+
+    cards+
+    '<p class="pv-note">成人档仅限 18 岁以上、全员自愿；涉及接触先征得对方同意。喝酒版量力而行，酒一律可用饮料或水代替。</p>'+
+    '<div class="sheet-btns"><button class="btn ghost" id="pvClose">关掉</button></div>'
+  );
+  $("#pvRefresh").onclick=function(){
+    $$("[data-pv-list]").forEach(function(el){el.innerHTML=previewListHTML(el.dataset.pvList)});
+  };
+  $$("[data-pv-pick]").forEach(function(b){b.onclick=function(){
+    var key=b.dataset.pvPick;
+    if(key==="normal"){
+      state.mode="normal";save();renderMode();closeSheet();toast("已切回正常版惩罚");
+    }else if(key==="drink"){
+      openDrinkSheet();
+    }else if(canAdult()&&(punishPool(key)||[]).length){
+      openAdultSheet(key);
+    }else{
+      openLockSheet();
+    }
+  }});
+  $("#pvClose").onclick=closeSheet;
+}
+$("#previewEntry").onclick=openPreviewSheet;
 $("#modeDrinkBtn").onclick=function(){
   if(cleanMode)return;
   if(effMode()==="drink"){toast("已经是喝酒版：输了只抽喝的量");return}
@@ -1687,6 +1801,9 @@ function openDrinkSheet(){
     '<div class="drink-glasses">'+drinkGlassSVG(0.35,0)+drinkGlassSVG(0.5,1)+drinkGlassSVG(1,2)+'</div>'+
     '<div class="drink-cap">容量示意，量力而行</div>'+
     '<p class="sub">喝酒版<b>只有喝的量，没有文字任务</b>：输了随机抽小半杯、半杯、一杯，或分几次小口喝完，也可以邀请一位自愿陪喝，弹窗里用酒杯图显示量。八款游戏共用这一套，弹窗里随时可换一条或跳过。</p>'+
+    '<div class="tier-preview drink"><div class="tp-head"><span>比如会抽到</span><span class="tp-tier">喝酒版示例</span>'+
+    '<button class="mini-refresh" id="drinkPvRefresh">换一批</button></div>'+
+    '<div id="drinkPvList">'+previewListHTML("drink")+'</div></div>'+
     (first?'<p class="sub"><b>首次启用请逐项确认：</b></p><div class="confirm-list">'+
       checks.map(function(c,i){return '<button class="confirm-item" data-dcheck="'+i+'"><span class="box"></span>'+c+'</button>'}).join("")+
       '</div>'
@@ -1709,6 +1826,7 @@ function openDrinkSheet(){
     state.mode="drink";save();renderMode();closeSheet();
     toast("喝酒版已启用：量力而行，可用饮料代替");
   };
+  $("#drinkPvRefresh").onclick=function(){$("#drinkPvList").innerHTML=previewListHTML("drink")};
   $("#drinkNo").onclick=closeSheet;
 }
 $("#modeAdultBtn").onclick=function(){
@@ -1824,10 +1942,10 @@ function openLockSheet(){
   $("#unlockNo").onclick=closeSheet;
   paint();
 }
-function openAdultSheet(){
+function openAdultSheet(preset){
   if(!canAdult()){openLockSheet();return}
   var already=effMode()==="adult";
-  var tier=already?state.adultTier:"soft";
+  var tier=(preset==="soft"||preset==="hot"||preset==="xhot")?preset:already?state.adultTier:"soft";
   openSheet(
     '<h3>'+(already?"成人版换一档":"切换到成人版惩罚？")+'</h3>'+
     '<p class="sub">已解锁'+(adultExpiry?" · 到期 "+adultExpiry:"")+'</p>'+
@@ -1837,7 +1955,10 @@ function openAdultSheet(){
       '<button data-tier="hot"><b>火辣档</b><span>亲吻、坐大腿、贴身慢舞，真成人聚会尺度</span></button>'+
       '<button data-tier="xhot"><b>极辣档</b><span>舌吻、种草莓、脱一件，成人聚会上限尺度</span></button>'+
     '</div>'+
-    '<p class="sub"><b>适龄提示：成人版仅限 18 岁以上、全员自愿时启用。</b>启用前请确认在场所有人都已满 18 岁并且全员自愿；涉及身体接触的条目，必须先得到对方明确同意才能做，对方不同意可降一档。任何人随时可以跳过或换一条，不需要理由。<br><br>'+
+    '<div class="tier-preview"><div class="tp-head"><span>比如会抽到</span><span class="tp-tier" id="adultPvTier"></span>'+
+    '<button class="mini-refresh" id="adultPvRefresh">换一批</button></div>'+
+    '<div id="adultPvList"></div></div>'+
+    '<p class="sub" style="margin-top:12px"><b>适龄提示：成人版仅限 18 岁以上、全员自愿时启用。</b>启用前请确认在场所有人都已满 18 岁并且全员自愿；涉及身体接触的条目，必须先得到对方明确同意才能做，对方不同意可降一档。任何人随时可以跳过或换一条，不需要理由。<br><br>'+
     '每次打开仍默认正常版，需手动切到成人版；解锁状态会保留到到期，点「锁定退出」后需重新激活。</p>'+
     '<div class="sheet-btns">'+
       '<button class="btn pink" id="adultYes"></button>'+
@@ -1845,12 +1966,17 @@ function openAdultSheet(){
       '<button class="btn ghost" id="adultLock">锁定 / 退出成人档</button>'+
     '</div>'
   );
+  function paintPreview(){
+    $("#adultPvTier").textContent=tierName(tier)+"档示例";
+    $("#adultPvList").innerHTML=previewListHTML(tier);
+  }
   function paint(){
     $$("[data-tier]").forEach(function(b){b.classList.toggle("on",b.dataset.tier===tier)});
     $("#adultYes").textContent=(already?"就用":"都成年且自愿，启用")+tierName(tier)+"档";
   }
-  $$("[data-tier]").forEach(function(b){b.onclick=function(){tier=b.dataset.tier;paint()}});
-  paint();
+  $$("[data-tier]").forEach(function(b){b.onclick=function(){tier=b.dataset.tier;paint();paintPreview()}});
+  $("#adultPvRefresh").onclick=paintPreview;
+  paint();paintPreview();
   $("#adultYes").onclick=function(){
     state.mode="adult";state.adultTier=tier;save();renderMode();closeSheet();
     toast("成人版惩罚已启用："+tierName(tier)+"档");
