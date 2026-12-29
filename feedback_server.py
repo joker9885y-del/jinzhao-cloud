@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""意见反馈接收服务：仅本机 127.0.0.1:8080，由 nginx /feedback 转发。
+POST /feedback JSON {app,version,text,ts} -> 先追加 feedback.jsonl 落盘（不丢），
+GET /feedback/list -> 只读列表（最新200条，时间/应用/版本/内容/状态，不含IP；
+状态读同目录 feedback-status.json 的 {recv_ts: "已处理"} 映射，缺省未处理），
+再异步转发到用户邮箱（SMTP 凭据只读服务端环境变量，绝不进 App）。
+邮件失败写入 mail-queue.jsonl 待重试，不影响提交返回。
+限长 16KB、text<=2000 字、单 IP 每分钟最多 5 条。
+环境变量：FEEDBACK_SMTP_HOST/PORT/USER/PASS/FROM/TO，FEEDBACK_SMTP_SSL=1 用 SSL。
+"""
+import json, os, re, smtplib, ssl, threading, time
+from collections import defaultdict
+from email.message import EmailMessage
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+OUT = os.environ.get("FEEDBACK_OUT", "/var/www/feedback/feedback.jsonl")
+QUEUE = os.path.join(os.path.dirname(OUT), "mail-queue.jsonl")
+hits = defaultdict(list)
+_lock = threading.Lock()
+
+def send_mail(rec):
+    host = os.environ.get("FEEDBACK_SMTP_HOST", "")
+    user = os.environ.get("FEEDBACK_SMTP_USER", "")
+    pwd = os.environ.get("FEEDBACK_SMTP_PASS", "")
+    to = os.environ.get("FEEDBACK_MAIL_TO", "")
+    frm = os.environ.get("FEEDBACK_MAIL_FROM", user)
+    if not (host and user and pwd and to):
+        raise RuntimeError("smtp not configured")
+    port = int(os.environ.get("FEEDBACK_SMTP_PORT", "465"))
+    msg = EmailMessage()
+    msg["Subject"] = f"[{rec['app'] or '助眠相声'}] 新意见反馈 v{rec['version']}"
+    msg["From"] = frm
+    msg["To"] = to
+    msg.set_content(
+        f"应用：{rec['app']}\n版本：{rec['version']}\n"
+        f"时间：{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(rec['recv_ts'] / 1000))}\n\n{rec['text']}\n")
+    if os.environ.get("FEEDBACK_SMTP_SSL", "1") == "1":
+        with smtplib.SMTP_SSL(host, port, timeout=20, context=ssl.create_default_context()) as s:
+            s.login(user, pwd)
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=20) as s:
+            s.starttls(context=ssl.create_default_context())
+            s.login(user, pwd)
+            s.send_message(msg)
+
+def forward_async(rec):
+    def run():
+        for delay in (0, 30, 120):
+            if delay:
+                time.sleep(delay)
+            try:
+                send_mail(rec)
+                return
+            except Exception:
+                continue
+        with _lock:
+            os.makedirs(os.path.dirname(QUEUE), exist_ok=True)
+            with open(QUEUE, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    threading.Thread(target=run, daemon=True).start()
+
+def mask(text):
+    text = re.sub(r"[A-Za-z0-9.+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.]+", "***@***", text)
+    text = re.sub(r"\d{17}[\dXx]", "******************", text)
+    text = re.sub(r"1[3-9]\d{9}", lambda m: m.group(0)[:3] + "****" + m.group(0)[-4:], text)
+    return text
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path.split("?")[0] not in ("/feedback/list", "/feedback"):
+            return self._send(404)
+        ip = self.headers.get("X-Real-IP", self.client_address[0])
+        now = time.time()
+        with _lock:
+            hits["get:" + ip] = [t for t in hits["get:" + ip] if now - t < 60]
+            limited = len(hits["get:" + ip]) >= 30
+            if not limited:
+                hits["get:" + ip].append(now)
+        if limited:
+            return self._send(429)
+        items = []
+        try:
+            with open(OUT, encoding="utf-8") as f:
+                for line in f:
+                    try:
+                        r = json.loads(line)
+                    except Exception:
+                        continue
+                    items.append({"recv_ts": r.get("recv_ts", 0),
+                                  "app": r.get("app", ""), "version": r.get("version", ""),
+                                  "text": mask(str(r.get("text", ""))), "status": "未处理"})
+        except FileNotFoundError:
+            pass
+        try:
+            with open(os.path.join(os.path.dirname(OUT), "feedback-status.json"), encoding="utf-8") as f:
+                status_map = json.load(f)
+            kept = []
+            for it in items:
+                s = str(status_map.get(str(it["recv_ts"]), ""))
+                if s == "隐藏":
+                    continue
+                if s in ("未处理", "处理中", "已处理"):
+                    it["status"] = s
+                kept.append(it)
+            items = kept
+        except Exception:
+            pass
+        items.sort(key=lambda x: x["recv_ts"], reverse=True)
+        items = items[:200]
+        data = json.dumps({"ok": True, "count": len(items), "items": items},
+                          ensure_ascii=False).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+    def do_POST(self):
+        if self.path != "/feedback":
+            return self._send(404)
+        ip = self.headers.get("X-Real-IP", self.client_address[0])
+        now = time.time()
+        with _lock:
+            hits[ip] = [t for t in hits[ip] if now - t < 60]
+            limited = len(hits[ip]) >= 5
+        if limited:
+            return self._send(429)
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            if n <= 0 or n > 16384:
+                return self._send(413)
+            body = json.loads(self.rfile.read(n).decode("utf-8"))
+            text = str(body.get("text", "")).strip()
+            if not text or len(text) > 2000:
+                return self._send(400)
+            rec = {"recv_ts": int(now * 1000), "ip": ip,
+                   "app": str(body.get("app", ""))[:40],
+                   "version": str(body.get("version", ""))[:20],
+                   "text": text}
+            with _lock:
+                os.makedirs(os.path.dirname(OUT), exist_ok=True)
+                with open(OUT, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                hits[ip].append(now)
+            forward_async(rec)
+            self._send(200)
+        except Exception:
+            self._send(400)
+    def _send(self, code):
+        data = b'{"ok":true}' if code == 200 else b'{"ok":false}'
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("127.0.0.1", 8080), H).serve_forever()
