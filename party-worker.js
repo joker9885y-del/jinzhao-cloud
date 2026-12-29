@@ -74,7 +74,15 @@ export default {
         };
         if (!rec || rec.revoked) return fail("激活码无效");
         const devHash = await sha(deviceId);
-        if (rec.deviceHash && rec.deviceHash !== devHash) return fail("该激活码已绑定其他设备");
+        if (rec.deviceHash && rec.deviceHash !== devHash) {
+          // 自动换绑（微信清存储导致设备ID变化时免找客服）：按档位每月限次
+          const limit = rec.days === 0 ? 3 : rec.days >= 365 ? 2 : rec.days >= 30 ? 1 : 0;
+          const month = new Date().toISOString().slice(0, 7);
+          if (!rec.rebind || rec.rebind.month !== month) rec.rebind = { month, count: 0 };
+          if (rec.rebind.count >= limit) return fail("该激活码已绑定其他设备，本月换绑次数已用完");
+          rec.rebind.count++; rec.deviceHash = devHash;
+          await kv.put("code:" + codeHash, JSON.stringify(rec));
+        }
         if (!rec.deviceHash) {
           rec.deviceHash = devHash;
           if (!rec.activatedAt) {
