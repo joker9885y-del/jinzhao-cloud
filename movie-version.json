@@ -1,7 +1,7 @@
 {
-  "version": "1.5.8",
-  "build": 25,
-  "ipa_url": "http://39.97.44.244/movie-player-v1.5.8.ipa",
-  "size": 1507385,
-  "notes": "成人六源加载播放修复、小分类真切换、点封面进详情看介绍不再直跳播放、防护页自动重试"
+  "version": "1.5.9",
+  "build": 26,
+  "ipa_url": "http://39.97.44.244/movie-player-v1.5.9.ipa",
+  "size": 1517556,
+  "notes": "成人默认显示不再折叠、成人加载修复"
 }
