@@ -1496,7 +1496,9 @@ async function initLock(){
     var j=await r.json();
     cleanMode=!!j.cleanMode;
   }catch(e){}
-  adultToken=persistGet(UNLOCK_KEY)||"";
+  var _hashT=(location.hash.match(/[#&]t=([^&]+)/)||[])[1];
+  if(_hashT){try{adultToken=decodeURIComponent(_hashT);persistSet(UNLOCK_KEY,adultToken);history.replaceState(null,"",location.pathname+location.search);setTimeout(function(){toast("已同步激活，其他端不用再输码")},600)}catch(e){}}
+  if(!adultToken)adultToken=persistGet(UNLOCK_KEY)||"";
   if(!adultToken){var _t=await idbGet(UNLOCK_KEY);if(_t){adultToken=_t;persistSet(UNLOCK_KEY,_t)}}
   var _d=persistGet(DEVICE_KEY);if(!_d){var _id=await idbGet(DEVICE_KEY);if(_id)persistSet(DEVICE_KEY,_id)}
   if(adultToken&&!cleanMode)await loadAdult();
@@ -1897,7 +1899,7 @@ function openLockSheet(){
     '<div class="sheet-btns sticky stack">'+
       '<button class="btn pink" id="unlockYes" disabled>'+(changing?"换成这个码":"解锁成人档")+'</button>'+
       '<div class="btn-subrow">'+
-      (changing?'<button class="btn ghost" id="lockOff">锁定退出</button>':"")+
+      (changing?'<button class="btn ghost" id="syncBtn">同步到其他端</button><button class="btn ghost" id="lockOff">锁定退出</button>':"")+
       '<button class="btn ghost" id="unlockNo">取消</button>'+
       '</div>'+
     '</div>'
@@ -1958,7 +1960,13 @@ function openLockSheet(){
       showErr("网络连不上，检查网络后再试。");
     }
   };
-  if(changing)$("#lockOff").onclick=lockAdult;
+  if(changing){$("#lockOff").onclick=lockAdult;
+    $("#syncBtn").onclick=async function(){
+      var link=location.origin+location.pathname+"#t="+encodeURIComponent(adultToken);
+      try{await navigator.clipboard.writeText(link);toast("同步链接已复制，发到其他端打开就自动激活")}
+      catch(e){window.prompt("复制这个链接到其他端打开：",link)}
+    };
+  }
   $("#unlockNo").onclick=closeSheet;
   paint();
 }
