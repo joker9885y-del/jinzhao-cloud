@@ -1,0 +1,34 @@
+{
+  "sources": {
+    "juliang": {
+      "base_url": "https://api.juliang.live",
+      "mirrors": []
+    },
+    "vm4k": {
+      "base_url": "https://www.4kvm.net",
+      "mirrors": []
+    },
+    "missav": {
+      "base_url": "https://missav.live",
+      "mirrors": []
+    },
+    "jable": {
+      "base_url": "https://jable.tv",
+      "mirrors": []
+    },
+    "xvideos": {
+      "base_url": "https://www.xvideos.com",
+      "mirrors": []
+    },
+    "pornhub": {
+      "base_url": "https://www.pornhub.com",
+      "mirrors": []
+    },
+    "huangguo": {
+      "base_url": "https://huangguo.de",
+      "mirrors": []
+    }
+  },
+  "updated_at": "2026-12-29T22:30:00+08:00",
+  "version": 1
+}
