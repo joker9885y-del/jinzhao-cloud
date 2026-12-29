@@ -1299,7 +1299,8 @@ async function handleRoomRequest(request, env, helpers = {}) {
 // 灵狐派对 Worker：页面/PWA 文件走 jsDelivr，/party-api/* 走 KV 激活
 // 绑定：KV namespace 绑定名 PARTY_KV；密钥 PARTY_ADMIN_TOKEN、PARTY_TOKEN_SECRET
 // 成人题库存 KV 键 adult-content（JSON），不进公开仓、不进网页源码。
-const UPSTREAM = "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/";
+const UPSTREAM = "https://raw.githubusercontent.com/joker9885y-del/jinzhao-cloud/main/";
+const UPSTREAM_FALLBACK = "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/";
 const FILES = {
   "/": ["ju-hui-you-xi.html", "text/html; charset=utf-8"],
   "/index.html": ["ju-hui-you-xi.html", "text/html; charset=utf-8"],
@@ -1360,6 +1361,10 @@ export default {
       const kv = env.PARTY_KV;
       const cleanMode = (await kv.get("clean-mode")) === "1";
       if (path === "/party-api/config") return json({ cleanMode });
+      if (path === "/party-api/version" && request.method === "GET") {
+        const v = await kv.get("app-version");
+        return json(v ? JSON.parse(v) : { ver: "2026.12.29-actfix1", notes: "联机房间上线 · 激活不用重输码 · 底栏贴底" });
+      }
       if (path === "/party-api/healthz") return json({ ok: true, cleanMode });
 
       let body = {};
@@ -1383,6 +1388,7 @@ export default {
           return json({ ok: false, error: msg }, status);
         };
         if (!rec || rec.revoked) return fail("激活码无效");
+        if ((rec.bannedDevices || []).includes(await sha(deviceId))) return fail("该设备已被解绑，请联系售后");
         const devHash = await sha(deviceId);
         if (!Array.isArray(rec.deviceHashes)) rec.deviceHashes = rec.deviceHash ? [rec.deviceHash] : [];
         if (!rec.deviceHashes.includes(devHash)) {
@@ -1420,7 +1426,19 @@ export default {
         if (!p) return json({ ok: false, error: "未激活" }, 403);
         const raw = await kv.get("code:" + p.c);
         const rec = raw ? JSON.parse(raw) : null;
-        if (!rec || rec.revoked || !(Array.isArray(rec.deviceHashes) ? rec.deviceHashes.includes(p.d) : rec.deviceHash === p.d)) return json({ ok: false, error: "激活无效" }, 403);
+        if (!rec || rec.revoked || (rec.bannedDevices || []).includes(p.d)) return json({ ok: false, error: "激活无效" }, 403);
+        if (!Array.isArray(rec.deviceHashes)) rec.deviceHashes = rec.deviceHash ? [rec.deviceHash] : [];
+        if (!rec.deviceHashes.includes(p.d)) {
+          // 静默重绑：token 本身有效但本端被顶掉（微信/Safari/桌面图标隔离存储占满3槽后互相顶绑），
+          // 自动 LRU 顶最早一台恢复本端，用户不用重输码；每天限10次防共享滥用。
+          const day = new Date().toISOString().slice(0, 10);
+          if (!rec.autoRebind || rec.autoRebind.day !== day) rec.autoRebind = { day, count: 0 };
+          if (rec.autoRebind.count >= 10) return json({ ok: false, error: "激活无效" }, 403);
+          rec.autoRebind.count++;
+          if (rec.deviceHashes.length >= 3) rec.deviceHashes.shift();
+          rec.deviceHashes.push(p.d); rec.deviceHash = p.d;
+          await kv.put("code:" + p.c, JSON.stringify(rec));
+        }
         if (rec.expiresAt && rec.expiresAt <= Date.now()) return json({ ok: false, error: "激活已到期", expiresAt: rec.expiresAt }, 403);
         const lang = ["en", "th"].includes(body.lang) ? body.lang : "zh";
         const zhRaw = await kv.get("adult-content");
@@ -1496,7 +1514,7 @@ export default {
           const raw = await kv.get("code:" + codeHash);
           if (!raw) return json({ ok: false, error: "码不存在" }, 404);
           const rec = JSON.parse(raw);
-          if (path.endsWith("unbind")) { rec.deviceHash = null; rec.deviceHashes = []; } else rec.revoked = true;
+          if (path.endsWith("unbind")) { rec.bannedDevices = [...new Set([...(rec.bannedDevices || []), ...(rec.deviceHashes || []), rec.deviceHash].filter(Boolean))]; rec.deviceHash = null; rec.deviceHashes = []; } else rec.revoked = true;
           await kv.put("code:" + codeHash, JSON.stringify(rec));
           return json({ ok: true, expiresAt: rec.expiresAt || 0 });
         }
@@ -1507,6 +1525,12 @@ export default {
           return json({ ok: true, size });
         }
 
+        if (path === "/party-api/admin/version" && request.method === "POST") {
+          const ver = String(body.ver || "").slice(0, 40), notes = String(body.notes || "").slice(0, 200);
+          if (!ver) return json({ ok: false, error: "ver required" }, 400);
+          await kv.put("app-version", JSON.stringify({ ver, notes }));
+          return json({ ok: true, ver });
+        }
         if (path === "/party-api/admin/feedback" && request.method === "GET") {
           const list = await kv.list({ prefix: "feedback:" });
           const items = [];
@@ -1545,10 +1569,11 @@ export default {
     }
     const file = FILES[path];
     if (!file) return new Response("not found", { status: 404 });
-    const res = await fetch(UPSTREAM + file[0], { cf: { cacheTtl: 300 } });
+    let res = await fetch(UPSTREAM + file[0], { cf: { cacheTtl: 60 } });
+    if (!res.ok) res = await fetch(UPSTREAM_FALLBACK + file[0], { cf: { cacheTtl: 300 } });
     if (!res.ok) return new Response("upstream error", { status: 502 });
     return new Response(res.body, {
-      headers: { "content-type": file[1], "cache-control": path === "/sw.js" ? "no-cache" : "public, max-age=300" },
+      headers: { "content-type": file[1], "cache-control": (path === "/sw.js" || path === "/" || path === "/index.html") ? "no-cache" : "public, max-age=300" },
     });
   },
 };

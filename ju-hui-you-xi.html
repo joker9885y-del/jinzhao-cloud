@@ -12,6 +12,7 @@
 <meta property="og:description" content="灵狐派对 · 小姐牌 · 鳄鱼牙齿 · 扫雷 · 炸金花 · 谁是卧底 · 数字炸弹 · 吹牛骰盅 · 真心话大冒险，输了抽惩罚，点开就能玩。">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#6c4bd8">
+<meta name="party-version" content="2026.12.29-actfix1">
 <style>
 /* ============================================================
    灵狐派对 · 视觉体系 v2
@@ -68,7 +69,7 @@ body{
     linear-gradient(168deg,var(--bg) 0%,var(--bg2) 100%);
   background-size:auto,auto,22px 22px,auto;
   color:var(--ink);
-  height:100vh;height:100dvh;
+  height:100vh;height:100dvh;height:var(--app-height,100dvh);
   display:flex;flex-direction:column;overflow:hidden;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
@@ -919,6 +920,7 @@ html[lang="en"] .sheet .sub .zh-sub,html[lang="th"] .sheet .sub .zh-sub{font-siz
 
     <div class="mode-banner" id="modeBanner"></div>
     <button class="preview-entry" id="previewEntry"><span>惩罚预览</span><span class="pv-sub">看看各档都罚什么，再选档</span><span class="pv-arrow">›</span></button>
+    <button class="preview-entry" id="roomsEntry"><span>联机房间</span><span class="pv-sub">一群人各用自己的手机玩</span><span class="pv-arrow">›</span></button>
 
     <div class="lock-bar" id="lockBar">
       <div class="lock-row" id="adultLockRow">
@@ -1484,7 +1486,7 @@ try{
 function save(){storeSet(LS_KEY,JSON.stringify(Object.assign({},state,{mode:"normal",adultTier:"soft"})))}
 /* 成人上锁（正式版）：服务端激活，一码一设备、服务端记到期；
    成人题库不在本文件里，验证通过后由服务端下发，只存内存。 */
-var UNLOCK_KEY="juhui-adult-token-v1",DEVICE_KEY="juhui-device-v1";
+var UNLOCK_KEY="juhui-adult-token-v1",DEVICE_KEY="juhui-device-v1",CODE_KEY="juhui-adult-code-v1";
 /* 激活持久化双写：localStorage + Cookie（微信内置浏览器可能清 localStorage，Cookie 兜底恢复） */
 function cookieGet(k){var m=document.cookie.match(new RegExp("(?:^|; )"+k+"=([^;]*)"));return m?decodeURIComponent(m[1]):null}
 function cookieSet(k,v){try{document.cookie=k+"="+encodeURIComponent(v||"")+";max-age="+(v?34560000:0)+";path=/;SameSite=Lax"+(location.protocol==="https:"?";Secure":"")}catch(e){}}
@@ -1528,8 +1530,13 @@ async function loadAdult(keepOnFail){
     var r=await apiPost("/party-api/adult",{token:adultToken,lang:(window.__partyLang||"zh")});
     if(r.json&&r.json.ok){fillAdult(r.json.content,r.json.contentZh);adultUnlocked=true;adultExpiry=fmtExpiry(r.json.expiresAt);return true}
     if(r.json&&r.json.cleanMode){cleanMode=true}
-    if(!keepOnFail){adultUnlocked=false;clearAdult();
-    if(r.status===403&&!(r.json&&r.json.cleanMode)){adultToken="";persistSet(UNLOCK_KEY,"")}}
+    if(r.status===403&&!(r.json&&r.json.cleanMode)&&!keepOnFail){
+      // 自愈：token失效时用本机存的码静默重激活一次（顶绑/换绑后不用用户重输）
+      var _code=persistGet(CODE_KEY)||await idbGet(CODE_KEY);
+      if(_code){try{var _r=await apiPost("/party-api/activate",{code:_code,deviceId:deviceId(),ageConfirmed:true});
+        if(_r.json&&_r.json.ok&&_r.json.token){adultToken=_r.json.token;persistSet(UNLOCK_KEY,adultToken);return loadAdult(true)}}catch(e){}}
+      adultUnlocked=false;clearAdult();adultToken="";persistSet(UNLOCK_KEY,"")}
+    else if(!keepOnFail){adultUnlocked=false;clearAdult()}
     return false;
   }catch(e){return false}
 }
@@ -1997,7 +2004,7 @@ function openLockSheet(){
         showErr((r.json&&r.json.error)||"激活失败，请核对激活码后再试。");
         return;
       }
-      adultToken=r.json.token;
+      adultToken=r.json.token;persistSet(CODE_KEY,code);
       persistSet(UNLOCK_KEY,adultToken);
       var ok=await loadAdult();
       renderMode();closeSheet();
@@ -4403,11 +4410,1329 @@ observer.observe(document.body,{childList:true,subtree:true,characterData:true,a
 
 </script>
 <!-- i18n:end -->
+<script>
+/* 灵狐派对 Fox Party — 联机房间客户端模块（自包含，无外部 CDN）
+ * 集成：rooms-client.js 后调用
+ *   PartyRooms.openEntry()      打开创房/输码进房弹窗
+ *   PartyRooms.openJoin(code)   ?room=CODE 直达（有存档 token 自动回座位）
+ * 依赖全局（正式页提供，缺失时降级）：window.__partyLang(zh|en|th)、
+ *   window.adultToken、window.adultUnlocked、window.cleanMode
+ * 契约：rooms/CONTRACT.md（2026-12-29）。成人内容不在本文件出现，
+ *   惩罚/题目文案一律由服务端下发。
+ */
+(function () {
+  "use strict";
+  if (window.PartyRooms) return;
+
+  /* ================= 三语表（en/th 主要文案下带中文小字对照 .zh-sub） ================= */
+  var L = {
+    zh: {
+      rooms: "联机房间", create: "创建房间", join: "输码进房", nickname: "你的昵称",
+      nicknamePh: "起个名字，如：阿狐", pickGame: "选游戏", punishMode: "惩罚模式",
+      roomCode: "房间码", codePh: "6 位房间码", createBtn: "创建并进入", joinBtn: "进入房间",
+      confirmDrink: "我确认：本房为喝酒惩罚，量力而行，可用饮料代替。",
+      confirmAdult: "我确认：本房为成人惩罚，我已成年并自愿参加。",
+      needConfirmDrink: "这个房间是喝酒惩罚模式，确认后才能进。",
+      needConfirmAdult: "这个房间是成人惩罚模式，确认已成年并自愿参加后才能进。",
+      confirmAndJoin: "确认并进入", adultLocked: "成人档未解锁，先在首页激活成人版再来创房。",
+      cleanLocked: "干净版已开启，不能选喝酒/成人惩罚。",
+      needName: "先填昵称", needCode: "房间码要填满 6 位", needTick: "先勾选确认",
+      creating: "创建中…", joining: "进入中…", copyLink: "复制邀请链接", copied: "链接已复制",
+      copyFail: "复制失败，长按链接手动复制", scanJoin: "扫码进房", players: "玩家",
+      host: "房主", you: "你", online: "在线", offline: "离线", score: "记分",
+      waitHost: "等房主开始…", start: "开始游戏", dissolve: "解散房间", leave: "离开",
+      kick: "踢出", leaveConfirm: "离开这个房间？", dissolveConfirm: "解散房间？所有人都会被移出。",
+      kickConfirm: "把 TA 踢出房间？", cancel: "取消", ok: "确定", close: "关闭",
+      lobbyHint: "把房间码或链接发给朋友，人齐了点开始。",
+      minPlayers: "至少 {n} 人", curPlayers: "当前 {n} 人",
+      turnOf: "轮到 {name}", yourTurn: "轮到你了", waiting: "等待中…",
+      punishTitle: "惩罚时间", punishDone: "完成了", punishSkip: "跳过",
+      punishWait: "等 TA 完成惩罚…", log: "动态", again: "再来一局", backLobby: "回大厅",
+      gameOver: "本局结束", waitAgain: "等房主决定下一局…",
+      connLost: "连接断开，重连中…", connPoll: "已切到轮询同步",
+      errGeneric: "操作失败，再试一次", errRoom: "房间不存在或已过期",
+      holdWord: "按住看你的词", yourWord: "你的词", speakDone: "我说完了",
+      voteStage: "投票阶段：选出你怀疑的卧底", voteFor: "投 TA", voted: "已投票，等其他人…",
+      alive: "存活", out: "出局", speakStage: "轮流发言描述你的词，别说漏嘴",
+      look: "看牌", call: "跟注", raise: "加注", fold: "弃牌", compare: "比牌", openCards: "开牌",
+      pot: "奖池", chips: "筹码", stake: "当前注", round: "第 {n} 轮", folded: "已弃牌",
+      looked: "已看牌", blind: "闷牌", myCards: "我的牌", tapLook: "点「看牌」看自己的牌",
+      bid: "叫数", openCup: "开盅", myDice: "我的骰子", curBid: "当前叫数",
+      bidNone: "还没人叫，先叫一个", diceFly: "飞（1 点万能）", diceZhai: "斋（1 点不算）",
+      truth: "真心话", dare: "大冒险", doneQ: "完成了", refuseQ: "拒绝（抽惩罚）", rerollQ: "换一条",
+      todPick: "转盘选中了你，选一个", todWait: "等 TA 完成题目…",
+      draw: "抽牌", deckLeft: "牌堆剩 {n} 张", lastCard: "刚抽到", kingRule: "国王规则",
+      kingRulePh: "定一条规则，如：喝水要举手", setRule: "定规则",
+      pickLoser: "现场判定：选输家", designate: "指定受罚的人", skipLoser: "没人输，跳过",
+      missNow: "小姐", neuroNow: "神经病", toiletNow: "厕所牌",
+      pressTooth: "选一颗牙按下去", toothHit: "咬到了！",
+      flagMode: "插旗模式", revealHint: "点格子翻开，踩雷受罚", minesLeft: "雷 {n}",
+      bombRange: "炸弹在 {a}–{b} 之间", guessPh: "猜一个数", guess: "猜",
+      tierSoft: "暧昧档", tierHot: "火辣档", tierXhot: "极辣档",
+      modeNormal: "正常版", modeDrink: "喝酒版", modeAdult: "成人版",
+      setModeHint: "切换模式需确认", reconnectSeat: "正在回座位…",
+      spectate: "观战中", result: "结果"
+    },
+    en: {
+      rooms: "Online Rooms", create: "Create Room", join: "Join by Code", nickname: "Your nickname",
+      nicknamePh: "Pick a name, e.g. Foxy", pickGame: "Pick a game", punishMode: "Forfeit mode",
+      roomCode: "Room code", codePh: "6-character code", createBtn: "Create & Enter", joinBtn: "Enter Room",
+      confirmDrink: "I confirm: this room uses drinking forfeits. Know your limits; soft drinks are fine.",
+      confirmAdult: "I confirm: this room uses adult forfeits. I am of legal age and join willingly.",
+      needConfirmDrink: "This room uses drinking forfeits. Confirm to enter.",
+      needConfirmAdult: "This room uses adult forfeits. Confirm you are of legal age to enter.",
+      confirmAndJoin: "Confirm & Enter", adultLocked: "Adult mode is locked. Activate it on the home page first.",
+      cleanLocked: "Clean mode is on: drinking/adult forfeits are unavailable.",
+      needName: "Enter a nickname first", needCode: "Room code must be 6 characters", needTick: "Tick the confirmation first",
+      creating: "Creating…", joining: "Joining…", copyLink: "Copy invite link", copied: "Link copied",
+      copyFail: "Copy failed — long-press the link to copy", scanJoin: "Scan to join", players: "Players",
+      host: "Host", you: "You", online: "Online", offline: "Offline", score: "Score",
+      waitHost: "Waiting for the host to start…", start: "Start Game", dissolve: "Dissolve", leave: "Leave",
+      kick: "Kick", leaveConfirm: "Leave this room?", dissolveConfirm: "Dissolve the room? Everyone will be removed.",
+      kickConfirm: "Kick this player?", cancel: "Cancel", ok: "OK", close: "Close",
+      lobbyHint: "Share the code or link with friends, then tap Start.",
+      minPlayers: "Needs {n}+ players", curPlayers: "{n} in room",
+      turnOf: "{name}'s turn", yourTurn: "Your turn", waiting: "Waiting…",
+      punishTitle: "Forfeit time", punishDone: "Done", punishSkip: "Skip",
+      punishWait: "Waiting for the forfeit…", log: "Activity", again: "Play Again", backLobby: "Back to Lobby",
+      gameOver: "Game over", waitAgain: "Waiting for the host…",
+      connLost: "Disconnected, reconnecting…", connPoll: "Syncing by polling",
+      errGeneric: "Action failed, try again", errRoom: "Room not found or expired",
+      holdWord: "Hold to see your word", yourWord: "Your word", speakDone: "I'm done speaking",
+      voteStage: "Vote: pick who you think is the spy", voteFor: "Vote", voted: "Voted — waiting for others…",
+      alive: "In", out: "Out", speakStage: "Describe your word in turn — don't give it away",
+      look: "Look", call: "Call", raise: "Raise", fold: "Fold", compare: "Compare", openCards: "Showdown",
+      pot: "Pot", chips: "Chips", stake: "Stake", round: "Round {n}", folded: "Folded",
+      looked: "Seen", blind: "Blind", myCards: "My cards", tapLook: "Tap Look to see your cards",
+      bid: "Bid", openCup: "Open cup", myDice: "My dice", curBid: "Current bid",
+      bidNone: "No bid yet — open the bidding", diceFly: "Fly (1s wild)", diceZhai: "Zhai (1s not wild)",
+      truth: "Truth", dare: "Dare", doneQ: "Done", refuseQ: "Refuse (forfeit)", rerollQ: "New question",
+      todPick: "The wheel picked you — choose one", todWait: "Waiting for them to finish…",
+      draw: "Draw", deckLeft: "{n} cards left", lastCard: "Just drew", kingRule: "King's rule",
+      kingRulePh: "Set a rule, e.g. raise hand to drink", setRule: "Set rule",
+      pickLoser: "Judge on the spot: pick the loser", designate: "Pick who takes the forfeit", skipLoser: "Nobody lost — skip",
+      missNow: "Miss", neuroNow: "Crazy", toiletNow: "Toilet card",
+      pressTooth: "Pick a tooth to press", toothHit: "It bit!",
+      flagMode: "Flag mode", revealHint: "Tap a cell to reveal — a mine means forfeit", minesLeft: "Mines {n}",
+      bombRange: "The bomb is between {a}–{b}", guessPh: "Guess a number", guess: "Guess",
+      tierSoft: "Flirty", tierHot: "Spicy", tierXhot: "Extra Spicy",
+      modeNormal: "Normal", modeDrink: "Drinking", modeAdult: "Adult",
+      setModeHint: "Confirm to switch mode", reconnectSeat: "Returning to your seat…",
+      spectate: "Spectating", result: "Result"
+    },
+    th: {
+      rooms: "ห้องออนไลน์", create: "สร้างห้อง", join: "เข้าด้วยรหัส", nickname: "ชื่อเล่นของคุณ",
+      nicknamePh: "ตั้งชื่อ เช่น ฟ็อกซี่", pickGame: "เลือกเกม", punishMode: "โหมดบทลงโทษ",
+      roomCode: "รหัสห้อง", codePh: "รหัส 6 ตัว", createBtn: "สร้างและเข้าห้อง", joinBtn: "เข้าห้อง",
+      confirmDrink: "ฉันยืนยัน: ห้องนี้ใช้บทลงโทษแบบดื่ม ดื่มเท่าที่ไหว ใช้เครื่องดื่มอื่นแทนได้",
+      confirmAdult: "ฉันยืนยัน: ห้องนี้ใช้บทลงโทษผู้ใหญ่ ฉันบรรลุนิติภาวะและเข้าร่วมโดยสมัครใจ",
+      needConfirmDrink: "ห้องนี้เป็นโหมดดื่ม ยืนยันก่อนเข้าห้อง",
+      needConfirmAdult: "ห้องนี้เป็นโหมดผู้ใหญ่ ยืนยันว่าบรรลุนิติภาวะก่อนเข้าห้อง",
+      confirmAndJoin: "ยืนยันและเข้าห้อง", adultLocked: "โหมดผู้ใหญ่ยังล็อก เปิดใช้งานที่หน้าแรกก่อน",
+      cleanLocked: "เปิดโหมดสะอาดอยู่ เลือกโหมดดื่ม/ผู้ใหญ่ไม่ได้",
+      needName: "ใส่ชื่อเล่นก่อน", needCode: "รหัสห้องต้องครบ 6 ตัว", needTick: "ติ๊กยืนยันก่อน",
+      creating: "กำลังสร้าง…", joining: "กำลังเข้าห้อง…", copyLink: "คัดลอกลิงก์เชิญ", copied: "คัดลอกลิงก์แล้ว",
+      copyFail: "คัดลอกไม่สำเร็จ กดค้างที่ลิงก์เพื่อคัดลอก", scanJoin: "สแกนเข้าห้อง", players: "ผู้เล่น",
+      host: "เจ้าของห้อง", you: "คุณ", online: "ออนไลน์", offline: "ออฟไลน์", score: "คะแนน",
+      waitHost: "รอเจ้าของห้องเริ่มเกม…", start: "เริ่มเกม", dissolve: "ยุบห้อง", leave: "ออก",
+      kick: "เตะออก", leaveConfirm: "ออกจากห้องนี้?", dissolveConfirm: "ยุบห้อง? ทุกคนจะถูกนำออก",
+      kickConfirm: "เตะผู้เล่นคนนี้ออก?", cancel: "ยกเลิก", ok: "ตกลง", close: "ปิด",
+      lobbyHint: "ส่งรหัสหรือลิงก์ให้เพื่อน ครบแล้วกดเริ่ม",
+      minPlayers: "ต้องมีอย่างน้อย {n} คน", curPlayers: "ในห้อง {n} คน",
+      turnOf: "ตาของ {name}", yourTurn: "ตาของคุณ", waiting: "กำลังรอ…",
+      punishTitle: "เวลาบทลงโทษ", punishDone: "ทำเสร็จแล้ว", punishSkip: "ข้าม",
+      punishWait: "รอทำบทลงโทษ…", log: "กิจกรรม", again: "เล่นอีกครั้ง", backLobby: "กลับล็อบบี้",
+      gameOver: "จบเกม", waitAgain: "รอเจ้าของห้อง…",
+      connLost: "การเชื่อมต่อขาด กำลังเชื่อมใหม่…", connPoll: "ซิงก์ด้วยการโพล",
+      errGeneric: "ทำรายการไม่สำเร็จ ลองอีกครั้ง", errRoom: "ไม่พบห้องหรือหมดอายุ",
+      holdWord: "กดค้างเพื่อดูคำของคุณ", yourWord: "คำของคุณ", speakDone: "พูดจบแล้ว",
+      voteStage: "โหวต: เลือกคนที่คุณคิดว่าเป็นสายลับ", voteFor: "โหวต", voted: "โหวตแล้ว รอคนอื่น…",
+      alive: "ยังอยู่", out: "ออกแล้ว", speakStage: "บรรยายคำของคุณตามลำดับ อย่าเผลอบอก",
+      look: "ดูไพ่", call: "ตาม", raise: "เพิ่มเดิมพัน", fold: "หมอบ", compare: "เทียบไพ่", openCards: "เปิดไพ่",
+      pot: "กองกลาง", chips: "ชิป", stake: "เดิมพันปัจจุบัน", round: "รอบที่ {n}", folded: "หมอบแล้ว",
+      looked: "ดูแล้ว", blind: "ไม่ดูไพ่", myCards: "ไพ่ของฉัน", tapLook: "กดดูไพ่เพื่อเห็นไพ่ของคุณ",
+      bid: "เรียก", openCup: "เปิดถ้วย", myDice: "ลูกเต๋าของฉัน", curBid: "การเรียกปัจจุบัน",
+      bidNone: "ยังไม่มีใครเรียก เรียกก่อนเลย", diceFly: "บิน (1 เป็นไวลด์)", diceZhai: "ไจ้ (1 ไม่เป็นไวลด์)",
+      truth: "จริง", dare: "กล้า", doneQ: "เสร็จแล้ว", refuseQ: "ปฏิเสธ (รับบทลงโทษ)", rerollQ: "เปลี่ยนข้อ",
+      todPick: "วงล้อเลือกคุณ เลือกอย่างหนึ่ง", todWait: "รอเขาทำให้เสร็จ…",
+      draw: "จั่วไพ่", deckLeft: "ไพ่เหลือ {n} ใบ", lastCard: "เพิ่งจั่วได้", kingRule: "กฎของคิง",
+      kingRulePh: "ตั้งกฎ เช่น ยกมือก่อนดื่มน้ำ", setRule: "ตั้งกฎ",
+      pickLoser: "ตัดสินตรงนั้น: เลือกผู้แพ้", designate: "เลือกคนรับบทลงโทษ", skipLoser: "ไม่มีใครแพ้ ข้าม",
+      missNow: "คุณหนู", neuroNow: "คนบ้า", toiletNow: "ไพ่ห้องน้ำ",
+      pressTooth: "เลือกฟันหนึ่งซี่กดลงไป", toothHit: "กัดแล้ว!",
+      flagMode: "โหมดปักธง", revealHint: "แตะช่องเพื่อเปิด เหยียบระเบิดรับบทลงโทษ", minesLeft: "ระเบิด {n}",
+      bombRange: "ระเบิดอยู่ระหว่าง {a}–{b}", guessPh: "ทายตัวเลข", guess: "ทาย",
+      tierSoft: "โรแมนติก", tierHot: "เผ็ด", tierXhot: "เผ็ดมาก",
+      modeNormal: "โหมดปกติ", modeDrink: "โหมดดื่ม", modeAdult: "โหมดผู้ใหญ่",
+      setModeHint: "ยืนยันเพื่อเปลี่ยนโหมด", reconnectSeat: "กำลังกลับที่นั่ง…",
+      spectate: "กำลังชม", result: "ผลลัพธ์"
+    }
+  };
+  var GAMES = [
+    { id: "xj", min: 2, max: 10, icon: "👸", name: { zh: "小姐牌", en: "Miss Card", th: "ไพ่คุณหนู" } },
+    { id: "croc", min: 2, max: 10, icon: "🐊", name: { zh: "鳄鱼牙齿", en: "Crocodile Teeth", th: "ฟันจระเข้" } },
+    { id: "mine", min: 1, max: 10, icon: "💣", name: { zh: "扫雷", en: "Mines", th: "กู้ระเบิด" } },
+    { id: "poker", min: 2, max: 6, icon: "🃏", name: { zh: "梦幻炸金花", en: "Dream Golden Flower", th: "จ๋าจินฮวาในฝัน" } },
+    { id: "wd", min: 3, max: 10, icon: "🕵️", name: { zh: "谁是卧底", en: "Who's the Spy", th: "ใครคือสายลับ" } },
+    { id: "bomb", min: 2, max: 10, icon: "🧨", name: { zh: "数字炸弹", en: "Number Bomb", th: "ระเบิดตัวเลข" } },
+    { id: "dice", min: 2, max: 10, icon: "🎲", name: { zh: "吹牛骰盅", en: "Liar's Dice", th: "ลูกเต๋าโกหก" } },
+    { id: "tod", min: 2, max: 10, icon: "🎡", name: { zh: "真心话大冒险", en: "Truth or Dare", th: "จริงหรือกล้า" } }
+  ];
+  function lang() {
+    var l = window.__partyLang;
+    return (l === "en" || l === "th") ? l : "zh";
+  }
+  function t(key, vars) {
+    var s = (L[lang()] && L[lang()][key]) || L.zh[key] || key;
+    if (vars) for (var k in vars) s = s.replace("{" + k + "}", vars[k]);
+    return s;
+  }
+  /* 主文案 + 中文小字对照（zh 界面只出主文案） */
+  function tz(key, vars) {
+    var main = esc(t(key, vars));
+    if (lang() === "zh") return main;
+    var sub = L.zh[key] || "";
+    if (vars) for (var k in vars) sub = sub.replace("{" + k + "}", vars[k]);
+    return main + '<span class="zh-sub pr-zhsub">' + esc(sub) + "</span>";
+  }
+  function gameName(id) {
+    for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) {
+      var g = GAMES[i], main = g.name[lang()] || g.name.zh;
+      return lang() === "zh" ? esc(main)
+        : esc(main) + '<span class="zh-sub pr-zhsub">' + esc(g.name.zh) + "</span>";
+    }
+    return esc(id || "");
+  }
+  function gameOf(id) { for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i]; return GAMES[0]; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function adultToken() { return window.adultToken || ""; }
+  function adultUnlocked() { return !!(window.adultUnlocked || window.adultToken); }
+  function cleanMode() { return !!window.cleanMode; }
+
+  /* ================= 内嵌 QR 生成（字节模式 / 纠错级 M / 版本1-6，无外部 CDN） =================
+   * 邀请链接长度在本范围内；超长自动截到可编码长度由调用方保证（链接只带 ?room=CODE）。 */
+  var QR_M = [ /* [总码字, 每块纠错码字, 块数, 数据码字/块, 对齐中心, 余位] */
+    null,
+    [26, 10, 1, 16, [], 0], [44, 16, 1, 28, [6, 18], 7], [70, 26, 1, 44, [6, 22], 7],
+    [100, 18, 2, 32, [6, 26], 7], [134, 24, 2, 43, [6, 30], 7], [172, 16, 4, 27, [6, 34], 7]
+  ];
+  var GF_EXP = [], GF_LOG = [];
+  (function () { var x = 1; for (var i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; } for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255]; })();
+  function gfMul(a, b) { return (a && b) ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0; }
+  function rsGen(n) {
+    var p = [1];
+    for (var i = 0; i < n; i++) { var q = [0]; for (var j = 0; j < p.length; j++) { q[j] ^= gfMul(p[j], GF_EXP[i]); q[j + 1] = (q[j + 1] || 0) ^ p[j]; } p = q; }
+    return p; /* 低次在前 */
+  }
+  function rsEc(data, n) {
+    var gen = rsGen(n), res = new Array(n).fill(0);
+    for (var i = 0; i < data.length; i++) {
+      var factor = data[i] ^ res.shift(); res.push(0);
+      if (factor) for (var j = 0; j < n; j++) res[j] ^= gfMul(gen[n - 1 - j], factor);
+    }
+    return res;
+  }
+  function qrMatrix(text) {
+    var bytes = [], i, j;
+    var utf8 = unescape(encodeURIComponent(text));
+    for (i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+    var ver = 0;
+    for (var v = 1; v <= 6; v++) { if (bytes.length + 2 <= QR_M[v][2] * QR_M[v][3]) { ver = v; break; } }
+    if (!ver) return null;
+    var spec = QR_M[ver], dataTotal = spec[2] * spec[3];
+    var bits = [];
+    function push(val, len) { for (var k = len - 1; k >= 0; k--) bits.push((val >> k) & 1); }
+    push(0x4, 4); push(bytes.length, 8);
+    bytes.forEach(function (b) { push(b, 8); });
+    push(0, Math.min(4, dataTotal * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    var data = [];
+    for (i = 0; i < bits.length; i += 8) { var b = 0; for (j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+    var pads = [0xec, 0x11], pi = 0;
+    while (data.length < dataTotal) data.push(pads[pi++ % 2]);
+    var blocks = [], ecBlocks = [];
+    for (i = 0; i < spec[2]; i++) {
+      var blk = data.slice(i * spec[3], (i + 1) * spec[3]);
+      blocks.push(blk); ecBlocks.push(rsEc(blk, spec[1]));
+    }
+    var codewords = [];
+    for (i = 0; i < spec[3]; i++) for (j = 0; j < spec[2]; j++) codewords.push(blocks[j][i]);
+    for (i = 0; i < spec[1]; i++) for (j = 0; j < spec[2]; j++) codewords.push(ecBlocks[j][i]);
+    var stream = [];
+    codewords.forEach(function (c) { for (var k = 7; k >= 0; k--) stream.push((c >> k) & 1); });
+    for (i = 0; i < spec[5]; i++) stream.push(0);
+
+    var size = ver * 4 + 17, m = [], fn = [];
+    for (i = 0; i < size; i++) { m.push(new Array(size).fill(0)); fn.push(new Array(size).fill(false)); }
+    function set(x, y, val) { if (x >= 0 && x < size && y >= 0 && y < size) { m[y][x] = val; fn[y][x] = true; } }
+    function finder(x0, y0) {
+      for (var dy = -1; dy <= 7; dy++) for (var dx = -1; dx <= 7; dx++) {
+        var ring = Math.max(Math.abs(dx - 3), Math.abs(dy - 3));
+        set(x0 + dx, y0 + dy, ring !== 2 && ring !== 4 ? 1 : 0);
+      }
+    }
+    finder(0, 0); finder(size - 7, 0); finder(0, size - 7);
+    for (i = 8; i < size - 8; i++) { set(i, 6, i % 2 === 0 ? 1 : 0); set(6, i, i % 2 === 0 ? 1 : 0); }
+    spec[4].forEach(function (cy) { spec[4].forEach(function (cx) {
+      if (fn[cy][cx]) return;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+        set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1 ? 1 : 0);
+    }); });
+    set(8, size - 8, 1); /* dark module */
+    /* 格式信息区先占位 */
+    for (i = 0; i < 9; i++) { if (!fn[8][i]) set(i, 8, 0); if (!fn[i][8]) set(8, i, 0); }
+    for (i = 0; i < 8; i++) { set(size - 1 - i, 8, 0); set(8, size - 1 - i, 0); }
+    set(8, size - 8, 1);
+    /* 数据填充（掩码 2：列 %3==0 翻转） */
+    var idx = 0, upward = true;
+    for (var col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (var s = 0; s < size; s++) {
+        var row = upward ? size - 1 - s : s;
+        for (var dc = 0; dc < 2; dc++) {
+          var x = col - dc;
+          if (!fn[row][x]) {
+            var bit = idx < stream.length ? stream[idx++] : 0;
+            if (x % 3 === 0) bit ^= 1;
+            m[row][x] = bit;
+          }
+        }
+      }
+      upward = !upward;
+    }
+    /* 格式信息：纠错级 M=00，掩码 010 */
+    var fmtData = (0 << 3) | 2, rem = fmtData;
+    for (i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    var fmt = ((fmtData << 10) | (rem & 0x3ff)) ^ 0x5412;
+    function fbit(k) { return (fmt >> k) & 1; }
+    for (i = 0; i <= 5; i++) m[8][i] = fbit(14 - i);
+    m[8][7] = fbit(8); m[8][8] = fbit(7); m[7][8] = fbit(6);
+    for (i = 9; i < 15; i++) m[14 - i][8] = fbit(14 - i);
+    for (i = 0; i < 8; i++) m[8][size - 1 - i] = fbit(14 - i);
+    for (i = 8; i < 15; i++) m[size - 15 + i][8] = fbit(14 - i);
+    m[size - 8][8] = 1;
+    return m;
+  }
+  function drawQR(canvas, text) {
+    var m = qrMatrix(text);
+    if (!m) return false;
+    var n = m.length, quiet = 2, px = canvas.width, cell = px / (n + quiet * 2);
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = "#1e1836";
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++)
+      if (m[y][x]) ctx.fillRect((x + quiet) * cell, (y + quiet) * cell, Math.ceil(cell), Math.ceil(cell));
+    return true;
+  }
+
+  /* ================= 样式（沿用正式页紫/玫红体系与 .zh-sub 小字） ================= */
+  var CSS = [
+    ".pr-root{position:fixed;inset:0;z-index:9990;font-family:inherit;color:var(--ink,#1e1836);touch-action:pan-y}",
+    ".pr-root *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}",
+    ".pr-mask{position:absolute;inset:0;background:rgba(15,9,32,.55);backdrop-filter:blur(3px)}",
+    ".pr-sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:560px;max-height:92dvh;overflow:auto;background:var(--card,#fff);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -18px 50px rgba(15,9,32,.35);animation:prUp .28s cubic-bezier(.3,1.15,.5,1)}",
+    "@keyframes prUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}",
+    ".pr-grab{width:40px;height:4.5px;border-radius:99px;background:var(--line,#ddd6f0);margin:2px auto 12px}",
+    ".pr-title{font-size:19px;font-weight:900;text-align:center;margin:0 0 4px}",
+    ".pr-title .zh-sub,.pr-btn .zh-sub,.pr-chip .zh-sub{font-size:10.5px}",
+    ".pr-tabs{display:flex;gap:8px;background:var(--card2,#f5f3fc);border:1px solid var(--line-soft,#eae6f7);border-radius:14px;padding:4px;margin:12px 0}",
+    ".pr-tab{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:11px;font-size:14.5px;font-weight:800;color:var(--muted,#6e6790);cursor:pointer}",
+    ".pr-tab.on{background:linear-gradient(135deg,var(--accent,#6a45d8),var(--accent2,#e0447f));color:#fff;box-shadow:0 4px 14px rgba(106,69,216,.35)}",
+    ".pr-tab.on .zh-sub{color:rgba(255,255,255,.85)}",
+    ".pr-label{font-size:12.5px;font-weight:800;color:var(--muted-strong,#453d6e);margin:14px 0 7px}",
+    ".pr-input{width:100%;height:46px;border:1.5px solid var(--line,#ddd6f0);border-radius:13px;background:var(--card2,#f5f3fc);color:var(--ink,#1e1836);font-size:16px;font-weight:700;padding:0 14px;outline:none}",
+    ".pr-input:focus{border-color:var(--accent,#6a45d8)}",
+    ".pr-codeinput{text-align:center;letter-spacing:6px;font-size:22px;text-transform:uppercase}",
+    ".pr-games{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}",
+    ".pr-game{border:1.5px solid var(--line-soft,#eae6f7);background:var(--card2,#f5f3fc);border-radius:14px;padding:9px 2px 7px;text-align:center;cursor:pointer;color:var(--ink,#1e1836)}",
+    ".pr-game .ic{font-size:21px;line-height:1.15;display:block}",
+    ".pr-game .nm{font-size:11.5px;font-weight:800;line-height:1.25;display:block;margin-top:2px}",
+    ".pr-game.on{border-color:var(--accent,#6a45d8);background:var(--accent-soft,rgba(106,69,216,.1));box-shadow:inset 0 0 0 1px var(--accent,#6a45d8)}",
+    ".pr-seg{display:flex;gap:8px}",
+    ".pr-chip{flex:1;border:1.5px solid var(--line-soft,#eae6f7);background:var(--card2,#f5f3fc);border-radius:12px;padding:9px 2px;font-size:13.5px;font-weight:800;text-align:center;cursor:pointer;color:var(--muted-strong,#453d6e)}",
+    ".pr-chip.on{border-color:var(--accent,#6a45d8);color:var(--accent-deep,#4b2ba6);background:var(--accent-soft,rgba(106,69,216,.1))}",
+    ".pr-chip:disabled{opacity:.38;cursor:not-allowed}",
+    ".pr-check{display:flex;gap:9px;align-items:flex-start;margin-top:13px;background:rgba(224,68,127,.07);border:1px solid rgba(224,68,127,.3);border-radius:13px;padding:11px 12px;font-size:13px;font-weight:700;line-height:1.5;cursor:pointer}",
+    ".pr-check input{width:19px;height:19px;flex:none;margin-top:1px;accent-color:var(--accent2,#e0447f)}",
+    ".pr-hint{font-size:12.5px;color:var(--amber,#b45309);font-weight:700;margin-top:10px;line-height:1.5}",
+    ".pr-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;border:0;border-radius:15px;padding:13px 10px;font-size:16px;font-weight:900;cursor:pointer;margin-top:16px;background:linear-gradient(135deg,var(--accent,#6a45d8),var(--accent2,#e0447f));color:#fff;box-shadow:0 8px 22px rgba(106,69,216,.35)}",
+    ".pr-btn .zh-sub{color:rgba(255,255,255,.85)}",
+    ".pr-btn:disabled{opacity:.45;box-shadow:none}",
+    ".pr-btn.ghost{background:var(--card2,#f5f3fc);color:var(--muted-strong,#453d6e);box-shadow:none;border:1.5px solid var(--line-soft,#eae6f7)}",
+    ".pr-btn.ghost .zh-sub{color:var(--muted,#6e6790)}",
+    ".pr-btn.danger{background:linear-gradient(135deg,#d93b4e,#b81f5c)}",
+    ".pr-err{color:var(--red,#d93b4e);font-size:13px;font-weight:800;text-align:center;margin-top:11px;min-height:17px}",
+    /* 房间全屏 */
+    ".pr-room{position:absolute;inset:0;background:var(--bg,#f3f1fa);display:flex;flex-direction:column;max-width:560px;margin:0 auto;box-shadow:0 0 60px rgba(15,9,32,.25)}",
+    ".pr-head{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 9px;background:var(--bar,rgba(252,251,255,.87));border-bottom:1px solid var(--line-soft,#eae6f7)}",
+    ".pr-head .gt{font-size:16.5px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}",
+    ".pr-head .gt .zh-sub{display:inline;margin-left:5px;font-size:10.5px}",
+    ".pr-root[data-lang=en] .pr-game .nm,.pr-root[data-lang=th] .pr-game .nm{font-size:10px;line-height:1.2;overflow-wrap:anywhere}",
+    ".pr-game{min-height:64px}",
+    ".pr-pill{font-size:11px;font-weight:850;padding:3px 9px;border-radius:999px;background:var(--accent-soft,rgba(106,69,216,.1));color:var(--accent-deep,#4b2ba6);white-space:nowrap}",
+    ".pr-pill.pink{background:rgba(224,68,127,.12);color:var(--accent2-deep,#b81f5c)}",
+    ".pr-pill.code{letter-spacing:2px;font-size:13px;background:var(--card2,#f5f3fc);border:1px dashed var(--accent,#6a45d8)}",
+    ".pr-iconbtn{flex:none;border:1.5px solid var(--line-soft,#eae6f7);background:var(--card,#fff);color:var(--muted-strong,#453d6e);border-radius:11px;padding:7px 11px;font-size:13px;font-weight:800;cursor:pointer}",
+    ".pr-players{flex:none;display:flex;gap:9px;overflow-x:auto;padding:11px 14px 9px;scrollbar-width:none;touch-action:pan-x pan-y;cursor:grab}",
+    ".pr-players::-webkit-scrollbar{display:none}",
+    ".pr-player{flex:none;width:64px;text-align:center;position:relative}",
+    ".pr-ava{width:46px;height:46px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--accent,#6a45d8),var(--accent2,#e0447f));border:2.5px solid transparent;position:relative}",
+    ".pr-player.turn .pr-ava{border-color:var(--gold,#d98f1f);box-shadow:0 0 0 3px rgba(217,143,31,.3);animation:prPulse 1.2s infinite}",
+    "@keyframes prPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}",
+    ".pr-player.off{opacity:.42}",
+    ".pr-pname{font-size:11.5px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".pr-pscore{font-size:10.5px;color:var(--muted,#6e6790);font-weight:700}",
+    ".pr-dot{position:absolute;right:6px;top:1px;width:11px;height:11px;border-radius:50%;background:var(--green,#1f9457);border:2px solid var(--bg,#f3f1fa)}",
+    ".pr-player.off .pr-dot{background:#b9b3d4}",
+    ".pr-crown{position:absolute;left:2px;top:-5px;font-size:14px}",
+    ".pr-kick{position:absolute;right:0;top:-4px;width:19px;height:19px;border-radius:50%;border:0;background:var(--red,#d93b4e);color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0}",
+    ".pr-main{flex:1;overflow-y:auto;padding:4px 14px 14px;touch-action:pan-y;-webkit-overflow-scrolling:touch}",
+    ".pr-card{background:var(--card,#fff);border:1px solid var(--line-soft,#eae6f7);border-radius:18px;padding:15px;margin-top:11px;box-shadow:var(--shadow-sm,0 4px 14px rgba(46,30,96,.06))}",
+    ".pr-bigcode{font-size:40px;font-weight:900;letter-spacing:8px;text-align:center;color:var(--accent-deep,#4b2ba6);line-height:1.15}",
+    ".pr-qr{display:block;margin:8px auto 2px;width:148px;height:148px;border-radius:14px;border:1px solid var(--line-soft,#eae6f7)}",
+    ".pr-center{text-align:center}.pr-muted{color:var(--muted,#6e6790);font-size:12.5px;font-weight:700;line-height:1.55}",
+    ".pr-turnbar{text-align:center;font-size:15px;font-weight:900;padding:10px;border-radius:14px;background:var(--card2,#f5f3fc);margin-top:11px}",
+    ".pr-turnbar.me{background:linear-gradient(135deg,var(--accent,#6a45d8),var(--accent2,#e0447f));color:#fff}",
+    ".pr-turnbar.me .zh-sub{color:rgba(255,255,255,.85)}",
+    ".pr-log{margin-top:11px}",
+    ".pr-log h4{margin:0 0 7px;font-size:13px;font-weight:900;color:var(--muted-strong,#453d6e)}",
+    ".pr-logitem{font-size:12.5px;font-weight:650;line-height:1.5;padding:5px 0;border-bottom:1px dashed var(--line-soft,#eae6f7);color:var(--muted-strong,#453d6e)}",
+    ".pr-logitem:last-child{border-bottom:0}",
+    ".pr-bottom{flex:none;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bar,rgba(252,251,255,.87));border-top:1px solid var(--line-soft,#eae6f7)}",
+    ".pr-bottom .pr-btn{margin-top:0}",
+    ".pr-actions{display:flex;gap:8px;flex-wrap:wrap}",
+    ".pr-act{flex:1 1 30%;border:0;border-radius:13px;padding:11px 6px;font-size:14.5px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--accent,#6a45d8),var(--accent2,#e0447f));color:#fff;display:flex;flex-direction:column;align-items:center}",
+    ".pr-act .zh-sub{color:rgba(255,255,255,.85);font-size:10px}",
+    ".pr-act.ghost{background:var(--card2,#f5f3fc);color:var(--muted-strong,#453d6e);border:1.5px solid var(--line-soft,#eae6f7)}",
+    ".pr-act.ghost .zh-sub{color:var(--muted,#6e6790)}",
+    ".pr-act:disabled{opacity:.4}",
+    ".pr-hold{width:100%;border:2px dashed var(--accent,#6a45d8);background:var(--accent-soft,rgba(106,69,216,.1));border-radius:16px;padding:20px 10px;font-size:16px;font-weight:900;color:var(--accent-deep,#4b2ba6);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}",
+    ".pr-word{font-size:30px;font-weight:900;letter-spacing:2px}",
+    ".pr-dice{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}",
+    ".pr-die{width:48px;height:48px;border-radius:13px;background:var(--card,#fff);border:1.5px solid var(--line,#ddd6f0);display:flex;align-items:center;justify-content:center;font-size:29px;box-shadow:var(--shadow-sm,0 4px 14px rgba(46,30,96,.06))}",
+    ".pr-die.sm{width:34px;height:34px;font-size:21px;border-radius:9px}",
+    ".pr-die{position:relative;flex:none}",
+    ".pr-die.inline{display:inline-block;width:30px;height:30px;vertical-align:-7px;border-radius:8px}",
+    ".pr-pip{position:absolute;width:19%;height:19%;border-radius:50%;background:var(--ink,#1e1836);transform:translate(-50%,-50%)}",
+    ".pr-cards{display:flex;gap:9px;justify-content:center}",
+    ".pr-pcard{width:62px;height:88px;border-radius:12px;background:#fff;border:1.5px solid var(--line,#ddd6f0);color:#1e1836;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;box-shadow:0 6px 16px rgba(46,30,96,.12)}",
+    ".pr-pcard .rk{font-size:24px;line-height:1}.pr-pcard .st{font-size:19px;line-height:1.25}",
+    ".pr-pcard.red{color:#d93b4e}.pr-pcard.back{background:linear-gradient(135deg,var(--accent,#6a45d8),var(--accent2,#e0447f));color:#fff;font-size:24px}",
+    ".pr-teeth{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}",
+    ".pr-tooth{aspect-ratio:.72;border:1.5px solid var(--line,#ddd6f0);background:linear-gradient(180deg,#fff,var(--card2,#f5f3fc));border-radius:8px 8px 14px 14px;font-size:15px;font-weight:900;color:var(--muted-strong,#453d6e);cursor:pointer;padding:0}",
+    ".pr-tooth.pressed{opacity:.32;transform:translateY(4px)}",
+    ".pr-tooth.hit{background:var(--red,#d93b4e);color:#fff;opacity:1}",
+    ".pr-tooth:disabled{cursor:default}",
+    ".pr-mine{display:grid;gap:3px;justify-content:center}",
+    ".pr-cell{width:100%;aspect-ratio:1;border:0;border-radius:6px;background:linear-gradient(135deg,var(--accent,#6a45d8),#8a63e8);color:#fff;font-size:13px;font-weight:900;cursor:pointer;padding:0;min-width:0}",
+    ".pr-cell.open{background:var(--card2,#f5f3fc);color:var(--accent-deep,#4b2ba6);border:1px solid var(--line-soft,#eae6f7)}",
+    ".pr-cell.boom{background:var(--red,#d93b4e)}",
+    ".pr-stepper{display:flex;align-items:center;gap:10px;justify-content:center}",
+    ".pr-step{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line,#ddd6f0);background:var(--card,#fff);font-size:21px;font-weight:900;color:var(--accent-deep,#4b2ba6);cursor:pointer}",
+    ".pr-stepval{font-size:27px;font-weight:900;min-width:44px;text-align:center}",
+    ".pr-vs{display:flex;justify-content:space-around;text-align:center;gap:8px}",
+    ".pr-vs .v{font-size:24px;font-weight:900}.pr-vs .k{font-size:11.5px;color:var(--muted,#6e6790);font-weight:800}",
+    ".pr-votebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}",
+    ".pr-punish{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(15,9,32,.6);backdrop-filter:blur(3px)}",
+    ".pr-punishcard{width:100%;max-width:420px;background:var(--card,#fff);border-radius:24px;padding:24px 20px calc(20px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:var(--shadow-lg,0 26px 56px rgba(38,24,84,.22));animation:prUp .3s cubic-bezier(.3,1.15,.5,1)}",
+    ".pr-punishcard .who{font-size:14px;font-weight:900;color:var(--accent2-deep,#b81f5c)}",
+    ".pr-punishcard .txt{font-size:20px;font-weight:900;line-height:1.55;margin:12px 0 4px}",
+    ".pr-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10000;background:#241a47;color:#fff;font-size:13.5px;font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(15,9,32,.4);max-width:88vw;text-align:center;pointer-events:none}",
+    ".pr-confirm{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:26px;background:rgba(15,9,32,.55)}",
+    ".pr-confirmcard{width:100%;max-width:380px;background:var(--card,#fff);border-radius:22px;padding:22px 20px;text-align:center}",
+    ".pr-confirmcard .msg{font-size:16px;font-weight:900;line-height:1.55}",
+    ".pr-row{display:flex;gap:8px}.pr-row>*{flex:1}"
+  ].join("\n");
+  function injectCSS() {
+    if (document.getElementById("pr-style")) return;
+    var st = document.createElement("style");
+    st.id = "pr-style"; st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  /* ================= 状态与通信 ================= */
+  var API = "/party-api/room";
+  var S = {
+    root: null, code: "", token: "", playerId: "", state: null,
+    ws: null, wsOpen: false, pollTimer: null, retryTimer: null, retryMs: 1000,
+    closed: true, ui: { bidCount: 0, bidFace: 6, flagMode: false, guess: "", kingRule: "", holdWord: false },
+    entry: { tab: "create", game: "wd", mode: "normal", tier: "soft", confirm: false, joinConfirmMode: "" },
+    lobbyMode: null, lobbyTier: "soft", lobbyConfirm: false
+  };
+  function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function lsSet(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+  function toast(msg) {
+    var old = document.querySelector(".pr-toast"); if (old) old.remove();
+    var el = document.createElement("div"); el.className = "pr-toast"; el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2600);
+  }
+  function api(path, body) {
+    return fetch(API + path, body ? {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    } : undefined).then(function (r) { return r.json(); });
+  }
+  function errText(e) {
+    var code = (e && (e.error || e.message)) || "";
+    if (/not.?found|expired|no.?room|404/i.test(code)) return t("errRoom");
+    if (/need-confirm/.test(code)) return t("needTick");
+    return code && code.length < 60 && !/^\{/.test(code) ? code : t("errGeneric");
+  }
+  function saveSeat() {
+    if (S.code && S.token) lsSet("pr-seat-" + S.code, JSON.stringify({ token: S.token, playerId: S.playerId }));
+  }
+  function loadSeat(code) {
+    try { return JSON.parse(lsGet("pr-seat-" + code) || "null"); } catch (e) { return null; }
+  }
+  function inviteLink(code) {
+    return location.origin + location.pathname + "?room=" + encodeURIComponent(code);
+  }
+
+  function connectWS() {
+    if (S.closed || !S.code || !S.token) return;
+    try {
+      var proto = location.protocol === "https:" ? "wss:" : "ws:";
+      var ws = new WebSocket(proto + "//" + location.host + API + "/ws?code=" +
+        encodeURIComponent(S.code) + "&token=" + encodeURIComponent(S.token));
+      S.ws = ws;
+      ws.onopen = function () { S.wsOpen = true; S.retryMs = 1000; stopPoll(); };
+      ws.onmessage = function (ev) {
+        var d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+        if (d && d.state) applyState(d.state);
+        else if (d && d.ok === false) toast(errText(d));
+      };
+      ws.onclose = function () { S.wsOpen = false; if (!S.closed) { startPoll(); scheduleRetry(); } };
+      ws.onerror = function () { try { ws.close(); } catch (e) {} };
+    } catch (e) { startPoll(); scheduleRetry(); }
+  }
+  function scheduleRetry() {
+    clearTimeout(S.retryTimer);
+    S.retryTimer = setTimeout(connectWS, S.retryMs);
+    S.retryMs = Math.min(S.retryMs * 2, 15000);
+  }
+  function startPoll() {
+    if (S.pollTimer) return;
+    S.pollTimer = setInterval(function () {
+      if (S.closed || !S.code || !S.token) return;
+      api("/state?code=" + encodeURIComponent(S.code) + "&token=" + encodeURIComponent(S.token))
+        .then(function (d) { if (d && d.state) applyState(d.state); })
+        .catch(function () {});
+    }, 1500);
+  }
+  function stopPoll() { clearInterval(S.pollTimer); S.pollTimer = null; }
+  function teardownConn() {
+    S.closed = true;
+    clearTimeout(S.retryTimer); stopPoll();
+    if (S.ws) { try { S.ws.onclose = null; S.ws.close(); } catch (e) {} S.ws = null; }
+    S.wsOpen = false;
+  }
+  function act(action) {
+    if (S.wsOpen && S.ws) {
+      try { S.ws.send(JSON.stringify({ action: action })); return Promise.resolve(); } catch (e) {}
+    }
+    return api("/action", { code: S.code, token: S.token, action: action })
+      .then(function (d) {
+        if (d && d.state) applyState(d.state);
+        if (d && d.ok === false) toast(errText(d));
+        return d;
+      })
+      .catch(function () { toast(t("errGeneric")); });
+  }
+  function applyState(state) {
+    if (!state) return;
+    S.state = state;
+    if (state.code) S.code = state.code;
+    if (state.you && state.you.id) S.playerId = state.you.id;
+    saveSeat();
+    renderRoom();
+  }
+  function enterRoom(code, token, playerId, state) {
+    S.code = code; S.token = token; S.playerId = playerId || "";
+    S.closed = false; S.retryMs = 1000;
+    S.lobbyMode = null; S.lobbyConfirm = false;
+    saveSeat();
+    if (state) applyState(state); else renderRoom();
+    connectWS();
+    /* WS 建连期间先轮询兜底，open 后自动停 */
+    setTimeout(function () { if (!S.wsOpen && !S.closed) startPoll(); }, 1200);
+  }
+  function exitRoom(clearSeat) {
+    teardownConn();
+    if (clearSeat && S.code) lsSet("pr-seat-" + S.code, "");
+    S.state = null; S.code = ""; S.token = "";
+    if (S.root) { S.root.remove(); S.root = null; }
+  }
+  function ensureRoot() {
+    injectCSS();
+    if (!S.root) {
+      S.root = document.createElement("div");
+      S.root.className = "pr-root";
+      S.root.dataset.lang = lang();
+      document.body.appendChild(S.root);
+    }
+    return S.root;
+  }
+  /* 通用确认框（不用原生 confirm，三语+小字） */
+  function confirmBox(msgKey, danger) {
+    return new Promise(function (resolve) {
+      var root = ensureRoot();
+      var wrap = document.createElement("div");
+      wrap.className = "pr-confirm";
+      wrap.innerHTML = '<div class="pr-confirmcard"><div class="msg">' + tz(msgKey) + "</div>" +
+        '<div class="pr-row" style="margin-top:18px">' +
+        '<button class="pr-btn ghost" data-a="no" style="margin-top:0">' + tz("cancel") + "</button>" +
+        '<button class="pr-btn' + (danger ? " danger" : "") + '" data-a="yes" style="margin-top:0">' + tz("ok") + "</button></div></div>";
+      root.appendChild(wrap);
+      wrap.addEventListener("click", function (e) {
+        var a = e.target.closest("[data-a]");
+        if (a) { wrap.remove(); resolve(a.dataset.a === "yes"); }
+        else if (e.target === wrap) { wrap.remove(); resolve(false); }
+      });
+    });
+  }
+
+  /* ================= 入口弹窗：创房 / 输码进房 ================= */
+  function modeSegHTML(cur, prefix) {
+    var dis = cleanMode();
+    var modes = [["normal", "modeNormal"], ["drink", "modeDrink"], ["adult", "modeAdult"]];
+    return '<div class="pr-seg">' + modes.map(function (m) {
+      var locked = dis && m[0] !== "normal";
+      return '<button class="pr-chip' + (cur === m[0] ? " on" : "") + '" data-' + prefix + '="' + m[0] + '"' +
+        (locked ? " disabled" : "") + ">" + tz(m[1]) + "</button>";
+    }).join("") + "</div>";
+  }
+  function tierSegHTML(cur, prefix) {
+    return '<div class="pr-seg" style="margin-top:8px">' +
+      [["soft", "tierSoft"], ["hot", "tierHot"], ["xhot", "tierXhot"]].map(function (m) {
+        return '<button class="pr-chip' + (cur === m[0] ? " on" : "") + '" data-' + prefix + '="' + m[0] + '">' + tz(m[1]) + "</button>";
+      }).join("") + "</div>";
+  }
+  function confirmCheckHTML(mode, checked, id) {
+    if (mode === "normal") return "";
+    var key = mode === "adult" ? "confirmAdult" : "confirmDrink";
+    return '<label class="pr-check"><input type="checkbox" id="' + id + '"' + (checked ? " checked" : "") +
+      "><span>" + tz(key) + "</span></label>";
+  }
+  function openEntry(prefillCode) {
+    var root = ensureRoot();
+    var e = S.entry;
+    if (prefillCode) { e.tab = "join"; e.joinCode = prefillCode.toUpperCase(); }
+    if (cleanMode()) e.mode = "normal";
+    var name = lsGet("pr-name");
+    function render(err) {
+      var isCreate = e.tab === "create";
+      var adultBlocked = isCreate && e.mode === "adult" && !adultUnlocked();
+      root.innerHTML =
+        '<div class="pr-mask" data-a="close"></div><div class="pr-sheet"><div class="pr-grab"></div>' +
+        '<h3 class="pr-title">🦊 ' + tz("rooms") + "</h3>" +
+        '<div class="pr-tabs"><button class="pr-tab' + (isCreate ? " on" : "") + '" data-tab="create">' + tz("create") +
+        '</button><button class="pr-tab' + (!isCreate ? " on" : "") + '" data-tab="join">' + tz("join") + "</button></div>" +
+        '<div class="pr-label">' + tz("nickname") + '</div>' +
+        '<input class="pr-input" id="pr-name" maxlength="12" placeholder="' + esc(t("nicknamePh")) + '" value="' + esc(name) + '">' +
+        (isCreate
+          ? '<div class="pr-label">' + tz("pickGame") + '</div><div class="pr-games">' +
+            GAMES.map(function (g) {
+              return '<button class="pr-game' + (e.game === g.id ? " on" : "") + '" data-game="' + g.id +
+                '"><span class="ic">' + g.icon + '</span><span class="nm">' + gameName(g.id) + "</span></button>";
+            }).join("") + "</div>" +
+            '<div class="pr-label">' + tz("punishMode") + "</div>" + modeSegHTML(e.mode, "mode") +
+            (e.mode === "adult" ? tierSegHTML(e.tier, "tier") : "") +
+            (cleanMode() ? '<div class="pr-hint">' + tz("cleanLocked") + "</div>" : "") +
+            (adultBlocked ? '<div class="pr-hint">' + tz("adultLocked") + "</div>" : "") +
+            confirmCheckHTML(e.mode, e.confirm, "pr-confirm")
+          : '<div class="pr-label">' + tz("roomCode") + '</div>' +
+            '<input class="pr-input pr-codeinput" id="pr-code" maxlength="6" autocomplete="off" placeholder="' +
+            esc(t("codePh")) + '" value="' + esc(e.joinCode || "") + '">' +
+            (e.joinConfirmMode
+              ? '<div class="pr-hint">' + tz(e.joinConfirmMode === "adult" ? "needConfirmAdult" : "needConfirmDrink") + "</div>" +
+                confirmCheckHTML(e.joinConfirmMode, e.confirm, "pr-confirm")
+              : "")) +
+        '<button class="pr-btn" id="pr-go"' + (adultBlocked ? " disabled" : "") + ">" +
+        tz(isCreate ? "createBtn" : (e.joinConfirmMode ? "confirmAndJoin" : "joinBtn")) + "</button>" +
+        '<div class="pr-err">' + esc(err || "") + "</div></div>";
+      bind();
+    }
+    function bind() {
+      root.querySelectorAll("[data-tab]").forEach(function (b) {
+        b.onclick = function () { e.tab = b.dataset.tab; e.joinConfirmMode = ""; render(); };
+      });
+      root.querySelectorAll("[data-game]").forEach(function (b) {
+        b.onclick = function () { e.game = b.dataset.game; render(); };
+      });
+      root.querySelectorAll("[data-mode]").forEach(function (b) {
+        b.onclick = function () { e.mode = b.dataset.mode; e.confirm = false; render(); };
+      });
+      root.querySelectorAll("[data-tier]").forEach(function (b) {
+        b.onclick = function () { e.tier = b.dataset.tier; render(); };
+      });
+      var mask = root.querySelector("[data-a=close]");
+      if (mask) mask.onclick = function () { if (!S.state) exitRoom(false); };
+      var nameEl = root.querySelector("#pr-name");
+      nameEl.oninput = function () { name = nameEl.value; };
+      var codeEl = root.querySelector("#pr-code");
+      if (codeEl) codeEl.oninput = function () {
+        codeEl.value = codeEl.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        e.joinCode = codeEl.value;
+      };
+      var chk = root.querySelector("#pr-confirm");
+      if (chk) chk.onchange = function () { e.confirm = chk.checked; };
+      root.querySelector("#pr-go").onclick = submit;
+    }
+    function submit() {
+      name = (name || "").trim();
+      if (!name) return render(t("needName"));
+      lsSet("pr-name", name);
+      var go = root.querySelector("#pr-go");
+      if (e.tab === "create") {
+        if (e.mode !== "normal" && !e.confirm) return render(t("needTick"));
+        go.disabled = true; go.textContent = t("creating");
+        api("/create", {
+          name: name, lang: lang(), game: e.game, mode: e.mode,
+          tier: e.mode === "adult" ? e.tier : undefined,
+          adultToken: e.mode === "adult" ? adultToken() : undefined,
+          confirm: e.mode === "normal" ? undefined : true
+        }).then(function (d) {
+          if (d && d.ok) enterRoom(d.code, d.token, d.playerId, d.state);
+          else render(errText(d));
+        }).catch(function () { render(t("errGeneric")); });
+      } else {
+        var code = (e.joinCode || "").trim().toUpperCase();
+        if (code.length !== 6) return render(t("needCode"));
+        if (e.joinConfirmMode && !e.confirm) return render(t("needTick"));
+        go.disabled = true; go.textContent = t("joining");
+        api("/join", { code: code, name: name, lang: lang(), confirm: e.joinConfirmMode ? true : undefined })
+          .then(function (d) {
+            if (d && d.ok) { e.joinConfirmMode = ""; enterRoom(d.code, d.token, d.playerId, d.state); }
+            else if (d && d.error === "need-confirm") { e.joinConfirmMode = d.mode || "drink"; e.confirm = false; render(); }
+            else render(errText(d));
+          }).catch(function () { render(t("errGeneric")); });
+      }
+    }
+    render();
+  }
+  function openJoin(code) {
+    code = String(code || "").trim().toUpperCase();
+    if (!code) return openEntry();
+    var seat = loadSeat(code);
+    if (!seat || !seat.token) return openEntry(code);
+    /* 有存档 token：先回座位，失败再弹输码框 */
+    ensureRoot().innerHTML = '<div class="pr-mask"></div><div class="pr-sheet"><div class="pr-grab"></div>' +
+      '<div class="pr-center pr-muted" style="padding:26px 0">' + tz("reconnectSeat") + "</div></div>";
+    api("/state?code=" + encodeURIComponent(code) + "&token=" + encodeURIComponent(seat.token))
+      .then(function (d) {
+        if (d && d.ok && d.state) enterRoom(code, seat.token, seat.playerId, d.state);
+        else { lsSet("pr-seat-" + code, ""); openEntry(code); }
+      })
+      .catch(function () { openEntry(code); });
+  }
+
+  /* ================= 房间页渲染 ================= */
+  function me(st) { return (st.players || []).filter(function (p) { return p.id === (st.you && st.you.id); })[0] || {}; }
+  function isHost(st) { return st.hostId === (st.you && st.you.id) || !!me(st).host; }
+  function pname(st, id) {
+    var p = (st.players || []).filter(function (x) { return x.id === id; })[0];
+    return p ? p.name : "—";
+  }
+  function modePill(st) {
+    var key = st.mode === "adult" ? "modeAdult" : st.mode === "drink" ? "modeDrink" : "modeNormal";
+    var tier = st.mode === "adult" && st.tier
+      ? " · " + t(st.tier === "hot" ? "tierHot" : st.tier === "xhot" ? "tierXhot" : "tierSoft") : "";
+    return '<span class="pr-pill' + (st.mode !== "normal" ? " pink" : "") + '">' + esc(t(key) + tier) + "</span>";
+  }
+  function playersHTML(st) {
+    var host = isHost(st);
+    return '<div class="pr-players" id="pr-players">' + (st.players || []).map(function (p) {
+      var mine = p.id === (st.you && st.you.id);
+      return '<div class="pr-player' + (st.turn === p.id ? " turn" : "") + (p.online ? "" : " off") + '">' +
+        (p.host || p.id === st.hostId ? '<span class="pr-crown">👑</span>' : "") +
+        (host && !mine && st.phase === "lobby" ? '<button class="pr-kick" data-kick="' + esc(p.id) + '">×</button>' : "") +
+        '<div class="pr-ava">' + esc((p.name || "?").slice(0, 1)) + '<span class="pr-dot"></span></div>' +
+        '<div class="pr-pname">' + esc(p.name) + (mine ? "（" + t("you") + "）" : "") + "</div>" +
+        '<div class="pr-pscore">' + t("score") + " " + (p.score || 0) + "</div></div>";
+    }).join("") + "</div>";
+  }
+  function logHTML(st) {
+    if (!st.log || !st.log.length) return "";
+    return '<div class="pr-card pr-log"><h4>' + tz("log") + "</h4>" +
+      st.log.slice(-12).map(function (it) {
+        return '<div class="pr-logitem">' + esc(it.text || "") +
+          (it.zh && lang() !== "zh" ? '<span class="zh-sub pr-zhsub">' + esc(it.zh) + "</span>" : "") + "</div>";
+      }).join("") + "</div>";
+  }
+  function turnBarHTML(st) {
+    if (st.phase !== "playing" || !st.turn) return "";
+    var mine = st.turn === (st.you && st.you.id);
+    return '<div class="pr-turnbar' + (mine ? " me" : "") + '">' +
+      (mine ? tz("yourTurn") : tz("turnOf", { name: pname(st, st.turn) })) + "</div>";
+  }
+  function lobbyHTML(st) {
+    var host = isHost(st), g = gameOf(st.game), n = (st.players || []).length;
+    var curMode = S.lobbyMode || st.mode;
+    var h = '<div class="pr-card pr-center"><div class="pr-muted">' + tz("roomCode") + "</div>" +
+      '<div class="pr-bigcode">' + esc(st.code || S.code) + "</div>" +
+      '<canvas class="pr-qr" id="pr-qr" width="296" height="296"></canvas>' +
+      '<div class="pr-muted">' + tz("scanJoin") + "</div><div class=\"pr-muted\">" + tz("lobbyHint") + "</div>" +
+      '<button class="pr-btn ghost" id="pr-copy" style="margin-top:12px">' + tz("copyLink") + "</button></div>";
+    h += '<div class="pr-card"><div class="pr-label" style="margin-top:0">' + tz("pickGame") +
+      ' <span class="pr-pill">' + t("curPlayers", { n: n }) + " · " + t("minPlayers", { n: g.min }) + "</span></div>";
+    if (host) {
+      h += '<div class="pr-games">' + GAMES.map(function (x) {
+        return '<button class="pr-game' + (st.game === x.id ? " on" : "") + '" data-setgame="' + x.id +
+          '"><span class="ic">' + x.icon + '</span><span class="nm">' + gameName(x.id) + "</span></button>";
+      }).join("") + "</div>";
+      h += '<div class="pr-label">' + tz("punishMode") + "</div>" + modeSegHTML(curMode, "lmode");
+      if (curMode === "adult") h += tierSegHTML(S.lobbyTier || st.tier || "soft", "ltier");
+      if (curMode !== st.mode || (curMode === "adult" && (S.lobbyTier || st.tier) !== st.tier)) {
+        h += confirmCheckHTML(curMode, S.lobbyConfirm, "pr-lconfirm") +
+          '<button class="pr-btn" id="pr-setmode" style="margin-top:12px">' + tz("ok") + "</button>";
+      }
+      if (st.game === "dice") {
+        var fly = !(st.pub && st.pub.fly === false);
+        h += '<div class="pr-seg" style="margin-top:12px">' +
+          '<button class="pr-chip' + (fly ? " on" : "") + '" data-fly="1">' + tz("diceFly") + "</button>" +
+          '<button class="pr-chip' + (!fly ? " on" : "") + '" data-fly="0">' + tz("diceZhai") + "</button></div>";
+      }
+      if (st.game === "mine") {
+        var diff = (st.pub && st.pub.diff) || "9";
+        h += '<div class="pr-seg" style="margin-top:12px">' +
+          '<button class="pr-chip' + (String(diff) !== "12" ? " on" : "") + '" data-diff="9">9×9 · 10</button>' +
+          '<button class="pr-chip' + (String(diff) === "12" ? " on" : "") + '" data-diff="12">12×12 · 24</button></div>';
+      }
+    } else {
+      h += '<div class="pr-center" style="font-size:17px;font-weight:900;padding:4px 0">' + g.icon + " " + gameName(st.game) +
+        "</div><div class=\"pr-center pr-muted\">" + tz("waitHost") + "</div>";
+    }
+    h += "</div>";
+    return h;
+  }
+  function overHTML(st) {
+    var pub = st.pub || {};
+    var result = pub.result || pub.resultText || pub.winnerText || "";
+    var zh = pub.resultZh || pub.zh || "";
+    return '<div class="pr-card pr-center"><div style="font-size:34px">🏆</div>' +
+      '<div style="font-size:19px;font-weight:900;margin:6px 0">' + tz("gameOver") + "</div>" +
+      (result ? '<div class="pr-muted" style="font-size:14.5px;color:var(--ink,#1e1836)">' + esc(result) +
+        (zh && lang() !== "zh" ? '<span class="zh-sub pr-zhsub">' + esc(zh) + "</span>" : "") + "</div>" : "") +
+      (isHost(st) ? "" : '<div class="pr-muted" style="margin-top:8px">' + tz("waitAgain") + "</div>") + "</div>";
+  }
+  function bottomHTML(st) {
+    var host = isHost(st), g = gameOf(st.game), n = (st.players || []).length;
+    if (st.phase === "lobby") {
+      if (!host) return '<div class="pr-center pr-muted" style="padding:6px 0">' + tz("waitHost") + "</div>";
+      var enough = n >= g.min;
+      return '<div class="pr-actions"><button class="pr-act" id="pr-start" style="flex:2 1 55%"' +
+        (enough ? "" : " disabled") + ">" + tz("start") +
+        (enough ? "" : '<span class="zh-sub">' + esc(t("minPlayers", { n: g.min })) + "</span>") +
+        '</button><button class="pr-act ghost" id="pr-dissolve">' + tz("dissolve") + "</button></div>";
+    }
+    if (st.phase === "over") {
+      if (!host) return '<div class="pr-center pr-muted" style="padding:6px 0">' + tz("waitAgain") + "</div>";
+      return '<div class="pr-actions"><button class="pr-act" id="pr-again" style="flex:2 1 55%">' + tz("again") +
+        '</button><button class="pr-act ghost" id="pr-backlobby">' + tz("backLobby") + "</button></div>";
+    }
+    return gameActionsHTML(st);
+  }
+  function punishHTML(st) {
+    if (!st.punish) return "";
+    var p = st.punish;
+    return '<div class="pr-punish"><div class="pr-punishcard"><div style="font-size:36px">🦊</div>' +
+      '<div class="who">' + esc(p.name || pname(st, p.playerId)) + " · " + tz("punishTitle") + "</div>" +
+      '<div class="txt">' + esc(p.text || "") +
+      (p.zh && lang() !== "zh" ? '<span class="zh-sub pr-zhsub" style="font-size:13px">' + esc(p.zh) + "</span>" : "") + "</div>" +
+      (p.canDone
+        ? '<div class="pr-row" style="margin-top:16px"><button class="pr-btn ghost" id="pr-pskip" style="margin-top:0">' + tz("punishSkip") +
+          '</button><button class="pr-btn" id="pr-pdone" style="margin-top:0;flex:1.4">' + tz("punishDone") + "</button></div>"
+        : '<div class="pr-muted" style="margin-top:14px">' + tz("punishWait") + "</div>") +
+      "</div></div>";
+  }
+  function renderRoom() {
+    var st = S.state; if (!st) return;
+    var root = ensureRoot();
+    var mainEl = root.querySelector(".pr-main");
+    var scrollTop = mainEl ? mainEl.scrollTop : 0;
+    var playersEl = root.querySelector("#pr-players");
+    var playersLeft = playersEl ? playersEl.scrollLeft : 0;
+    var body = st.phase === "lobby" ? lobbyHTML(st)
+      : st.phase === "over" ? overHTML(st) + gameHTML(st)
+      : turnBarHTML(st) + gameHTML(st);
+    root.innerHTML =
+      '<div class="pr-room"><div class="pr-head"><div class="gt">' + gameOf(st.game).icon + " " + esc(gameOf(st.game).name[lang()] || gameOf(st.game).name.zh) +
+      '</div>' + modePill(st) + '<span style="flex:1"></span>' +
+      '<span class="pr-pill code">' + esc(st.code || S.code) + "</span>" +
+      '<button class="pr-iconbtn" id="pr-leave">' + esc(t("leave")) + "</button></div>" +
+      playersHTML(st) +
+      '<div class="pr-main">' + body + logHTML(st) + "</div>" +
+      '<div class="pr-bottom">' + bottomHTML(st) + "</div>" +
+      punishHTML(st) + "</div>";
+    var qr = root.querySelector("#pr-qr");
+    if (qr) drawQR(qr, inviteLink(st.code || S.code));
+    var m2 = root.querySelector(".pr-main"); if (m2) m2.scrollTop = scrollTop;
+    var p2 = root.querySelector("#pr-players");
+    if (p2) { p2.scrollLeft = playersLeft; dragScroll(p2); }
+    bindRoom(st);
+  }
+  /* 横向玩家列表：手指滑 + 鼠标拖动滑 */
+  function dragScroll(el) {
+    var down = false, startX = 0, startL = 0, moved = false;
+    el.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse") return;
+      down = true; moved = false; startX = e.clientX; startL = el.scrollLeft;
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      el.scrollLeft = startL - dx;
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+      el.addEventListener(ev, function () { down = false; });
+    });
+    el.addEventListener("click", function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  }
+  function bindRoom(st) {
+    var root = S.root;
+    function on(sel, fn) { var el = root.querySelector(sel); if (el) el.onclick = fn; }
+    function all(sel, fn) { root.querySelectorAll(sel).forEach(fn); }
+    on("#pr-leave", function () {
+      confirmBox("leaveConfirm", false).then(function (yes) {
+        if (!yes) return;
+        act({ type: "leave" }).then(function () { exitRoom(true); });
+        setTimeout(function () { if (S.state) exitRoom(true); }, 900);
+      });
+    });
+    on("#pr-copy", function () {
+      var link = inviteLink(st.code || S.code);
+      function done() { toast(t("copied")); }
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(link).then(done).catch(function () { toast(t("copyFail") + " " + link); });
+      else toast(link);
+    });
+    all("[data-kick]", function (b) {
+      b.onclick = function () {
+        confirmBox("kickConfirm", true).then(function (yes) {
+          if (yes) act({ type: "kick", playerId: b.dataset.kick });
+        });
+      };
+    });
+    all("[data-setgame]", function (b) { b.onclick = function () { act({ type: "setGame", game: b.dataset.setgame }); }; });
+    all("[data-lmode]", function (b) {
+      b.onclick = function () { S.lobbyMode = b.dataset.lmode; S.lobbyConfirm = false; renderRoom(); };
+    });
+    all("[data-ltier]", function (b) {
+      b.onclick = function () { S.lobbyTier = b.dataset.ltier; renderRoom(); };
+    });
+    var lc = root.querySelector("#pr-lconfirm");
+    if (lc) lc.onchange = function () { S.lobbyConfirm = lc.checked; };
+    on("#pr-setmode", function () {
+      var mode = S.lobbyMode || st.mode;
+      if (mode !== "normal" && !S.lobbyConfirm) return toast(t("needTick"));
+      if (mode === "adult" && !adultUnlocked()) return toast(t("adultLocked"));
+      act({ type: "setMode", mode: mode, tier: mode === "adult" ? (S.lobbyTier || "soft") : undefined,
+        adultToken: mode === "adult" ? adultToken() : undefined,
+        confirm: mode === "normal" ? undefined : true })
+        .then(function () { S.lobbyMode = null; S.lobbyConfirm = false; });
+    });
+    all("[data-fly]", function (b) { b.onclick = function () { act({ type: "setDiceFly", fly: b.dataset.fly === "1" }); }; });
+    all("[data-diff]", function (b) { b.onclick = function () { act({ type: "setMineDiff", diff: b.dataset.diff }); }; });
+    on("#pr-start", function () { act({ type: "start" }); });
+    on("#pr-again", function () { act({ type: "again" }); });
+    on("#pr-backlobby", function () { act({ type: "backLobby" }); });
+    on("#pr-dissolve", function () {
+      confirmBox("dissolveConfirm", true).then(function (yes) {
+        if (!yes) return;
+        act({ type: "dissolve" }).then(function () { exitRoom(true); });
+        setTimeout(function () { if (S.state) exitRoom(true); }, 900);
+      });
+    });
+    on("#pr-pdone", function () { act({ type: "punishDone" }); });
+    on("#pr-pskip", function () { act({ type: "punishSkip" }); });
+    bindGame(st);
+  }
+
+  /* ================= 八游戏渲染（pub 公开 + you.secret 私有，字段容错） ================= */
+  function pub(st) { return st.pub || {}; }
+  function secret(st) { return (st.you && st.you.secret) || {}; }
+  function myId(st) { return st.you && st.you.id; }
+  function myTurn(st) { return st.turn && st.turn === myId(st); }
+  function dicePips(n) {
+    var pos = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [75, 75]],
+      4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+      5: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]],
+      6: [[28, 22], [72, 22], [28, 50], [72, 50], [28, 78], [72, 78]] }[n] || [];
+    return pos.map(function (p) { return '<span class="pr-pip" style="left:' + p[0] + '%;top:' + p[1] + '%"></span>'; }).join("");
+  }
+  function diceFace(n) { return '<span class="pr-die inline">' + dicePips(n) + "</span>"; }
+  function cardHTML(c) {
+    if (!c) return '<div class="pr-pcard back">🦊</div>';
+    var rank, suit;
+    if (typeof c === "string") { suit = c.slice(0, 1); rank = c.slice(1) || c; if (!/[♠♥♦♣]/.test(suit)) { rank = c; suit = ""; } }
+    else { rank = c.rank != null ? c.rank : (c.r != null ? c.r : ""); suit = c.suit || c.s || ""; }
+    var red = suit === "♥" || suit === "♦" || suit === "H" || suit === "D";
+    var suitSym = { S: "♠", H: "♥", D: "♦", C: "♣" }[suit] || suit;
+    return '<div class="pr-pcard' + (red ? " red" : "") + '"><span class="rk">' + esc(rank) +
+      '</span><span class="st">' + esc(suitSym) + "</span></div>";
+  }
+  function playerPickHTML(st, attr, excludeSelf) {
+    return '<div class="pr-votebtns">' + (st.players || [])
+      .filter(function (p) { return !excludeSelf || p.id !== myId(st); })
+      .map(function (p) {
+        return '<button class="pr-act ghost" data-' + attr + '="' + esc(p.id) + '">' + esc(p.name) + "</button>";
+      }).join("") + "</div>";
+  }
+
+  function gameHTML(st) {
+    switch (st.game) {
+      case "wd": return wdHTML(st);
+      case "poker": return pokerHTML(st);
+      case "dice": return diceHTML(st);
+      case "tod": return todHTML(st);
+      case "xj": return xjHTML(st);
+      case "croc": return crocHTML(st);
+      case "mine": return mineHTML(st);
+      case "bomb": return bombHTML(st);
+      default: return "";
+    }
+  }
+  /* ---- 谁是卧底 ---- */
+  function wdHTML(st) {
+    var p = pub(st), sec = secret(st);
+    var stage = p.stage || p.phase || (st.phase === "over" ? "over" : "speak");
+    var alive = p.alive || p.aliveIds || null;
+    var out = p.eliminated || p.out || [];
+    var h = '<div class="pr-card">';
+    if (sec.word) {
+      h += '<button class="pr-hold" id="pr-hold">' + (S.ui.holdWord
+        ? '<span class="pr-muted">' + t("yourWord") + '</span><br><span class="pr-word">' + esc(sec.word) + "</span>" +
+          (sec.wordZh && lang() !== "zh" ? '<span class="zh-sub pr-zhsub">' + esc(sec.wordZh) + "</span>" : "")
+        : "👁 " + tz("holdWord")) + "</button>";
+    }
+    h += '<div class="pr-center pr-muted" style="margin-top:11px">' +
+      tz(stage === "vote" ? "voteStage" : "speakStage") + "</div>";
+    h += '<div style="margin-top:9px">' + (st.players || []).map(function (pl) {
+      var isOut = (alive && alive.indexOf(pl.id) < 0) ||
+        out.some(function (o) { return (o.id || o) === pl.id; });
+      var role = "";
+      out.forEach(function (o) { if (o && o.id === pl.id && o.role) role = o.role; });
+      return '<div class="pr-logitem">' + (isOut ? "💀" : "🙂") + " " + esc(pl.name) +
+        ' <span class="pr-pill">' + t(isOut ? "out" : "alive") + "</span>" +
+        (role ? ' <span class="pr-pill pink">' + esc(role) + "</span>" : "") + "</div>";
+    }).join("") + "</div>";
+    var voted = p.voted || p.votes && Object.keys(p.votes);
+    if (stage === "vote" && st.phase === "playing") {
+      var iAlive = !alive || alive.indexOf(myId(st)) >= 0;
+      var iVoted = voted && voted.indexOf(myId(st)) >= 0;
+      if (iAlive && !iVoted) h += playerPickHTML(st, "vote", true);
+      else if (iVoted) h += '<div class="pr-center pr-muted" style="margin-top:10px">' + tz("voted") + "</div>";
+    }
+    return h + "</div>";
+  }
+  /* ---- 炸金花 ---- */
+  function pokerHTML(st) {
+    var p = pub(st), sec = secret(st);
+    var seats = p.seats || p.players || [];
+    function seat(id) { return seats.filter(function (s) { return s.id === id; })[0] || {}; }
+    var h = '<div class="pr-card"><div class="pr-vs">' +
+      '<div><div class="v">' + (p.pot != null ? p.pot : "—") + '</div><div class="k">' + t("pot") + "</div></div>" +
+      '<div><div class="v">' + (p.stake != null ? p.stake : (p.currentBet != null ? p.currentBet : "—")) + '</div><div class="k">' + t("stake") + "</div></div>" +
+      '<div><div class="v">' + (p.round != null ? p.round : "—") + '</div><div class="k">' + t("round", { n: "" }).replace(/\s+$/, "") + "</div></div></div>";
+    h += '<div style="margin-top:11px">' + (st.players || []).map(function (pl) {
+      var s = seat(pl.id);
+      var cards = s.cards || (p.revealed && p.revealed[pl.id]);
+      return '<div class="pr-logitem">' + esc(pl.name) + " · " + t("chips") + " " +
+        (s.chips != null ? s.chips : "—") +
+        (s.bet ? " · " + s.bet : "") +
+        (s.folded ? ' <span class="pr-pill">' + t("folded") + "</span>"
+          : s.looked ? ' <span class="pr-pill">' + t("looked") + "</span>"
+          : ' <span class="pr-pill">' + t("blind") + "</span>") +
+        (cards ? " " + cards.map(function (c) { return esc(typeof c === "string" ? c : (c.suit || "") + c.rank); }).join(" ") : "") +
+        "</div>";
+    }).join("") + "</div>";
+    var myCards = sec.cards || [];
+    h += '<div class="pr-label pr-center">' + tz("myCards") + '</div><div class="pr-cards">' +
+      (myCards.length ? myCards.map(cardHTML).join("") : cardHTML(null) + cardHTML(null) + cardHTML(null)) +
+      "</div>";
+    if (!myCards.length && st.phase === "playing")
+      h += '<div class="pr-center pr-muted" style="margin-top:8px">' + tz("tapLook") + "</div>";
+    return h + "</div>";
+  }
+  /* ---- 吹牛骰盅 ---- */
+  function diceHTML(st) {
+    var p = pub(st), sec = secret(st);
+    var bid = p.bid || p.currentBid || null;
+    var h = '<div class="pr-card"><div class="pr-center"><div class="pr-muted">' + tz("curBid") + "</div>" +
+      '<div style="font-size:30px;font-weight:900">' +
+      (bid ? bid.count + " × " + diceFace(bid.face) + " " + bid.face : "—") + "</div>" +
+      '<div class="pr-muted">' + (bid
+        ? esc(pname(st, bid.playerId || bid.by)) + " · " + t(p.fly === false ? "diceZhai" : "diceFly")
+        : tz("bidNone")) + "</div></div>";
+    var revealed = p.revealed || p.allDice || null;
+    if (revealed) {
+      h += '<div style="margin-top:11px">' + (st.players || []).map(function (pl) {
+        var ds = revealed[pl.id] || [];
+        return '<div class="pr-logitem" style="display:flex;align-items:center;gap:8px"><span style="min-width:64px">' +
+          esc(pl.name) + '</span><span class="pr-dice" style="justify-content:flex-start">' +
+          ds.map(function (d) { return '<span class="pr-die sm">' + dicePips(d) + "</span>"; }).join("") + "</span></div>";
+      }).join("") + "</div>";
+    } else if (sec.dice && sec.dice.length) {
+      h += '<div class="pr-label pr-center">' + tz("myDice") + '</div><div class="pr-dice">' +
+        sec.dice.map(function (d) { return '<div class="pr-die">' + dicePips(d) + "</div>"; }).join("") + "</div>";
+    }
+    if (myTurn(st) && st.phase === "playing") {
+      if (!S.ui.bidCount) S.ui.bidCount = Math.max((st.players || []).length, bid ? bid.count : 0);
+      h += '<div class="pr-row" style="margin-top:14px;align-items:center">' +
+        '<div class="pr-stepper"><button class="pr-step" data-step="c-">−</button>' +
+        '<span class="pr-stepval" id="pr-bidcount">' + S.ui.bidCount + '</span>' +
+        '<button class="pr-step" data-step="c+">+</button></div>' +
+        '<div class="pr-stepper"><button class="pr-step" data-step="f-">−</button>' +
+        '<span class="pr-stepval" id="pr-bidface">' + diceFace(S.ui.bidFace) + '</span>' +
+        '<button class="pr-step" data-step="f+">+</button></div></div>';
+    }
+    return h + "</div>";
+  }
+  /* ---- 真心话大冒险 ---- */
+  function todHTML(st) {
+    var p = pub(st);
+    var target = p.targetId || p.currentId || st.turn;
+    var q = p.question || p.text || "";
+    var h = '<div class="pr-card pr-center"><div style="font-size:38px">🎡</div>';
+    if (target) h += '<div style="font-size:18px;font-weight:900;margin-top:4px">' + esc(pname(st, target)) + "</div>";
+    if (p.kind) h += '<div style="margin-top:6px"><span class="pr-pill pink">' + t(p.kind === "dare" ? "dare" : "truth") + "</span></div>";
+    if (q) h += '<div style="font-size:19px;font-weight:900;line-height:1.55;margin-top:12px">' + esc(q) +
+      ((p.zh || p.questionZh) && lang() !== "zh" ? '<span class="zh-sub pr-zhsub" style="font-size:13px">' + esc(p.zh || p.questionZh) + "</span>" : "") + "</div>";
+    else if (target === myId(st)) h += '<div class="pr-muted" style="margin-top:8px">' + tz("todPick") + "</div>";
+    else h += '<div class="pr-muted" style="margin-top:8px">' + tz("todWait") + "</div>";
+    return h + "</div>";
+  }
+  /* ---- 小姐牌 ---- */
+  function xjHTML(st) {
+    var p = pub(st);
+    var h = '<div class="pr-card pr-center">';
+    h += '<div class="pr-muted">' + t("deckLeft", { n: p.remaining != null ? p.remaining : (p.deckLeft != null ? p.deckLeft : "—") }) + "</div>";
+    var last = p.lastCard || p.card || null;
+    h += '<div class="pr-cards" style="margin-top:10px">' + cardHTML(last) + "</div>";
+    if (last && p.lastBy) h += '<div class="pr-muted" style="margin-top:7px">' + t("lastCard") + " · " + esc(pname(st, p.lastBy)) + "</div>";
+    var tags = [];
+    if (p.missId || p.xiaojieId) tags.push("👸 " + t("missNow") + "：" + pname(st, p.missId || p.xiaojieId));
+    if (p.neuroId) tags.push("🤪 " + t("neuroNow") + "：" + pname(st, p.neuroId));
+    if (p.toiletId) tags.push("🚻 " + t("toiletNow") + "：" + pname(st, p.toiletId));
+    if (tags.length) h += '<div style="margin-top:9px">' + tags.map(function (x) {
+      return '<span class="pr-pill pink" style="margin:2px">' + esc(x) + "</span>";
+    }).join("") + "</div>";
+    if (p.kingRule || p.rule) h += '<div class="pr-muted" style="margin-top:9px">👑 ' + t("kingRule") + "：" + esc(p.kingRule || p.rule) + "</div>";
+    var pend = p.pending || null;
+    if (pend && (pend.playerId === myId(st) || myTurn(st))) {
+      if (pend.type === "pickLoser") h += '<div class="pr-label pr-center">' + tz("pickLoser") + "</div>" + playerPickHTML(st, "loser", false);
+      if (pend.type === "designate") h += '<div class="pr-label pr-center">' + tz("designate") + "</div>" + playerPickHTML(st, "designate", false);
+      if (pend.type === "kingRule" || pend.type === "king")
+        h += '<input class="pr-input" id="pr-kingrule" maxlength="40" style="margin-top:11px" placeholder="' +
+          esc(t("kingRulePh")) + '" value="' + esc(S.ui.kingRule) + '">';
+    }
+    return h + "</div>";
+  }
+  /* ---- 鳄鱼牙齿 ---- */
+  function crocHTML(st) {
+    var p = pub(st);
+    var pressed = p.pressed || [];
+    var hit = p.hitTooth != null ? p.hitTooth : p.hit;
+    var total = p.teeth || 13;
+    var h = '<div class="pr-card"><div class="pr-center" style="font-size:44px;line-height:1.1">🐊</div>' +
+      '<div class="pr-center pr-muted">' + tz(hit != null ? "toothHit" : "pressTooth") + '</div>' +
+      '<div class="pr-teeth" style="margin-top:12px">';
+    for (var i = 0; i < total; i++) {
+      var isP = pressed.indexOf(i) >= 0, isHit = hit === i;
+      h += '<button class="pr-tooth' + (isP ? " pressed" : "") + (isHit ? " hit" : "") + '" data-tooth="' + i + '"' +
+        ((isP || isHit || !myTurn(st) || st.phase !== "playing") ? " disabled" : "") + ">" + (isHit ? "💥" : i + 1) + "</button>";
+    }
+    return h + "</div></div>";
+  }
+  /* ---- 扫雷 ---- */
+  function mineHTML(st) {
+    var p = pub(st);
+    var grid = p.grid || p.board || p.cells || [];
+    var rows = p.rows || grid.length || 9, cols = p.cols || (grid[0] ? grid[0].length : 9);
+    var h = '<div class="pr-card"><div class="pr-center pr-muted">' + tz("revealHint") +
+      (p.mines != null ? " · " + t("minesLeft", { n: p.mines }) : "") + "</div>";
+    h += '<div class="pr-mine" style="grid-template-columns:repeat(' + cols + ',1fr);max-width:' +
+      Math.min(cols * 38, 360) + 'px;margin:11px auto 0">';
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var cell = grid[r] && grid[r][c];
+      var open = false, flag = false, label = "", boom = false;
+      if (cell != null && typeof cell === "object") {
+        open = !!(cell.revealed || cell.open); flag = !!(cell.flagged || cell.flag);
+        boom = !!(cell.mine && open);
+        label = boom ? "💣" : open && cell.count ? cell.count : flag ? "🚩" : "";
+      } else if (typeof cell === "number") { open = cell >= 0; label = cell > 0 ? cell : ""; if (cell === 9) { boom = true; label = "💣"; } }
+      else if (typeof cell === "string") { open = cell !== "" && cell !== "#"; flag = cell === "F"; label = flag ? "🚩" : open && cell !== "0" ? cell : ""; boom = cell === "*"; if (boom) label = "💣"; }
+      h += '<button class="pr-cell' + (open ? " open" : "") + (boom ? " boom" : "") + '" data-cell="' + r + "," + c + '"' +
+        (open && !boom ? " disabled" : "") + ">" + esc(label) + "</button>";
+    }
+    h += "</div>";
+    h += '<div class="pr-center" style="margin-top:11px"><button class="pr-chip' + (S.ui.flagMode ? " on" : "") +
+      '" id="pr-flagmode" style="flex:none;padding:8px 20px">🚩 ' + tz("flagMode") + "</button></div>";
+    return h + "</div>";
+  }
+  /* ---- 数字炸弹 ---- */
+  function bombHTML(st) {
+    var p = pub(st);
+    var low = p.low != null ? p.low : (p.min != null ? p.min : 1);
+    var high = p.high != null ? p.high : (p.max != null ? p.max : 100);
+    var h = '<div class="pr-card pr-center"><div style="font-size:42px">🧨</div>' +
+      '<div style="font-size:21px;font-weight:900;margin-top:4px">' + t("bombRange", { a: low, b: high }) + "</div>";
+    if (p.lastGuess != null) h += '<div class="pr-muted" style="margin-top:6px">' +
+      esc(pname(st, p.lastBy)) + " → " + esc(p.lastGuess) + "</div>";
+    if (myTurn(st) && st.phase === "playing")
+      h += '<input class="pr-input pr-codeinput" id="pr-guess" type="number" inputmode="numeric" style="margin-top:13px;letter-spacing:2px" placeholder="' +
+        esc(t("guessPh")) + '" value="' + esc(S.ui.guess) + '">';
+    return h + "</div>";
+  }
+
+  /* ---- 底部操作区（合法操作按钮，服务端再校验） ---- */
+  function actBtn(key, attr, ghost, dis) {
+    return '<button class="pr-act' + (ghost ? " ghost" : "") + '" data-act="' + attr + '"' +
+      (dis ? " disabled" : "") + ">" + tz(key) + "</button>";
+  }
+  function gameActionsHTML(st) {
+    var p = pub(st), mine = myTurn(st);
+    var wait = '<div class="pr-center pr-muted" style="padding:6px 0">' +
+      (st.turn ? tz("turnOf", { name: pname(st, st.turn) }) : tz("waiting")) + "</div>";
+    switch (st.game) {
+      case "wd": {
+        var stage = p.stage || p.phase || "speak";
+        if (stage === "vote") return '<div class="pr-center pr-muted" style="padding:6px 0">' + tz("voteStage") + "</div>";
+        return mine ? '<div class="pr-actions">' + actBtn("speakDone", "speakDone") + "</div>" : wait;
+      }
+      case "poker": {
+        if (!mine) return wait;
+        var sec = secret(st), looked = sec.cards && sec.cards.length;
+        var others = (st.players || []).filter(function (x) { return x.id !== myId(st); });
+        return '<div class="pr-actions">' +
+          (looked ? "" : actBtn("look", "look", true)) +
+          actBtn("call", "call") + actBtn("raise", "raise") +
+          actBtn("fold", "fold", true) + actBtn("openCards", "open", true) +
+          others.map(function (x) {
+            return '<button class="pr-act ghost" data-compare="' + esc(x.id) + '">' +
+              t("compare") + " " + esc(x.name) + "</button>";
+          }).join("") + "</div>";
+      }
+      case "dice":
+        return mine ? '<div class="pr-actions">' + actBtn("bid", "bid") + actBtn("openCup", "open", true) + "</div>" : wait;
+      case "tod": {
+        var target = p.targetId || p.currentId || st.turn;
+        if (target !== myId(st)) return '<div class="pr-center pr-muted" style="padding:6px 0">' + tz("todWait") + "</div>";
+        if (!p.kind) return '<div class="pr-actions">' + actBtn("truth", "truth") + actBtn("dare", "dare") + "</div>";
+        return '<div class="pr-actions">' + actBtn("doneQ", "done") + actBtn("rerollQ", "reroll", true) +
+          actBtn("refuseQ", "refuse", true) + "</div>";
+      }
+      case "xj": {
+        var pend = p.pending || null;
+        if (pend && (pend.playerId === myId(st) || mine)) {
+          if (pend.type === "pickLoser")
+            return '<div class="pr-actions">' + actBtn("skipLoser", "skipLoser", true) + "</div>";
+          if (pend.type === "kingRule" || pend.type === "king")
+            return '<div class="pr-actions">' + actBtn("setRule", "kingRule") + "</div>";
+          return '<div class="pr-center pr-muted" style="padding:6px 0">' + tz("designate") + "</div>";
+        }
+        return mine ? '<div class="pr-actions">' + actBtn("draw", "draw") + "</div>" : wait;
+      }
+      case "croc":
+        return mine ? '<div class="pr-center pr-muted" style="padding:6px 0">' + tz("pressTooth") + "</div>" : wait;
+      case "mine":
+        return mine ? '<div class="pr-center pr-muted" style="padding:6px 0">' + tz("revealHint") + "</div>" : wait;
+      case "bomb":
+        return mine ? '<div class="pr-actions">' + actBtn("guess", "guess") + "</div>" : wait;
+      default: return wait;
+    }
+  }
+  function bindGame(st) {
+    var root = S.root; if (!root) return;
+    root.querySelectorAll("[data-act]").forEach(function (b) {
+      b.onclick = function () {
+        var a = b.dataset.act;
+        if (a === "truth" || a === "dare") return act({ type: "choose", kind: a });
+        if (a === "bid") return act({ type: "bid", count: S.ui.bidCount, face: S.ui.bidFace });
+        if (a === "guess") {
+          var n = parseInt(S.ui.guess, 10);
+          if (!n) return toast(t("guessPh"));
+          return act({ type: "guess", n: n });
+        }
+        if (a === "kingRule") {
+          if (!S.ui.kingRule.trim()) return toast(t("kingRulePh"));
+          return act({ type: "kingRule", text: S.ui.kingRule.trim() });
+        }
+        act({ type: a });
+      };
+    });
+    root.querySelectorAll("[data-compare]").forEach(function (b) {
+      b.onclick = function () { act({ type: "compare", targetId: b.dataset.compare }); };
+    });
+    root.querySelectorAll("[data-vote]").forEach(function (b) {
+      b.onclick = function () { act({ type: "vote", targetId: b.dataset.vote }); };
+    });
+    root.querySelectorAll("[data-loser]").forEach(function (b) {
+      b.onclick = function () { act({ type: "pickLoser", playerId: b.dataset.loser }); };
+    });
+    root.querySelectorAll("[data-designate]").forEach(function (b) {
+      b.onclick = function () { act({ type: "designate", playerId: b.dataset.designate }); };
+    });
+    root.querySelectorAll("[data-tooth]").forEach(function (b) {
+      b.onclick = function () { act({ type: "press", tooth: parseInt(b.dataset.tooth, 10) }); };
+    });
+    root.querySelectorAll("[data-cell]").forEach(function (b) {
+      b.onclick = function () {
+        var rc = b.dataset.cell.split(",");
+        act({ type: S.ui.flagMode ? "flag" : "reveal", r: parseInt(rc[0], 10), c: parseInt(rc[1], 10) });
+      };
+    });
+    root.querySelectorAll("[data-step]").forEach(function (b) {
+      b.onclick = function () {
+        var s = b.dataset.step;
+        if (s === "c+") S.ui.bidCount = Math.min(S.ui.bidCount + 1, 60);
+        if (s === "c-") S.ui.bidCount = Math.max(S.ui.bidCount - 1, 1);
+        if (s === "f+") S.ui.bidFace = S.ui.bidFace % 6 + 1;
+        if (s === "f-") S.ui.bidFace = (S.ui.bidFace + 4) % 6 + 1;
+        var cEl = root.querySelector("#pr-bidcount"), fEl = root.querySelector("#pr-bidface");
+        if (cEl) cEl.textContent = S.ui.bidCount;
+        if (fEl) fEl.innerHTML = diceFace(S.ui.bidFace);
+      };
+    });
+    var hold = root.querySelector("#pr-hold");
+    if (hold) {
+      var show = function (v) { if (S.ui.holdWord !== v) { S.ui.holdWord = v; renderRoom(); } };
+      hold.addEventListener("pointerdown", function (e) { e.preventDefault(); show(true); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+        hold.addEventListener(ev, function () { show(false); });
+      });
+      hold.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    }
+    var guess = root.querySelector("#pr-guess");
+    if (guess) guess.oninput = function () { S.ui.guess = guess.value; };
+    var kr = root.querySelector("#pr-kingrule");
+    if (kr) kr.oninput = function () { S.ui.kingRule = kr.value; };
+    var fm = root.querySelector("#pr-flagmode");
+    if (fm) fm.onclick = function () { S.ui.flagMode = !S.ui.flagMode; renderRoom(); };
+  }
+
+  window.PartyRooms = { openEntry: openEntry, openJoin: openJoin, _qrMatrix: qrMatrix };
+})();
+
+</script>
+<script>
+(function(){
+  var b=document.getElementById("roomsEntry");
+  if(b)b.onclick=function(){if(window.PartyRooms)PartyRooms.openEntry()};
+  try{var m=/[?&]room=([A-Za-z0-9]{4,10})/.exec(location.search);
+  if(m&&window.PartyRooms)setTimeout(function(){PartyRooms.openJoin(m[1].toUpperCase())},600);}catch(e){}
+})();
+</script>
 
 <script>
 if("serviceWorker" in navigator&&location.protocol==="https:"){
   window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
 }
 </script>
-</body>
+<script>(function(){function h(){document.documentElement.style.setProperty("--app-height",window.innerHeight+"px")}h();window.addEventListener("resize",h);window.addEventListener("orientationchange",function(){setTimeout(h,80)})})();</script><script>(function(){var CUR="2026.12.29-actfix1";function chk(){fetch("/party-api/version",{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){if(!v||!v.ver||v.ver===CUR||sessionStorage.getItem("upd-"+v.ver))return;sessionStorage.setItem("upd-"+v.ver,"1");var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:999;background:rgba(20,12,40,.45);display:flex;align-items:center;justify-content:center;padding:24px";d.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#222);border-radius:20px;padding:22px;max-width:340px;width:100%;text-align:center"><div style="font-size:17px;font-weight:900">有新版</div><div style="margin:10px 0 18px;font-size:14px;line-height:1.6">'+(v.notes||"")+'</div><button id="updGo" style="width:100%;height:46px;border:0;border-radius:14px;background:#6c4bd8;color:#fff;font-weight:800">立即更新</button><button id="updLater" style="width:100%;height:40px;border:0;background:none;color:inherit">稍后再说</button></div>';document.body.appendChild(d);d.querySelector("#updLater").onclick=function(){d.remove()};d.querySelector("#updGo").onclick=function(){var done=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(done,done);else done()}}).catch(function(){})}setTimeout(chk,2500);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()})})();</script></body>
 </html>
