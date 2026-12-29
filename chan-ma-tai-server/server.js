@@ -220,7 +220,7 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-const CURRENT_VERSION='1.0.6';
+const CURRENT_VERSION='1.0.7';
 route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
 // 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
 // 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
@@ -251,7 +251,7 @@ route('POST','/api/admin/self-update',async(req,res,b)=>{
  if(sha(src)!==wantSha){selfUpdating=false;return send(res,422,{ok:false,error:'sha256_mismatch'});}
  const ver=selfUpdateVersion(src);
  if(!ver||verCmp(ver,CURRENT_VERSION)<=0){selfUpdating=false;return send(res,422,{ok:false,error:'bad_version_marker'});}
- const tmp=__filename+'.update-tmp';
+ const tmp=__filename+'.update.js';
  try{fs.writeFileSync(tmp,src);execFileSync(process.execPath,['--check',tmp],{timeout:15000});}
  catch(e){try{fs.unlinkSync(tmp);}catch{}selfUpdating=false;return send(res,422,{ok:false,error:'syntax_check_fail'});}
  const bak=__filename+'.bak-'+new Date(now()).toISOString().replace(/[:.]/g,'-');
