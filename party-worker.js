@@ -74,21 +74,24 @@ export default {
         };
         if (!rec || rec.revoked) return fail("激活码无效");
         const devHash = await sha(deviceId);
-        if (rec.deviceHash && rec.deviceHash !== devHash) {
-          // 自动换绑（微信清存储导致设备ID变化时免找客服）：按档位每月限次
-          const limit = rec.days === 0 ? 3 : rec.days >= 365 ? 2 : rec.days >= 30 ? 1 : 0;
-          const month = new Date().toISOString().slice(0, 7);
-          if (!rec.rebind || rec.rebind.month !== month) rec.rebind = { month, count: 0 };
-          if (rec.rebind.count >= limit) return fail("该激活码已绑定其他设备，本月换绑次数已用完");
-          rec.rebind.count++; rec.deviceHash = devHash;
+        if (!Array.isArray(rec.deviceHashes)) rec.deviceHashes = rec.deviceHash ? [rec.deviceHash] : [];
+        if (!rec.deviceHashes.includes(devHash)) {
+          if (rec.deviceHashes.length < 3) {
+            rec.deviceHashes.push(devHash);
+          } else {
+            // 三台已满：自动换绑每月限次，顶掉最早一台
+            const limit = rec.days === 0 ? 3 : rec.days >= 365 ? 2 : rec.days >= 30 ? 1 : 0;
+            const month = new Date().toISOString().slice(0, 7);
+            if (!rec.rebind || rec.rebind.month !== month) rec.rebind = { month, count: 0 };
+            if (rec.rebind.count >= limit) return fail("该激活码已绑定3台设备，本月换绑次数已用完");
+            rec.rebind.count++; rec.deviceHashes.shift(); rec.deviceHashes.push(devHash);
+          }
+          rec.deviceHash = devHash;
           await kv.put("code:" + codeHash, JSON.stringify(rec));
         }
-        if (!rec.deviceHash) {
-          rec.deviceHash = devHash;
-          if (!rec.activatedAt) {
-            rec.activatedAt = Date.now();
-            rec.expiresAt = rec.days > 0 ? Date.now() + rec.days * 86400000 : 0;
-          }
+        if (!rec.activatedAt) {
+          rec.activatedAt = Date.now();
+          rec.expiresAt = rec.days > 0 ? Date.now() + rec.days * 86400000 : 0;
           await kv.put("code:" + codeHash, JSON.stringify(rec));
         }
         if (rec.expiresAt && rec.expiresAt <= Date.now()) return json({ ok: false, error: "激活已到期", expiresAt: rec.expiresAt }, 403);
@@ -102,7 +105,7 @@ export default {
         if (!p) return json({ ok: false, error: "未激活" }, 403);
         const raw = await kv.get("code:" + p.c);
         const rec = raw ? JSON.parse(raw) : null;
-        if (!rec || rec.revoked || rec.deviceHash !== p.d) return json({ ok: false, error: "激活无效" }, 403);
+        if (!rec || rec.revoked || !(Array.isArray(rec.deviceHashes) ? rec.deviceHashes.includes(p.d) : rec.deviceHash === p.d)) return json({ ok: false, error: "激活无效" }, 403);
         if (rec.expiresAt && rec.expiresAt <= Date.now()) return json({ ok: false, error: "激活已到期", expiresAt: rec.expiresAt }, 403);
         const contentRaw = await kv.get("adult-content");
         if (!contentRaw) return json({ ok: false, error: "内容未就绪" }, 500);
@@ -152,7 +155,7 @@ export default {
           const raw = await kv.get("code:" + codeHash);
           if (!raw) return json({ ok: false, error: "码不存在" }, 404);
           const rec = JSON.parse(raw);
-          if (path.endsWith("unbind")) rec.deviceHash = null; else rec.revoked = true;
+          if (path.endsWith("unbind")) { rec.deviceHash = null; rec.deviceHashes = []; } else rec.revoked = true;
           await kv.put("code:" + codeHash, JSON.stringify(rec));
           return json({ ok: true, expiresAt: rec.expiresAt || 0 });
         }
