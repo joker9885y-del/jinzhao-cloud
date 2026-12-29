@@ -1,0 +1,121 @@
+GET /api/records 401 2ms
+ok 1 未登录401主人鉴权
+POST /login 200 2ms
+ok 2 万能码哈希校验登录
+POST /api/issue/linghu 200 6ms
+ok 3 直流产码转调mock上游
+POST /api/issue/party 200 3ms
+ok 4 派对PD前缀产码
+POST /api/warehouse/import 200 1ms
+ok 5 已发JH自用码入仓兼容
+POST /api/activate 200 1ms
+ok 6 JH码激活三端平台字段
+POST /api/activate 200 1ms
+ok 7 直流激活到期起算
+POST /api/activate 200 2ms
+ok 8 派对电脑端激活
+POST /api/warehouse/take 200 4ms
+ok 9 空仓自动补仓取码自动备注
+POST /api/settings/auto-replenish 200 0ms
+POST /api/warehouse/take 409 0ms
+ok 10 关自动补仓库存不足拦截
+POST /api/settings/auto-replenish 200 1ms
+POST /api/support/rebind 200 1ms
+POST /api/support/rebind 200 0ms
+POST /api/support/rebind 200 0ms
+ok 11 直流年付超限扣15天真执行
+POST /api/compensate/preview 200 23ms
+ok 12 补时预览只扫派对
+POST /api/compensate/execute 200 2ms
+ok 13 派对365补5券+30朋友码
+ok 14 有邮箱排邮件
+POST /api/compensate/execute 409 1ms
+ok 15 补时批次防重
+POST /api/compensate/execute 200 0ms
+ok 16 直流年付派对15赠送+2券
+POST /api/support/query 200 1ms
+ok 17 查码券余额朋友码状态
+POST /api/coupons/redeem 200 1ms
+ok 18 券核销归零账本同步
+POST /api/upgrade/quote 200 0ms
+ok 19 计算器派对365升永久用5券实补19.1
+POST /api/anomaly/event 200 1ms
+POST /api/anomaly/event 200 1ms
+ok 20 异常2次标黄
+POST /api/anomaly/event 200 1ms
+ok 21 异常3次标红
+POST /api/anomaly/scan 200 1ms
+ok 22 30分钟扫描手动触发
+GET /api/bills 200 1ms
+ok 23 账单自动记账
+GET /api/backup/export 200 1ms
+ok 24 备份全量导出
+GET /api/emails 200 1ms
+ok 25 邮箱排期总览
+POST /api/emails/process 200 1ms
+ok 26 邮箱队列处理
+POST /api/support/query 200 0ms
+ok 27 直流产码保存上游customerId
+POST /api/support/unbind 200 3ms
+ok 28 直流unbind同步上游adminToken+customerId
+POST /api/support/renew 200 3ms
+ok 29 直流renew同步上游并本地延30天
+POST /api/support/unbind 200 2ms
+ok 30 派对unbind同步x-admin-token+code
+POST /api/support/revoke 200 2ms
+ok 31 派对revoke同步上游
+POST /api/support/revoke 200 2ms
+ok 32 派对解封同步恢复
+POST /api/support/revoke 502 2ms
+ok 33 直流revoke上游500如实502
+POST /api/support/query 200 0ms
+ok 34 上游失败本地revoked未改
+POST /api/activate 200 0ms
+POST /api/support/unbind 502 2ms
+ok 35 派对unbind上游失败如实502
+POST /api/support/query 200 0ms
+ok 36 上游失败本地设备未解绑
+POST /api/support/renew 501 1ms
+ok 37 派对renew无上游接口如实501
+POST /api/support/query 200 1ms
+ok 38 派对renew失败本地到期未改
+POST /api/warehouse/import 200 1ms
+POST /api/activate 200 1ms
+POST /api/support/unbind 503 0ms
+ok 39 直流缺customerId如实503
+POST /api/support/query 200 1ms
+ok 40 缺customerId本地设备未解绑
+GET /api/party/feedback 401 0ms
+ok 41 派对反馈未登录401
+GET /api/feedback-center 401 0ms
+ok 42 反馈中心未登录401
+GET /api/party/feedback 200 2ms
+ok 43 派对反馈代理GET上游x-admin-token
+ok 44 派对反馈按at新到旧排序
+ok 45 派对反馈剥离ua只回id/text/contact/at
+GET /api/feedback-center 200 5ms
+ok 46 反馈中心总汇总含派对2条
+ok 47 直流反馈代理content/createdAt映射并排序
+ok 48 直流反馈代理GET上游adminToken参数
+ok 49 影视/助眠未接通明说，产码台自有反馈已接通
+ok 50 上游无已读字段不回unread不冒充
+GET /api/feedback-center 200 3ms
+ok 51 直流上游失败connected:false明说未接通
+ok 52 直流失败总汇总只算已接通派对
+GET /api/party/feedback 503 0ms
+ok 53 派对无基址如实503
+GET /api/party/feedback 502 1ms
+ok 54 派对上游失败如实502
+POST /api/auth/master 401 1ms
+ok 55 iOS万能码错401
+POST /api/auth/master 200 0ms
+ok 56 iOS万能码对回Bearer token
+GET /api/feedback-center 200 3ms
+ok 57 iOS Bearer无cookie读反馈中心
+GET /api/feedback-center 401 0ms
+ok 58 坏Bearer401
+POST /api/feedback 200 1ms
+ok 59 iOS提交产码台反馈落库
+GET /api/feedback-center 200 2ms
+ok 60 反馈中心chanmatai含自有反馈总汇总5
+ALL PASS 60 assertions

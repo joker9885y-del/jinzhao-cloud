@@ -1,0 +1,454 @@
+'use strict';
+/* 产码台正式服务端（合并版）Node>=18 标准库零依赖。
+   合并 Bich 两件：产码转调上游 + 仓库/补时/售后/计算器/异常/备份，
+   按 2026-12-28 定版更新。令牌只读环境变量，不回显、不部署由部署方注入。 */
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const PORT=+(process.env.PORT||3200), DATA_DIR=process.env.DATA_DIR||path.join(__dirname,'data');
+const ADMIN_PASSWORD=process.env.ADMIN_PASSWORD||'', SESSION_SECRET=process.env.SESSION_SECRET||'';
+const MASTER_HASH=(process.env.MASTER_ENTRY_CODE_HASH||'').toLowerCase(); // sha256 hex, 服务端只存哈希
+if(!ADMIN_PASSWORD&&!MASTER_HASH) {console.error('missing ADMIN_PASSWORD or MASTER_ENTRY_CODE_HASH');process.exit(1);}
+if(SESSION_SECRET.length<16){console.error('SESSION_SECRET >=16 required');process.exit(1);}
+fs.mkdirSync(DATA_DIR,{recursive:true});
+const DB=path.join(DATA_DIR,'state.json');
+let S={records:[],inventory:[],customers:[],coupons:[],giftCodes:[],emails:[],bills:[],logs:[],anomalies:[],batches:[],feedbacks:[],seq:0,settings:{autoReplenish:true}};
+try{if(fs.existsSync(DB))S={...S,...JSON.parse(fs.readFileSync(DB,'utf8'))};}catch(e){console.error('state load fail');process.exit(1);}
+let chain=Promise.resolve();
+function save(){const t=DB+'.tmp';fs.writeFileSync(t,JSON.stringify(S));fs.renameSync(t,DB);}
+function mutate(fn){const run=()=>{const r=fn();save();return r;};chain=chain.then(run,run);return chain;}
+const now=()=>Date.now(), DAY=864e5, iso=t=>new Date(t).toISOString();
+const uid=()=>crypto.randomBytes(8).toString('hex');
+const sha=s=>crypto.createHash('sha256').update(String(s)).digest('hex');
+function eq(a,b){const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&crypto.timingSafeEqual(x,y);}
+function mask(c){c=String(c||'');return c.length>6?c.slice(0,5)+'****'+c.slice(-2):'****';}
+function log(type,detail){S.logs.push({id:uid(),at:iso(now()),type,detail});if(S.logs.length>2000)S.logs=S.logs.slice(-2000);}
+// 定版档位
+const LINGHU={trial:{days:7,price:2.9,devices:1,label:'体验'},year:{days:365,price:29.9,devices:2,label:'年付'},lifetime:{days:0,price:59.9,devices:3,label:'永久'}};
+const PARTY_PRICE={7:2.9,30:9.9,365:29.9,0:59.9};
+const REBIND={ // 每月免费次数, 超出扣天(0=冷却), 冷却天
+ linghu:{trial:{free:0},year:{free:2,deduct:15},lifetime:{free:3,cooldown:5}},
+ party:{7:{free:0},30:{free:1,deduct:7},365:{free:2,deduct:15},0:{free:3,cooldown:5}}};
+const COMP={ // 补时补偿表定版
+ party:{7:{coupons:1},30:{coupons:2,gifts:[7]},365:{coupons:5,gifts:[30]},0:{gifts:[30,90]}},
+ linghu:{trial:{extend:1},year:{coupons:2,gifts:[15]},lifetime:{gifts:[30,60]}}};
+const ANOM={overLimit:{win:DAY,yellow:2,red:3},multiDevice:{win:DAY,yellow:2,red:3},configFetch:{win:36e5,yellow:30,red:60},activationFail:{win:DAY,yellow:5,red:10}};
+const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function genCode(prefix){const g=n=>Array.from({length:n},()=>CH[crypto.randomInt(CH.length)]).join('');return `${prefix}-${g(4)}-${g(4)}-${g(4)}`;}
+function tierOf(c){return c.project==='linghu'?c.plan:String(c.days);}
+function priceOf(project,tier){return project==='linghu'?LINGHU[tier].price:(PARTY_PRICE[tier]??0);}
+function findCustomer(code){return S.customers.find(c=>c.code===code)||null;}
+function findGift(code){return S.giftCodes.find(g=>g.code===code)||null;}
+function couponBalance(customerId){const t=now();return S.coupons.filter(c=>c.customerId===customerId&&c.status==='unused'&&c.expiresAt>t).length;}
+function addCoupons(cust,n){for(let i=0;i<n;i++)S.coupons.push({id:uid(),customerId:cust.id,code:cust.code,value:1,status:'unused',issuedAt:now(),expiresAt:now()+90*DAY});}
+function addGift(cust,days,kind){const g={id:uid(),code:genCode('PD'),customerId:cust.id,ownerCode:cust.code,kind,days,status:'unused',issuedAt:now(),activateBy:now()+Math.floor(days/2)*DAY,activatedAt:null,expiresAt:null,platform:null,deviceId:null};S.giftCodes.push(g);return g;}
+function queueEmail(cust,subject,text){if(!cust.email)return null;const e={id:uid(),customerId:cust.id,to:cust.email,subject,text,status:'queued',at:now()};S.emails.push(e);return e;}
+// 会话
+function sign(p){return crypto.createHmac('sha256',SESSION_SECRET).update(p).digest('base64url');}
+function makeToken(){const p=Buffer.from(JSON.stringify({exp:now()+8*36e5})).toString('base64url');return p+'.'+sign(p);}
+function makeCookie(){return `issuer_session=${makeToken()}; HttpOnly; SameSite=Lax; Path=/${process.env.COOKIE_SECURE==='1'?'; Secure':''}`;}
+function tokenOk(t){const[p,s]=String(t||'').split('.');if(!p||!eq(s||'',sign(p)))return false;try{return JSON.parse(Buffer.from(p,'base64url')).exp>now();}catch{return false;}}
+function authed(req){const m=/(?:^|;\s*)issuer_session=([^;]+)/.exec(req.headers.cookie||'');if(m&&tokenOk(m[1]))return true;const a=/^Bearer\s+(.+)$/.exec(req.headers.authorization||'');return !!(a&&tokenOk(a[1]));}
+const fails=new Map();
+function send(res,code,obj,headers={}){const b=JSON.stringify(obj);res.writeHead(code,{'Content-Type':'application/json',...headers});res.end(b);}
+function body(req){return new Promise((res,rej)=>{let d='',n=0;req.on('data',c=>{n+=c.length;if(n>1048576)rej(Object.assign(new Error('too large'),{code:413}));else d+=c;});req.on('end',()=>{try{res(d?JSON.parse(d):{});}catch{rej(Object.assign(new Error('bad json'),{code:400}));}});});}
+// 上游对接：有基址真转调，无基址本地模式（仅开发/自测，响应标 local、synced:false，不假称已同步）
+// 直流：POST {LINGHU_API_BASE}/api/admin/{codes,unbind,revoke,renew}，body 带 adminToken，售后以 customerId 定位
+// 派对：POST {PARTY_API_BASE}/party-api/admin/{codes,unbind,revoke}，header x-admin-token，售后以 code 定位（派对无 renew 上游）
+function upstreamConfig(project){
+ return project==='linghu'
+  ?{base:process.env.LINGHU_API_BASE||'',token:process.env.LINGHU_ADMIN_TOKEN||'',prefix:'/api/admin'}
+  :{base:process.env.PARTY_API_BASE||'',token:process.env.PARTY_ADMIN_TOKEN||'',prefix:'/party-api/admin'};
+}
+function upstreamError(error,status,extra={}){return Object.assign(new Error(error),{upstreamError:error,httpStatus:status,...extra});}
+async function upstreamPost(project,action,payload){
+ const{base,token,prefix}=upstreamConfig(project);
+ if(!base)return{local:true,synced:false};
+ if(!token)throw upstreamError('upstream_not_configured',503,{action,project});
+ const headers={'Content-Type':'application/json'};
+ const body={...payload};
+ if(project==='linghu')body.adminToken=token;else headers['x-admin-token']=token;
+ let r;
+ try{r=await fetch(base.replace(/\/+$/,'')+prefix+'/'+action,{method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});}
+ catch{throw upstreamError('upstream_fail',502,{action,project});}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||j.ok===false)throw upstreamError('upstream_fail',502,{action,project,upstreamStatus:r.status});
+ return{synced:true,upstreamStatus:r.status,data:j};
+}
+// 反馈代理：派对 GET {PARTY_API_BASE}/party-api/admin/feedback（header x-admin-token）
+//          直流 GET {LINGHU_API_BASE}/api/admin/feedback?adminToken=（令牌只进上游请求，不回显/不记日志）
+// 无基址/无令牌如实 503、上游失败 502，不假成功；统一回 id/text/contact/at（直流另带 images），按 at 新到旧，剥离 ua 等多余字段
+const byAtDesc=(a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0);
+async function fetchFeedback(project){
+ const{base,token,prefix}=upstreamConfig(project);
+ if(!base||!token)throw upstreamError('upstream_not_configured',503,{action:'feedback',project});
+ const root=base.replace(/\/+$/,'');
+ const url=project==='linghu'?root+prefix+'/feedback?adminToken='+encodeURIComponent(token):root+prefix+'/feedback';
+ let r;
+ try{r=await fetch(url,{method:'GET',headers:project==='linghu'?{}:{'x-admin-token':token},signal:AbortSignal.timeout(10000)});}
+ catch{throw upstreamError('upstream_fail',502,{action:'feedback',project});}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||j.ok===false)throw upstreamError('upstream_fail',502,{action:'feedback',project,upstreamStatus:r.status});
+ if(project==='party'){
+  if(!Array.isArray(j.items))throw upstreamError('upstream_fail',502,{action:'feedback',project,upstreamStatus:r.status});
+  const items=j.items.map(x=>({id:x.id??null,text:x.text??'',contact:x.contact??'',at:x.at??null})).sort(byAtDesc);
+  return{total:Number.isFinite(j.total)?j.total:items.length,items};
+ }
+ if(!Array.isArray(j.feedback))throw upstreamError('upstream_fail',502,{action:'feedback',project,upstreamStatus:r.status});
+ const items=j.feedback.map(x=>({id:x.id??null,text:x.content??'',contact:'',at:x.createdAt??null,images:Array.isArray(x.images)?x.images:[]})).sort(byAtDesc);
+ return{total:Number.isFinite(j.total)?j.total:items.length,items};
+}
+async function upstreamIssue(project,tier,count,note){
+ const{base}=upstreamConfig(project);
+ if(!base){const p=project==='linghu'?'LH':'PD';return{codes:Array.from({length:count},()=>genCode(p)),local:true};}
+ const payload=project==='linghu'?{count,plan:tier}:{days:+tier,count,note:note||''};
+ const r=await upstreamPost(project,'codes',payload);
+ const j=r.data;
+ if(!Array.isArray(j.codes)||j.codes.length!==count)throw upstreamError('upstream_fail',502,{action:'codes',project});
+ return{codes:j.codes,customerIds:Array.isArray(j.customerIds)?j.customerIds:null};
+}
+// 售后同步：先调上游、成功才改本地；上游失败抛错，调用方如实回 502/503 且本地不动
+async function upstreamSupport(c,action,extra={}){
+ const{base}=upstreamConfig(c.project);
+ if(!base)return{local:true,synced:false};
+ if(c.project==='linghu'){
+  if(!c.upstreamCustomerId)throw upstreamError('upstream_customer_id_missing',503,{action,project:c.project});
+  return upstreamPost('linghu',action,{customerId:c.upstreamCustomerId,...extra});
+ }
+ if(action==='renew')throw upstreamError('upstream_renew_not_supported',501,{action,project:c.project});
+ return upstreamPost('party',action,{code:c.code,...extra});
+}
+function sendUpstreamError(res,e){
+ if(e&&e.upstreamError)return send(res,e.httpStatus||502,{ok:false,error:e.upstreamError,action:e.action||null,project:e.project||null,...(e.upstreamStatus?{upstreamStatus:e.upstreamStatus}:{})});
+ return send(res,502,{ok:false,error:'upstream_fail'});
+}
+function registerCodes(project,tier,codes,note,channel,customerIds){
+ const rec={id:uid(),at:iso(now()),project,tier,count:codes.length,note:note||'',codes:codes.map(mask)};
+ S.records.unshift(rec);
+ codes.forEach((code,idx)=>{
+  if(!S.inventory.find(i=>i.code===code))S.inventory.push({id:uid(),code,project,tier,status:'unissued',batch:rec.id,note:'',at:now()});
+  const upstreamCustomerId=customerIds&&customerIds[idx]!=null?String(customerIds[idx]):null;
+  const exist=findCustomer(code);
+  if(!exist)S.customers.push({id:uid(),code,upstreamCustomerId,project,plan:project==='linghu'?tier:null,days:project==='party'?+tier:null,activated:false,revoked:false,expiresAt:null,pendingRenewDays:0,devices:[],platform:null,deviceId:null,email:'',nickname:'',rebindHistory:[],manualAllowRebind:false,anomaly:{level:'none',yellowCount:0,redAt:null,lastAt:null}});
+  else if(upstreamCustomerId)exist.upstreamCustomerId=upstreamCustomerId;
+ });
+ return rec;
+}
+function publicCustomer(c){
+ const gifts=S.giftCodes.filter(g=>g.customerId===c.id).map(g=>({code:mask(g.code),kind:g.kind,days:g.days,status:g.status,activateBy:iso(g.activateBy),expiresAt:g.expiresAt?iso(g.expiresAt):null}));
+ const rule=(REBIND[c.project]||{})[tierOf(c)]||{free:0};
+ const month=new Date(now()).toISOString().slice(0,7);
+ const used=c.rebindHistory.filter(h=>h.at&&new Date(h.at).toISOString().slice(0,7)===month&&h.type!=='manual').length;
+ return{code:mask(c.code),project:c.project,tier:tierOf(c),upstreamCustomerId:c.upstreamCustomerId||null,pendingRenewDays:c.pendingRenewDays||0,activated:c.activated,revoked:c.revoked,expiresAt:c.expiresAt?iso(c.expiresAt):null,
+  platform:c.platform,deviceId:c.deviceId,devices:c.devices,deviceLimit:c.project==='linghu'?LINGHU[c.plan].devices:1,
+  email:c.email||'',rebind:{freePerMonth:rule.free,usedThisMonth:used,remaining:Math.max(0,rule.free-used),deduct:rule.deduct||0,cooldown:rule.cooldown||0},
+  coupons:couponBalance(c.id),gifts,anomaly:c.anomaly};
+}
+function decideRebind(c){
+ if(c.manualAllowRebind)return{allow:true,type:'manual',deduct:0};
+ const rule=(REBIND[c.project]||{})[tierOf(c)];if(!rule||rule.free===0)return{allow:false,reason:'no_rebind'};
+ const month=new Date(now()).toISOString().slice(0,7);
+ const used=c.rebindHistory.filter(h=>new Date(h.at).toISOString().slice(0,7)===month&&h.type!=='manual').length;
+ if(used<rule.free)return{allow:true,type:'free',deduct:0};
+ if(rule.deduct)return{allow:true,type:'deduct',deduct:rule.deduct};
+ const last=[...c.rebindHistory].reverse().find(h=>h.type!=='manual');
+ if(last&&now()-last.at<rule.cooldown*DAY)return{allow:false,reason:'cooldown',retryAt:iso(last.at+rule.cooldown*DAY)};
+ return{allow:true,type:'cooldown_passed',deduct:0};
+}
+function quoteUpgrade(project,from,to,remainingDays=0,coupons=0){
+ const r1=v=>Math.round(v*10)/10;let pay=null,gift=0;
+ if(project==='linghu'){
+  if(from==='trial'&&to==='year'){pay=27;gift=30;}else if(from==='trial'&&to==='lifetime')pay=57;
+  else if(from==='year'&&to==='lifetime')pay=Math.max(0,r1(59.9-r1(29.9*remainingDays/365*1.2)));
+  else if(from==='year'&&to==='year'){pay=29.9;gift=30;}
+ }else{
+  const P=PARTY_PRICE;
+  if(+from===7&&+to===365){pay=27;gift=30;}
+  else if(+from===365&&+to===0)pay=Math.max(0,r1(59.9-r1(29.9*remainingDays/365*1.2)));
+  else if(P[from]!=null&&P[to]!=null&&+to!==0&&+from!==0)pay=Math.max(0,r1(P[to]-r1(P[from]*remainingDays/(+from))));
+  else if(P[from]!=null&&+to===0)pay=Math.max(0,r1(59.9-P[from]));
+ }
+ if(pay==null)return null;
+ const use=Math.min(coupons,Math.floor(pay));const totalDays=(+to===0||to==='lifetime')?null:remainingDays+(project==='linghu'?LINGHU[to].days:+to)+gift;
+ return{project,from,to,pay:r1(pay-use),beforeCoupons:pay,couponsUsed:use,giftDays:gift,totalDays,newExpiresAt:totalDays?iso(now()+totalDays*DAY):null};
+}
+function runAnomalyScan(){
+ let cleared=0,autoRevoked=0;
+ for(const c of S.customers){
+  const a=c.anomaly;if(!a)continue;
+  if(a.level==='yellow'&&a.lastAt&&now()-a.lastAt>7*DAY){a.level='none';a.yellowCount=0;cleared++;}
+  if(a.level==='red'&&a.redAt&&a.lastAt>a.redAt&&a.lastAt-a.redAt<=7*DAY&&!c.revoked){c.revoked=true;autoRevoked++;log('anomaly_auto_revoke',{code:mask(c.code)});}
+ }
+ return{cleared,autoRevoked,scanned:S.customers.length,at:iso(now())};
+}
+const scanTimer=setInterval(()=>mutate(()=>runAnomalyScan()).catch(()=>{}),30*60*1000);scanTimer.unref();
+
+const routes={};
+function route(m,p,fn){routes[m+' '+p]=fn;}
+route('POST','/login',async(req,res,b)=>{
+ const ip=req.socket.remoteAddress||'';const f=(fails.get(ip)||[]).filter(t=>now()-t<6e5);
+ if(f.length>=10)return send(res,429,{ok:false,error:'rate_limited'});
+ const okPw=ADMIN_PASSWORD&&b.password&&eq(b.password,ADMIN_PASSWORD);
+ const okMaster=MASTER_HASH&&b.masterCode&&eq(sha(b.masterCode),MASTER_HASH);
+ if(!okPw&&!okMaster){f.push(now());fails.set(ip,f);return send(res,401,{ok:false,error:'bad_credentials'});}
+ fails.delete(ip);send(res,200,{ok:true,via:okMaster?'master':'password'},{'Set-Cookie':makeCookie()});
+});
+// iOS 契约：POST /api/auth/master {code} -> {ok,token}，后续 Authorization: Bearer <token>（8h，与 cookie 同签名）
+route('POST','/api/auth/master',async(req,res,b)=>{
+ const ip=req.socket.remoteAddress||'';const f=(fails.get(ip)||[]).filter(t=>now()-t<6e5);
+ if(f.length>=10)return send(res,429,{ok:false,error:'rate_limited'});
+ if(!MASTER_HASH)return send(res,503,{ok:false,error:'master_not_configured'});
+ if(!b.code||!eq(sha(b.code),MASTER_HASH)){f.push(now());fails.set(ip,f);return send(res,401,{ok:false,error:'bad_credentials'});}
+ fails.delete(ip);send(res,200,{ok:true,token:makeToken()});
+});
+route('POST','/api/auth/login',async(req,res,b)=>{
+ const ip=req.socket.remoteAddress||'';const f=(fails.get(ip)||[]).filter(t=>now()-t<6e5);
+ if(f.length>=10)return send(res,429,{ok:false,error:'rate_limited'});
+ if(!ADMIN_PASSWORD)return send(res,503,{ok:false,error:'password_not_configured'});
+ if(!b.password||!eq(b.password,ADMIN_PASSWORD)){f.push(now());fails.set(ip,f);return send(res,401,{ok:false,error:'bad_credentials'});}
+ fails.delete(ip);send(res,200,{ok:true,token:makeToken()});
+});
+route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
+route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:'1.0.0'}));
+
+async function issueHandler(project,req,res,b){
+ const tier=project==='linghu'?b.plan:String(b.days);
+ if(project==='linghu'&&!LINGHU[tier])return send(res,400,{ok:false,error:'bad_plan'});
+ if(project==='party'&&!(tier in PARTY_PRICE))return send(res,400,{ok:false,error:'bad_days'});
+ const count=b.count;if(!Number.isInteger(count)||count<1||count>100)return send(res,400,{ok:false,error:'bad_count'});
+ let up;try{up=await upstreamIssue(project,tier,count,b.note);}catch(e){return sendUpstreamError(res,e);}
+ await mutate(()=>{registerCodes(project,tier,up.codes,b.note,b.channel,up.customerIds);log('issue',{project,tier,count});});
+ send(res,200,{ok:true,project,tier,count,codes:up.codes,local:!!up.local});
+}
+route('POST','/api/issue/linghu',(q,s,b)=>issueHandler('linghu',q,s,b));
+route('POST','/api/issue/party',(q,s,b)=>issueHandler('party',q,s,b));
+route('GET','/api/records',async(req,res,b,url)=>{const t=url.searchParams.get('type')||'all';send(res,200,{ok:true,records:S.records.filter(r=>t==='all'||r.project===t)});});
+route('DELETE','/api/records/:id',async(req,res,b,url,p)=>{const r=await mutate(()=>{const i=S.records.findIndex(x=>x.id===p.id);if(i<0)return false;S.records.splice(i,1);return true;});send(res,r?200:404,{ok:r});});
+
+route('POST','/api/warehouse/import',async(req,res,b)=>{
+ const tier=b.project==='linghu'?b.plan:String(b.days);if(!Array.isArray(b.codes))return send(res,400,{ok:false});
+ // 存量直流码导入可带与 codes 平行的 customerIds，否则售后同步会因缺 customerId 如实报错
+ const r=await mutate(()=>{const before=S.inventory.length;registerCodes(b.project,tier,b.codes,b.note,null,Array.isArray(b.customerIds)?b.customerIds:null);return{imported:S.inventory.length-before};});
+ send(res,200,{ok:true,...r});
+});
+route('GET','/api/warehouse/stock',async(req,res)=>{
+ const map={};for(const i of S.inventory){const k=i.project+'/'+i.tier;map[k]=map[k]||{project:i.project,tier:i.tier,remaining:0,issued:0,void:0,price:priceOf(i.project,i.tier),devices:i.project==='linghu'?LINGHU[i.tier].devices:1};if(i.status==='unissued')map[k].remaining++;else if(i.status==='issued')map[k].issued++;else map[k].void++;}
+ send(res,200,{ok:true,stock:Object.values(map).map(s=>({...s,low:s.remaining<5})),autoReplenish:S.settings.autoReplenish});
+});
+route('POST','/api/settings/auto-replenish',async(req,res,b)=>{await mutate(()=>{S.settings.autoReplenish=!!b.enabled;});send(res,200,{ok:true,autoReplenish:S.settings.autoReplenish});});
+route('POST','/api/warehouse/take',async(req,res,b)=>{
+ const tier=b.project==='linghu'?b.plan:String(b.days);const count=b.count||1;
+ if(!Number.isInteger(count)||count<1||count>100)return send(res,400,{ok:false,error:'bad_count'});
+ const avail=()=>S.inventory.filter(i=>i.project===b.project&&i.tier===tier&&i.status==='unissued');
+ if(avail().length<count){
+  if(!S.settings.autoReplenish)return send(res,409,{ok:false,error:'out_of_stock',remaining:avail().length});
+  let up;try{up=await upstreamIssue(b.project,tier,count-avail().length,'auto-replenish');}catch(e){return sendUpstreamError(res,e);}
+  await mutate(()=>registerCodes(b.project,tier,up.codes,'auto-replenish',null,up.customerIds));
+ }
+ const taken=await mutate(()=>{
+  const items=avail().slice(0,count);const out=[];
+  for(const i of items){i.status='issued';i.issuedAt=now();S.seq++;
+   const d=new Date(now());const stamp=`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+   i.note=`${stamp} ${b.project==='linghu'?'直流':'派对'}${tier} #${String(S.seq).padStart(3,'0')}${b.channel?' '+b.channel:''}${b.nickname?' '+b.nickname:''}`;
+   const cust=findCustomer(i.code);if(cust){if(b.email)cust.email=b.email;if(b.nickname)cust.nickname=b.nickname;}
+   S.bills.push({id:uid(),at:now(),project:b.project,tier,price:priceOf(b.project,tier),channel:b.channel||'manual',code:mask(i.code)});
+   out.push({code:i.code,note:i.note});}
+  log('take',{project:b.project,tier,count:out.length});return out;});
+ send(res,200,{ok:true,codes:taken.map(t=>t.code),items:taken});
+});
+route('POST','/api/warehouse/void',async(req,res,b)=>{
+ const n=await mutate(()=>{let n=0;for(const i of S.inventory){if((b.code&&i.code===b.code)||(b.batch&&i.batch===b.batch)){if(i.status==='unissued'){i.status='void';n++;}}}log('void',{n});return n;});
+ send(res,200,{ok:true,voided:n});
+});
+route('GET','/api/warehouse/list',async(req,res,b,url)=>{
+ const project=url.searchParams.get('project'),status=url.searchParams.get('status');
+ send(res,200,{ok:true,items:S.inventory.filter(i=>(!project||i.project===project)&&(!status||i.status===status)).map(i=>({id:i.id,code:mask(i.code),project:i.project,tier:i.tier,status:i.status,note:i.note}))});
+});
+// 激活：三端通用，记录平台/设备；PD/JH 前缀都认
+route('POST','/api/activate',async(req,res,b)=>{
+ const code=String(b.code||'').trim().toUpperCase();
+ const r=await mutate(()=>{
+  const g=findGift(code);
+  if(g){if(g.status!=='unused')return{code:409,error:'gift_used'};if(now()>g.activateBy){g.status='expired';return{code:410,error:'gift_expired'};}
+   g.status='activated';g.activatedAt=now();g.expiresAt=now()+g.days*DAY;g.platform=b.platform||null;g.deviceId=b.deviceId||null;
+   return{code:200,body:{ok:true,kind:g.kind,days:g.days,expiresAt:iso(g.expiresAt),platform:g.platform}};}
+  const c=findCustomer(code);if(!c)return{code:404,error:'not_found'};
+  if(c.revoked)return{code:403,error:'revoked'};
+  const limit=c.project==='linghu'?LINGHU[c.plan].devices:1;
+  if(b.deviceId&&!c.devices.includes(b.deviceId)){
+   if(c.activated&&c.devices.length>=limit)return{code:409,error:'device_limit',limit};
+   c.devices.push(b.deviceId);}
+  if(!c.activated){c.activated=true;c.activatedAt=now();const days=c.project==='linghu'?LINGHU[c.plan].days:c.days;c.expiresAt=days?now()+(days+(c.pendingRenewDays||0))*DAY:null;c.pendingRenewDays=0;}
+  c.platform=b.platform||c.platform;c.deviceId=b.deviceId||c.deviceId;if(b.email)c.email=b.email;
+  return{code:200,body:{ok:true,project:c.project,tier:tierOf(c),expiresAt:c.expiresAt?iso(c.expiresAt):null,platform:c.platform,devices:c.devices}};
+ });
+ send(res,r.code,r.body||{ok:false,error:r.error,...(r.limit?{limit:r.limit}:{})});
+});
+route('POST','/api/support/query',async(req,res,b)=>{
+ const code=String(b.code||'').trim().toUpperCase();const c=findCustomer(code);const g=findGift(code);
+ if(c)return send(res,200,{ok:true,customer:publicCustomer(c)});
+ if(g)return send(res,200,{ok:true,gift:{code:mask(g.code),kind:g.kind,days:g.days,status:g.status,activateBy:iso(g.activateBy),expiresAt:g.expiresAt?iso(g.expiresAt):null,platform:g.platform}});
+ const inv=S.inventory.find(i=>i.code===code);
+ if(inv)return send(res,200,{ok:true,warehouse:{code:mask(inv.code),project:inv.project,tier:inv.tier,status:inv.status}});
+ send(res,404,{ok:false,error:'not_found'});
+});
+route('POST','/api/support/unbind',async(req,res,b)=>{
+ const c0=findCustomer(String(b.code||'').trim().toUpperCase());if(!c0)return send(res,404,{ok:false,error:'not_found'});
+ let up;try{up=await upstreamSupport(c0,'unbind',b.deviceId?{deviceId:b.deviceId}:{});}catch(e){return sendUpstreamError(res,e);}
+ const r=await mutate(()=>{const c=findCustomer(c0.code);if(!c)return null;
+  c.devices=b.deviceId?c.devices.filter(d=>d!==b.deviceId):[];if(!c.devices.length)c.deviceId=null;log('unbind',{code:mask(c.code),synced:!!up.synced});return publicCustomer(c);});
+ send(res,r?200:404,r?{ok:true,customer:r,upstream:{synced:!!up.synced,...(up.local?{local:true}:{})}}:{ok:false});
+});
+route('POST','/api/support/revoke',async(req,res,b)=>{
+ const c0=findCustomer(String(b.code||'').trim().toUpperCase());if(!c0)return send(res,404,{ok:false,error:'not_found'});
+ const revoke=b.revoke===false?false:true;
+ let up;try{up=await upstreamSupport(c0,'revoke',{revoke,reason:b.reason||''});}catch(e){return sendUpstreamError(res,e);}
+ const r=await mutate(()=>{const c=findCustomer(c0.code);if(!c)return null;c.revoked=revoke;c.revokeReason=b.reason||'';log(c.revoked?'revoke':'unrevoke',{code:mask(c.code),reason:b.reason||'',synced:!!up.synced});return publicCustomer(c);});
+ send(res,r?200:404,r?{ok:true,customer:r,upstream:{synced:!!up.synced,...(up.local?{local:true}:{})}}:{ok:false});
+});
+// 续期/补时：直流同步 POST /api/admin/renew {adminToken,customerId,days,plan}；派对无上游 renew，有基址时如实 501 不假成功
+route('POST','/api/support/renew',async(req,res,b)=>{
+ const c0=findCustomer(String(b.code||'').trim().toUpperCase());if(!c0)return send(res,404,{ok:false,error:'not_found'});
+ let days=b.days==null?null:+b.days;const plan=b.plan||null;
+ if(plan&&c0.project==='linghu'&&!LINGHU[plan])return send(res,400,{ok:false,error:'bad_plan'});
+ if(days==null&&plan&&c0.project==='linghu')days=LINGHU[plan].days;
+ if(days==null||!Number.isInteger(days)||days<0||days>3650||(days===0&&plan!=='lifetime'))return send(res,400,{ok:false,error:'bad_days'});
+ const extra={days};if(plan)extra.plan=plan;
+ let up;try{up=await upstreamSupport(c0,'renew',extra);}catch(e){return sendUpstreamError(res,e);}
+ const r=await mutate(()=>{const c=findCustomer(c0.code);if(!c)return null;
+  if(plan&&c.project==='linghu')c.plan=plan;
+  if(plan==='lifetime'||(c.activated&&!c.expiresAt))c.expiresAt=null;
+  else if(c.activated)c.expiresAt=Math.max(c.expiresAt||0,now())+days*DAY;
+  else c.pendingRenewDays=(c.pendingRenewDays||0)+days;
+  log('renew',{code:mask(c.code),days,plan,synced:!!up.synced});return publicCustomer(c);});
+ send(res,r?200:404,r?{ok:true,customer:r,upstream:{synced:!!up.synced,...(up.local?{local:true}:{})}}:{ok:false});
+});
+route('POST','/api/support/allow-rebind',async(req,res,b)=>{
+ const r=await mutate(()=>{const c=findCustomer(String(b.code||'').toUpperCase());if(!c)return null;c.manualAllowRebind=true;log('allow_rebind',{code:mask(c.code),reason:b.reason||''});return publicCustomer(c);});
+ send(res,r?200:404,r?{ok:true,customer:r}:{ok:false});
+});
+route('POST','/api/support/rebind',async(req,res,b)=>{
+ const r=await mutate(()=>{const c=findCustomer(String(b.code||'').toUpperCase());if(!c)return{code:404};
+  const d=decideRebind(c);if(!d.allow)return{code:409,error:d.reason,retryAt:d.retryAt||null};
+  if(d.deduct&&c.expiresAt)c.expiresAt-=d.deduct*DAY;
+  c.devices=b.newDeviceId?[b.newDeviceId]:[];c.deviceId=b.newDeviceId||null;c.platform=b.platform||c.platform;
+  c.rebindHistory.push({at:now(),type:d.type,deductDays:d.deduct||0});if(d.type==='manual')c.manualAllowRebind=false;
+  log('rebind',{code:mask(c.code),type:d.type,deduct:d.deduct||0});
+  return{code:200,body:{ok:true,type:d.type,deductDays:d.deduct||0,customer:publicCustomer(c)}};});
+ send(res,r.code,r.body||{ok:false,error:r.error,retryAt:r.retryAt});
+});
+route('GET','/api/support/logs',async(req,res)=>send(res,200,{ok:true,logs:S.logs.slice(-200).reverse()}));
+// 补时补偿：算哪个扫哪个，只补已激活未过期未封
+function compTargets(project){return S.customers.filter(c=>c.project===project&&c.activated&&!c.revoked&&(!c.expiresAt||c.expiresAt>now()));}
+route('POST','/api/compensate/preview',async(req,res,b)=>{
+ const t=compTargets(b.project);const byTier={};for(const c of t)byTier[tierOf(c)]=(byTier[tierOf(c)]||0)+1;
+ const skipped=S.customers.filter(c=>c.project===b.project).length-t.length;
+ send(res,200,{ok:true,project:b.project,affected:t.length,byTier,skipped,withEmail:t.filter(c=>c.email).length,withoutEmail:t.filter(c=>!c.email).length});
+});
+route('POST','/api/compensate/execute',async(req,res,b)=>{
+ if(!b.batchId)return send(res,400,{ok:false,error:'batchId_required'});
+ if(S.batches.find(x=>x.id===b.batchId))return send(res,409,{ok:false,error:'batch_already_executed'});
+ const r=await mutate(()=>{
+  const t=compTargets(b.project);const grants=[];let emails=0;
+  for(const c of t){const rule=(COMP[b.project]||{})[tierOf(c)]||{};const item={code:mask(c.code),tier:tierOf(c),coupons:rule.coupons||0,gifts:[],extended:rule.extend||0,email:!!c.email};
+   if(rule.extend&&c.expiresAt)c.expiresAt+=rule.extend*DAY;
+   if(rule.coupons)addCoupons(c,rule.coupons);
+   for(const d of rule.gifts||[]){const g=addGift(c,d,b.project==='linghu'?'party_gift':'friend');item.gifts.push({code:g.code,days:d,activateBy:iso(g.activateBy)});}
+   const text=`补偿已到账：${item.coupons?item.coupons+'张折扣券（1元/张，90天内升级自动抵扣）；':''}${item.gifts.map(g=>g.days+'天码 '+g.code+' 请在'+g.activateBy.slice(0,10)+'前激活').join('；')}${item.extended?'体验卡延期'+item.extended+'天':''}`;
+   if(queueEmail(c,'补偿通知',text))emails++;
+   grants.push(item);}
+  S.batches.push({id:b.batchId,project:b.project,at:now(),affected:t.length});
+  log('compensate',{project:b.project,affected:t.length,emails});
+  return{affected:t.length,emailsQueued:emails,withoutEmail:t.filter(c=>!c.email).length,grants};});
+ send(res,200,{ok:true,...r});
+});
+route('POST','/api/upgrade/quote',async(req,res,b)=>{
+ const q=quoteUpgrade(b.project||'linghu',b.from,b.to,b.remainingDays||0,b.coupons||0);
+ send(res,q?200:400,q?{ok:true,quote:q}:{ok:false,error:'bad_quote'});
+});
+// 券账本
+route('GET','/api/coupons/ledger',async(req,res,b,url)=>{
+ const q=url.searchParams.get('q')||'';
+ const rows=S.customers.filter(c=>!q||c.code.includes(q.toUpperCase())||(c.nickname||'').includes(q)).map(c=>({code:mask(c.code),nickname:c.nickname||'',balance:couponBalance(c.id),
+  history:S.coupons.filter(x=>x.customerId===c.id).map(x=>({value:x.value,status:x.status,issuedAt:iso(x.issuedAt),expiresAt:iso(x.expiresAt)}))}));
+ send(res,200,{ok:true,ledger:rows});
+});
+route('POST','/api/coupons/redeem',async(req,res,b)=>{
+ const r=await mutate(()=>{const c=findCustomer(String(b.code||'').toUpperCase());if(!c)return null;let n=b.count||1,done=0;
+  for(const x of S.coupons){if(done>=n)break;if(x.customerId===c.id&&x.status==='unused'&&x.expiresAt>now()){x.status='used';x.usedAt=now();done++;}}
+  log('coupon_redeem',{code:mask(c.code),done});return{redeemed:done,balance:couponBalance(c.id)};});
+ send(res,r?200:404,r?{ok:true,...r}:{ok:false});
+});
+// 异常：事件采集 + 黄红累计 + 扫描
+route('POST','/api/anomaly/event',async(req,res,b)=>{
+ if(!ANOM[b.type])return send(res,400,{ok:false,error:'bad_type'});
+ const r=await mutate(()=>{const c=findCustomer(String(b.code||'').toUpperCase());if(!c)return null;
+  S.anomalies.push({id:uid(),code:c.code,type:b.type,at:now()});
+  const rule=ANOM[b.type];const count=S.anomalies.filter(a=>a.code===c.code&&a.type===b.type&&now()-a.at<=rule.win).length;
+  const a=c.anomaly;a.lastAt=now();
+  if(count>=rule.red){if(a.level!=='red'){a.level='red';a.redAt=now();}else if(now()-a.redAt<=7*DAY&&!c.revoked){c.revoked=true;log('anomaly_auto_revoke',{code:mask(c.code)});}}
+  else if(count>=rule.yellow&&a.level==='none'){a.level='yellow';a.yellowCount=(a.yellowCount||0)+1;if(a.yellowCount>=3){a.level='red';a.redAt=now();}}
+  log('anomaly',{code:mask(c.code),type:b.type,count,level:a.level});
+  return{count,level:a.level,yellowCount:a.yellowCount,revoked:c.revoked};});
+ send(res,r?200:404,r?{ok:true,...r}:{ok:false});
+});
+route('GET','/api/anomaly/list',async(req,res)=>send(res,200,{ok:true,list:S.customers.filter(c=>c.anomaly&&c.anomaly.level!=='none').map(c=>({code:mask(c.code),level:c.anomaly.level,yellowCount:c.anomaly.yellowCount,lastAt:c.anomaly.lastAt?iso(c.anomaly.lastAt):null,revoked:c.revoked,
+ events:S.anomalies.filter(a=>a.code===c.code).slice(-20).map(a=>({type:a.type,at:iso(a.at)}))}))}));
+route('POST','/api/anomaly/scan',async(req,res)=>{const r=await mutate(()=>runAnomalyScan());send(res,200,{ok:true,...r});});
+// 邮箱排期（真发信由部署方接 SMTP，独立队列处理）
+route('GET','/api/emails',async(req,res)=>send(res,200,{ok:true,emails:S.emails.slice(-200).reverse(),queued:S.emails.filter(e=>e.status==='queued').length,withoutEmail:S.customers.filter(c=>c.activated&&!c.email).length}));
+route('POST','/api/emails/process',async(req,res)=>{
+ const r=await mutate(()=>{let sent=0;for(const e of S.emails){if(e.status==='queued'){e.status=process.env.SMTP_HOST?'queued_smtp_pending':'sent_mock';e.sentAt=now();sent++;}}return{sent};});
+ send(res,200,{ok:true,...r,note:process.env.SMTP_HOST?'SMTP已配置待发送器':'未配置SMTP，mock标记'});
+});
+route('GET','/api/bills',async(req,res)=>{
+ const today=new Date(now()).toISOString().slice(0,10);const by={};let total=0,todayTotal=0;
+ for(const x of S.bills){total+=x.price;if(new Date(x.at).toISOString().slice(0,10)===today)todayTotal+=x.price;const k=x.project+'/'+x.channel;by[k]=(by[k]||0)+x.price;}
+ const r1=v=>Math.round(v*10)/10;send(res,200,{ok:true,total:r1(total),today:r1(todayTotal),byProjectChannel:Object.fromEntries(Object.entries(by).map(([k,v])=>[k,r1(v)])),count:S.bills.length});
+});
+// 反馈中心：总汇总+按软件分类。派对/直流真代理上游（失败 connected:false 明说，不造假）；
+// 影视仅 mailto、助眠仅提交无读取接口、产码台自有反馈提交接口未部署，均未接通。
+// 上游无已读状态字段，故不回 unread（不拿 total 冒充未读）。
+route('GET','/api/party/feedback',async(req,res)=>{
+ let r;try{r=await fetchFeedback('party');}catch(e){return sendUpstreamError(res,e);}
+ send(res,200,{ok:true,total:r.total,items:r.items});
+});
+route('GET','/api/feedback-center',async(req,res)=>{
+ const live=async(software,name,project,failNote)=>{
+  try{const r=await fetchFeedback(project);return{software,name,count:r.total,connected:true,items:r.items};}
+  catch(e){return{software,name,count:0,connected:false,note:failNote,error:e.upstreamError||'upstream_fail',...(e.upstreamStatus?{upstreamStatus:e.upstreamStatus}:{}),items:[]};}
+ };
+ const categories=[
+  await live('party','派对','party','派对通道未接通'),
+  await live('zhiliu','直流','linghu','直流通道未接通'),
+  {software:'yingshi',name:'影视',count:0,connected:false,note:'未接通：仅mailto邮件，无读取接口',items:[]},
+  {software:'zhumian',name:'助眠',count:0,connected:false,note:'未接通：只有提交接口，无读取接口',items:[]},
+  {software:'chanmatai',name:'产码台',count:(S.feedbacks||[]).length,connected:true,items:[...(S.feedbacks||[])].sort(byAtDesc).map(x=>({id:x.id,text:x.text,contact:x.contact||'',at:x.at}))},
+ ];
+ send(res,200,{ok:true,total:categories.reduce((n,c)=>n+(c.connected?c.count:0),0),categories});
+});
+// iOS 产码台自有反馈提交：POST /api/feedback {text,contact}（Bearer/cookie 主人鉴权），落库后进反馈中心 chanmatai 分类
+route('POST','/api/feedback',async(req,res,b)=>{
+ const text=String(b.text||'').trim(),contact=String(b.contact||'').trim().slice(0,200);
+ if(!text||text.length>2000)return send(res,400,{ok:false,error:'bad_text'});
+ const item=await mutate(()=>{const x={id:uid(),text,contact,at:iso(now())};(S.feedbacks=S.feedbacks||[]).push(x);if(S.feedbacks.length>1000)S.feedbacks=S.feedbacks.slice(-1000);log('feedback_submit',{});return x;});
+ send(res,200,{ok:true,id:item.id,at:item.at});
+});
+route('GET','/api/backup/export',async(req,res)=>send(res,200,{ok:true,exportedAt:iso(now()),summary:{records:S.records.length,inventory:S.inventory.length,customers:S.customers.length,coupons:S.coupons.length,giftCodes:S.giftCodes.length,emails:S.emails.length,bills:S.bills.length,logs:S.logs.length},data:S}));
+route('POST','/api/backup/import',async(req,res,b)=>{
+ if(b.confirm!==true||!b.data)return send(res,400,{ok:false,error:'confirm_required'});
+ await mutate(()=>{S={...S,...b.data};log('backup_import',{});});send(res,200,{ok:true});
+});
+
+const server=http.createServer(async(req,res)=>{
+ const t0=now();const url=new URL(req.url,'http://x');if(url.pathname.startsWith('/code-issuer/'))url.pathname=url.pathname.slice('/code-issuer'.length);let key=req.method+' '+url.pathname;let params={};
+ if(!routes[key]){const m=/^\/api\/records\/([^/]+)$/.exec(url.pathname);if(m&&req.method==='DELETE'){key='DELETE /api/records/:id';params={id:m[1]};}}
+ const fn=routes[key];
+ try{
+  if(!fn)return send(res,404,{ok:false,error:'not_found'});
+  if(url.pathname.startsWith('/api/')&&url.pathname!=='/api/activate'&&!url.pathname.startsWith('/api/auth/')&&!authed(req))return send(res,401,{ok:false,error:'unauthorized'}); // 激活为客户公开接口，其余主人鉴权
+  const b=['POST','PUT','DELETE'].includes(req.method)?await body(req):{};
+  await fn(req,res,b,url,params);
+ }catch(e){send(res,e.code||500,{ok:false,error:e.code?'bad_request':'server_error'});}
+ finally{console.log(req.method,url.pathname,res.statusCode,(now()-t0)+'ms');}
+});
+if(require.main===module)server.listen(PORT,()=>console.log('chan-ma-tai-server listening',PORT));
+module.exports={server,decideRebind,quoteUpgrade,runAnomalyScan,COMP,REBIND,ANOM};
