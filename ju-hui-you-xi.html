@@ -1387,10 +1387,15 @@ function save(){storeSet(LS_KEY,JSON.stringify(Object.assign({},state,{mode:"nor
 /* 成人上锁（正式版）：服务端激活，一码一设备、服务端记到期；
    成人题库不在本文件里，验证通过后由服务端下发，只存内存。 */
 var UNLOCK_KEY="juhui-adult-token-v1",DEVICE_KEY="juhui-device-v1";
+/* 激活持久化双写：localStorage + Cookie（微信内置浏览器可能清 localStorage，Cookie 兜底恢复） */
+function cookieGet(k){var m=document.cookie.match(new RegExp("(?:^|; )"+k+"=([^;]*)"));return m?decodeURIComponent(m[1]):null}
+function cookieSet(k,v){try{document.cookie=k+"="+encodeURIComponent(v||"")+";max-age="+(v?34560000:0)+";path=/;SameSite=Lax"+(location.protocol==="https:"?";Secure":"")}catch(e){}}
+function persistGet(k){var v=storeGet(k)||cookieGet(k);if(v){storeSet(k,v);cookieSet(k,v)}return v}
+function persistSet(k,v){storeSet(k,v);cookieSet(k,v)}
 var adultUnlocked=false,adultExpiry="",cleanMode=false,adultToken="";
 function deviceId(){
-  var d=storeGet(DEVICE_KEY);
-  if(!d){d="d-"+Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2);storeSet(DEVICE_KEY,d)}
+  var d=persistGet(DEVICE_KEY);
+  if(!d){d="d-"+Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2);persistSet(DEVICE_KEY,d)}
   return d;
 }
 function fmtExpiry(ms){
@@ -1418,7 +1423,7 @@ async function loadAdult(){
     if(r.json&&r.json.ok){fillAdult(r.json.content);adultUnlocked=true;adultExpiry=fmtExpiry(r.json.expiresAt);return true}
     if(r.json&&r.json.cleanMode){cleanMode=true}
     adultUnlocked=false;clearAdult();
-    if(r.status===403&&!(r.json&&r.json.cleanMode)){adultToken="";storeSet(UNLOCK_KEY,"")}
+    if(r.status===403&&!(r.json&&r.json.cleanMode)){adultToken="";persistSet(UNLOCK_KEY,"")}
     return false;
   }catch(e){return false}
 }
@@ -1428,7 +1433,7 @@ async function initLock(){
     var j=await r.json();
     cleanMode=!!j.cleanMode;
   }catch(e){}
-  adultToken=storeGet(UNLOCK_KEY)||"";
+  adultToken=persistGet(UNLOCK_KEY)||"";
   if(adultToken&&!cleanMode)await loadAdult();
   if(cleanMode){state.mode="normal";clearAdult()}
   save();renderMode();initLock();
@@ -1724,7 +1729,7 @@ if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||w
   var _pr=$("#pwaRow");if(_pr)_pr.style.display="none";
 }
 function lockAdult(){
-  adultUnlocked=false;adultExpiry="";adultToken="";clearAdult();
+  adultUnlocked=false;adultExpiry="";adultToken="";persistSet(UNLOCK_KEY,"");clearAdult();
   storeSet(UNLOCK_KEY,"");
   try{if(storageOK)localStorage.removeItem(UNLOCK_KEY)}catch(e){}
   if(state.mode==="adult")state.mode="normal";
@@ -1774,10 +1779,18 @@ function openLockSheet(){
     if(e.key==="Enter"&&!$("#unlockYes").disabled)$("#unlockYes").click();
   });
   $("#pasteBtn").onclick=async function(){
+    var inp=$("#codeInput");
     try{
       var t=await navigator.clipboard.readText();
-      if(t){$("#codeInput").value=t.trim();$("#codeInput").dispatchEvent(new Event("input"))}
-    }catch(e){toast("粘贴不了，长按输入框手动粘贴")}
+      if(t){inp.value=t.trim();inp.dispatchEvent(new Event("input"));toast("已粘贴");return}
+      throw new Error("empty");
+    }catch(e){
+      inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(_){}
+      var done=false;
+      try{done=document.execCommand&&document.execCommand("paste")}catch(_){}
+      if(done&&inp.value){inp.dispatchEvent(new Event("input"));return}
+      toast("长按输入框，点「粘贴」就行");
+    }
   };
   $("#unlockYes").onclick=async function(){
     var code=$("#codeInput").value.trim().toUpperCase();
@@ -1791,7 +1804,7 @@ function openLockSheet(){
         return;
       }
       adultToken=r.json.token;
-      storeSet(UNLOCK_KEY,adultToken);
+      persistSet(UNLOCK_KEY,adultToken);
       var ok=await loadAdult();
       renderMode();closeSheet();
       if(ok){toast("成人档已解锁 · 到期 "+adultExpiry);openAdultSheet()}
