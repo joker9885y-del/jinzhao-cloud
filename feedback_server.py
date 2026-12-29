@@ -100,9 +100,14 @@ class H(BaseHTTPRequestHandler):
                         r = json.loads(line)
                     except Exception:
                         continue
+                    _text = str(r.get("text", ""))
+                    _app = norm_app(r.get("app", ""))
+                    # Kit实测条不算客户反馈：过滤测试条
+                    if _app == "test" or _text.strip().lower() in ("check",) or "deploy-check" in _text or "Kit反馈通道" in _text or "线上复验反馈测试" in _text or "统一版部署验证" in _text:
+                        continue
                     items.append({"recv_ts": r.get("recv_ts", 0),
-                                  "app": norm_app(r.get("app", "")), "platform": str(r.get("platform",""))[:20], "version": r.get("version", ""),
-                                  "text": mask(str(r.get("text", ""))), "status": "未处理"})
+                                  "app": _app, "platform": str(r.get("platform",""))[:20], "version": r.get("version", ""),
+                                  "text": mask(_text), "status": ""})
         except FileNotFoundError:
             pass
         try:
@@ -113,7 +118,7 @@ class H(BaseHTTPRequestHandler):
                 s = str(status_map.get(str(it["recv_ts"]), ""))
                 if s == "隐藏":
                     continue
-                if s in ("未处理", "处理中", "已处理"):
+                if s in ("处理中", "已处理"):
                     it["status"] = s
                 kept.append(it)
             items = kept
@@ -141,6 +146,32 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_POST(self):
+        if self.path == "/feedback/mark":
+            token = os.environ.get("FEEDBACK_MARK_TOKEN", "")
+            if token and self.headers.get("X-Feedback-Token", "") != token:
+                return self._send(403)
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(n).decode("utf-8"))
+                recv_ts = str(int(body.get("recv_ts")))
+                status = "已处理" if body.get("done", True) else ""
+                path = os.path.join(os.path.dirname(OUT), "feedback-status.json")
+                with _lock:
+                    try:
+                        with open(path, encoding="utf-8") as f:
+                            m = json.load(f)
+                    except Exception:
+                        m = {}
+                    if status:
+                        m[recv_ts] = status
+                    else:
+                        m.pop(recv_ts, None)
+                    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+                    with open(path, "w", encoding="utf-8") as f:
+                        json.dump(m, f, ensure_ascii=False)
+                return self._send(200)
+            except Exception:
+                return self._send(400)
         if self.path != "/feedback":
             return self._send(404)
         ip = self.headers.get("X-Real-IP", self.client_address[0])
