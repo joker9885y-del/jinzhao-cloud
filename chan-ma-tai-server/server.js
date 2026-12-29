@@ -2,7 +2,7 @@
 /* 产码台正式服务端（合并版）Node>=18 标准库零依赖。
    合并 Bich 两件：产码转调上游 + 仓库/补时/售后/计算器/异常/备份，
    按 2026-12-28 定版更新。令牌只读环境变量，不回显、不部署由部署方注入。 */
-const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const http=require('http'),https=require('https'),fs=require('fs'),path=require('path'),crypto=require('crypto'),{execFileSync}=require('child_process');
 const PORT=+(process.env.PORT||3200), DATA_DIR=process.env.DATA_DIR||path.join(__dirname,'data');
 const ADMIN_PASSWORD=process.env.ADMIN_PASSWORD||'', SESSION_SECRET=process.env.SESSION_SECRET||'';
 const MASTER_HASH=(process.env.MASTER_ENTRY_CODE_HASH||'').toLowerCase(); // sha256 hex, 服务端只存哈希
@@ -220,7 +220,47 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:'1.0.3'}));
+const CURRENT_VERSION='1.0.3';
+route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
+// 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
+// 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
+// 失败不覆盖不退出。覆盖后 exit(1)：现行 unit 是 Restart=on-failure，exit(0) 拉不起来，exit(1) 两种 unit 都能拉起。
+const SELF_UPDATE_RE=/^https:\/\/gcore\.jsdelivr\.net\/gh\/joker9885y-del\/jinzhao-cloud@[0-9a-f]{7,40}\/chan-ma-tai-server\/server\.js$/;
+let selfUpdating=false;const selfUpdateSeen=new Map();
+function verCmp(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]-y[i];}return 0;}
+function selfUpdateVersion(src){const m=/CURRENT_VERSION='([0-9]+\.[0-9]+\.[0-9]+)'/.exec(src)||/service:'chan-ma-tai-server',version:'([0-9]+\.[0-9]+\.[0-9]+)'/.exec(src);return m?m[1]:null;}
+function downloadText(url){return new Promise((resolve,reject)=>{
+ const rq=https.get(url,{timeout:30000},rs=>{if(rs.statusCode!==200){rs.resume();return reject(new Error('http_'+rs.statusCode));}
+  let d='',n=0;rs.on('data',c=>{n+=c.length;if(n>2097152){rq.destroy();reject(new Error('too_large'));}else d+=c;});
+  rs.on('end',()=>resolve(d));});
+ rq.on('timeout',()=>rq.destroy(new Error('timeout')));rq.on('error',reject);});}
+route('POST','/api/admin/self-update',async(req,res,b)=>{
+ const ip=(req.socket.remoteAddress||'')+'#su';const f=(fails.get(ip)||[]).filter(t=>now()-t<6e5);
+ if(f.length>=10)return send(res,429,{ok:false,error:'rate_limited'});
+ if(!APP_SECRET)return send(res,503,{ok:false,error:'app_not_configured'});
+ const ts=+b.ts||0,url=String(b.url||''),wantSha=String(b.sha256||'').toLowerCase();
+ if(Math.abs(now()-ts)>5*6e4)return send(res,400,{ok:false,error:'bad_timestamp'});
+ const expect=crypto.createHmac('sha256',APP_SECRET).update('self-update.'+ts+'.'+url+'.'+wantSha).digest('hex');
+ if(!eq(String(b.sig||''),expect)){f.push(now());fails.set(ip,f);return send(res,401,{ok:false,error:'bad_signature'});}
+ if(!SELF_UPDATE_RE.test(url))return send(res,400,{ok:false,error:'bad_url'});
+ if(!/^[0-9a-f]{64}$/.test(wantSha))return send(res,400,{ok:false,error:'bad_sha256'});
+ if(selfUpdateSeen.has(expect))return send(res,409,{ok:false,error:'replay'});
+ if(selfUpdating)return send(res,409,{ok:false,error:'update_in_progress'});
+ selfUpdating=true;selfUpdateSeen.set(expect,now());
+ let src;try{src=await downloadText(url);}catch(e){selfUpdating=false;return send(res,502,{ok:false,error:'download_fail',detail:String(e.message||e)});}
+ if(sha(src)!==wantSha){selfUpdating=false;return send(res,422,{ok:false,error:'sha256_mismatch'});}
+ const ver=selfUpdateVersion(src);
+ if(!ver||verCmp(ver,CURRENT_VERSION)<=0){selfUpdating=false;return send(res,422,{ok:false,error:'bad_version_marker'});}
+ const tmp=__filename+'.update-tmp';
+ try{fs.writeFileSync(tmp,src);execFileSync(process.execPath,['--check',tmp],{timeout:15000});}
+ catch(e){try{fs.unlinkSync(tmp);}catch{}selfUpdating=false;return send(res,422,{ok:false,error:'syntax_check_fail'});}
+ const bak=__filename+'.bak-'+new Date(now()).toISOString().replace(/[:.]/g,'-');
+ try{fs.copyFileSync(__filename,bak);fs.renameSync(tmp,__filename);}
+ catch(e){try{fs.unlinkSync(tmp);}catch{}selfUpdating=false;return send(res,500,{ok:false,error:'install_fail'});}
+ await mutate(()=>log('self_update',{to:ver,url})).catch(()=>{});
+ send(res,200,{ok:true,version:ver,restarting:true});
+ setTimeout(()=>process.exit(1),300); // 靠 systemd Restart 拉起新版
+});
 
 async function issueHandler(project,req,res,b){
  const tier=project==='linghu'?b.plan:String(b.days);
@@ -614,11 +654,11 @@ const server=http.createServer(async(req,res)=>{
  const fn=routes[key];
  try{
   if(!fn)return send(res,404,{ok:false,error:'not_found'});
-  if(url.pathname.startsWith('/api/')&&url.pathname!=='/api/activate'&&!url.pathname.startsWith('/api/auth/')&&!authed(req))return send(res,401,{ok:false,error:'unauthorized'}); // 激活为客户公开接口，其余主人鉴权
+  if(url.pathname.startsWith('/api/')&&url.pathname!=='/api/activate'&&url.pathname!=='/api/admin/self-update'&&!url.pathname.startsWith('/api/auth/')&&!authed(req))return send(res,401,{ok:false,error:'unauthorized'}); // 激活为客户公开接口，其余主人鉴权
   const b=['POST','PUT','DELETE'].includes(req.method)?await body(req):{};
   await fn(req,res,b,url,params);
  }catch(e){send(res,e.code||500,{ok:false,error:e.code?'bad_request':'server_error'});}
  finally{console.log(req.method,url.pathname,res.statusCode,(now()-t0)+'ms');}
 });
 if(require.main===module)server.listen(PORT,()=>console.log('chan-ma-tai-server listening',PORT));
-module.exports={server,decideRebind,quoteUpgrade,runAnomalyScan,COMP,REBIND,ANOM};
+module.exports={server,decideRebind,quoteUpgrade,runAnomalyScan,COMP,REBIND,ANOM,SELF_UPDATE_RE,selfUpdateVersion};
