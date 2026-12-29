@@ -432,10 +432,10 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
 .tooth-hit.disabled{cursor:default;pointer-events:none}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .croc-head.shaking{animation:shake .45s}
-.tier-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
-.tier-pick button{border:1.5px solid var(--line-soft);background:var(--card2);border-radius:14px;padding:12px 10px;text-align:left;min-height:62px;transition:border-color .15s,background .15s}
-.tier-pick button b{display:block;font-size:16px;margin-bottom:3px;font-weight:850}
-.tier-pick button span{font-size:12px;color:var(--muted);line-height:1.5;display:block}
+.tier-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 0}
+.tier-pick button{border:1.5px solid var(--line-soft);background:var(--card2);border-radius:13px;padding:8px 9px;text-align:left;min-height:0;transition:border-color .15s,background .15s}
+.tier-pick button b{display:block;font-size:15px;margin-bottom:2px;font-weight:850}
+.tier-pick button span{font-size:11.5px;color:var(--muted);line-height:1.45;display:block}
 .tier-pick button.on{border-color:var(--accent2);background:linear-gradient(150deg,rgba(224,68,127,.1),rgba(224,68,127,.04));box-shadow:0 5px 14px rgba(224,68,127,.16)}
 .tier-pick button.on b{color:var(--accent2)}
 
@@ -450,10 +450,10 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
 .pv-head{display:flex;align-items:center;gap:8px}
 .pv-head h3{margin:0}
 .mini-refresh{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;
-  padding:4px 11px;min-height:30px;border-radius:999px;border:1px solid var(--line);
-  background:var(--card2);font-size:12.5px;font-weight:800;color:var(--accent);box-shadow:var(--shadow-sm)}
+  padding:3px 10px;min-height:28px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);font-size:12px;font-weight:800;color:var(--accent);box-shadow:var(--shadow-sm)}
 .mini-refresh:active{transform:scale(.95)}
-.pv-card{margin-top:10px;border:1px solid var(--line-soft);border-radius:16px;padding:12px 13px;
+.pv-card{margin-top:9px;border:1px solid var(--line-soft);border-radius:16px;padding:11px 12px;
   background:linear-gradient(150deg,var(--card),var(--card2));box-shadow:var(--shadow-sm)}
 .pv-card.cur{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent-soft),var(--shadow-sm)}
 .pv-top{display:flex;align-items:center;gap:8px}
@@ -462,10 +462,10 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
 .pv-pick{margin-left:auto;flex:none}
 .btn.amber{background:linear-gradient(145deg,#e08a1e,#9a4a08);box-shadow:0 7px 18px rgba(180,83,9,.34),inset 0 1px 0 rgba(255,255,255,.32)}
 .pv-scale{margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.55}
-.pv-list{list-style:none;margin:8px 0 0;padding:0;counter-reset:pvn}
-.pv-list li{counter-increment:pvn;display:flex;gap:8px;align-items:flex-start;margin-top:6px;
-  padding:7px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);
-  font-size:13px;line-height:1.55}
+.pv-list{list-style:none;margin:7px 0 0;padding:0;counter-reset:pvn}
+.pv-list li{counter-increment:pvn;display:flex;gap:8px;align-items:flex-start;margin-top:5px;
+  padding:6px 9px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);
+  font-size:13px;line-height:1.5}
 .pv-list li::before{content:counter(pvn);flex:none;width:17px;height:17px;margin-top:1px;border-radius:6px;
   background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:850;
   display:flex;align-items:center;justify-content:center}
@@ -473,9 +473,9 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
   text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6;background:var(--card)}
 .pv-lock svg{width:15px;height:15px;vertical-align:-2.5px;margin-right:4px;color:var(--accent2)}
 .pv-note{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.65}
-.tier-preview{margin-top:12px;border:1px solid var(--line-soft);border-radius:14px;padding:11px 12px;
+.tier-preview{margin-top:10px;border:1px solid var(--line-soft);border-radius:14px;padding:9px 11px;
   background:linear-gradient(150deg,var(--card),var(--card2))}
-.tier-preview .tp-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:900}
+.tier-preview .tp-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900}
 .tier-preview .tp-head .tp-tier{color:var(--accent2)}
 .tier-preview.drink .tp-head .tp-tier{color:var(--amber)}
 
@@ -638,6 +638,22 @@ table.rules td:first-child{font-weight:900;width:44px;text-align:center;font-siz
 .sheet .sub{color:var(--muted);font-size:13.5px;line-height:1.68}
 .sheet-btns{display:flex;gap:9px;margin-top:17px;flex-wrap:wrap}
 .sheet-btns .btn{flex:1;min-width:100px}
+/* 按键区吸底：内容再长按键也永远可见，不用滑到底（成人/喝酒/激活弹窗共用） */
+.sheet-btns.sticky{position:sticky;bottom:0;z-index:3;margin:10px -20px 0;
+  padding:10px 20px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--card);box-shadow:0 -4px 10px -4px rgba(15,9,32,.14)}
+@media(min-width:640px){.sheet-btns.sticky{margin-left:-22px;margin-right:-22px;padding-left:22px;padding-right:22px}}
+.sheet-btns.stack{flex-direction:column;flex-wrap:nowrap;gap:8px}
+.sheet-btns.stack>.btn{width:100%;min-height:46px;padding:9px 14px}
+.sheet-btns .btn-subrow{display:flex;gap:8px}
+.sheet-btns .btn-subrow .btn{flex:1;min-height:42px;padding:7px 10px;font-size:14px;min-width:0}
+.sheet-title-row{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.sheet-title-row h3{margin:0}
+.sheet-expiry{font-size:12px;font-weight:700;color:var(--muted)}
+.sheet-note{margin-top:10px;font-size:12px;line-height:1.6;color:var(--muted)}
+.pv-head{position:sticky;top:-13px;z-index:3;background:var(--card);padding:12px 0 8px;margin-top:-8px}
+.drink-glasses.compact{margin:6px 0 0}
+.drink-glasses.compact .drink-glass{width:32px}
 .punish-card{
   border-radius:18px;padding:19px 16px;text-align:center;margin:14px 0;position:relative;overflow:hidden;
   background:
@@ -686,10 +702,13 @@ input.fb-contact:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 
   background:linear-gradient(180deg,var(--accent),var(--accent2))}
 .rules-body p{margin:5px 0}
 .rules-body ul{margin:5px 0;padding-left:20px}
-.confirm-list{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.confirm-list{display:flex;flex-direction:column;gap:6px;margin:9px 0}
+.confirm-list.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.confirm-list.grid2 .confirm-item{font-size:13px;padding:8px 10px;gap:7px;min-height:44px}
+.confirm-list.grid2 .confirm-item .box{width:20px;height:20px;border-radius:6px;font-size:13px}
 .confirm-item{display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line-soft);
-  background:var(--card2);border-radius:13px;padding:12px 14px;font-size:14.5px;font-weight:650;width:100%;min-height:48px}
-.confirm-item .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);flex:none;
+  background:var(--card2);border-radius:13px;padding:8px 13px;font-size:14px;font-weight:650;width:100%;min-height:40px}
+.confirm-item .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);flex:none;
   display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;transition:background .15s,border-color .15s}
 .confirm-item.on{border-color:var(--amber);background:rgba(217,143,31,.08)}
 .confirm-item.on .box{background:var(--amber);border-color:var(--amber)}
@@ -1763,11 +1782,11 @@ function openPreviewSheet(){
   }).join("");
   openSheet(
     '<div class="pv-head"><h3>惩罚预览</h3>'+
-    '<button class="mini-refresh" id="pvRefresh">换一批示例</button></div>'+
-    '<p class="sub" style="margin-top:7px">每档随机抽 3 条真实惩罚给你看尺度，选好档点「选这一档」；正式玩时输了随机抽，弹窗里可换一条或跳过。</p>'+
+    '<button class="mini-refresh" id="pvRefresh">换一批示例</button>'+
+    '<button class="mini-refresh" id="pvClose" style="margin-left:0;color:var(--muted)">关掉</button></div>'+
+    '<p class="sub" style="margin-top:2px">每档随机抽 3 条真实惩罚看尺度，选好点「选这一档」；正式玩输了随机抽，可换一条或跳过。</p>'+
     cards+
-    '<p class="pv-note">成人档仅限 18 岁以上、全员自愿；涉及接触先征得对方同意。喝酒版量力而行，酒一律可用饮料或水代替。</p>'+
-    '<div class="sheet-btns"><button class="btn ghost" id="pvClose">关掉</button></div>'
+    '<p class="pv-note">成人档仅限 18 岁以上、全员自愿，接触先征得对方同意；喝酒版量力而行，可用饮料或水代替。</p>'
   );
   $("#pvRefresh").onclick=function(){
     $$("[data-pv-list]").forEach(function(el){el.innerHTML=previewListHTML(el.dataset.pvList)});
@@ -1794,22 +1813,21 @@ $("#modeDrinkBtn").onclick=function(){
 };
 function openDrinkSheet(){
   var first=!state.drinkOk;
-  var checks=["在场喝酒的人都已成年","喝酒的人之后不驾车","全员自愿，不劝酒、不硬撑","酒一律可用饮料或水代替"];
+  var checks=["喝酒的都已成年","喝酒后不驾车","全员自愿不劝酒","可用饮料代替"];
   var on=[false,false,false,false];
   openSheet(
     '<h3>切换到喝酒版惩罚？</h3>'+
-    '<div class="drink-glasses">'+drinkGlassSVG(0.35,0)+drinkGlassSVG(0.5,1)+drinkGlassSVG(1,2)+'</div>'+
-    '<div class="drink-cap">容量示意，量力而行</div>'+
-    '<p class="sub">喝酒版<b>只有喝的量，没有文字任务</b>：输了随机抽小半杯、半杯、一杯，或分几次小口喝完，也可以邀请一位自愿陪喝，弹窗里用酒杯图显示量。八款游戏共用这一套，弹窗里随时可换一条或跳过。</p>'+
+    '<div class="drink-glasses compact">'+drinkGlassSVG(0.35,0)+drinkGlassSVG(0.5,1)+drinkGlassSVG(1,2)+'</div>'+
+    '<p class="sub" style="margin-top:7px">喝酒版<b>只有喝的量，没有文字任务</b>，输了抽量喝，也可邀自愿陪喝；随时换一条或跳过。</p>'+
     '<div class="tier-preview drink"><div class="tp-head"><span>比如会抽到</span><span class="tp-tier">喝酒版示例</span>'+
     '<button class="mini-refresh" id="drinkPvRefresh">换一批</button></div>'+
     '<div id="drinkPvList">'+previewListHTML("drink")+'</div></div>'+
-    (first?'<p class="sub"><b>首次启用请逐项确认：</b></p><div class="confirm-list">'+
+    (first?'<p class="sub" style="margin-top:9px"><b>首次启用请逐项确认：</b></p><div class="confirm-list grid2">'+
       checks.map(function(c,i){return '<button class="confirm-item" data-dcheck="'+i+'"><span class="box"></span>'+c+'</button>'}).join("")+
       '</div>'
-    :'<p class="sub"><b>量力而行，不许硬撑、不许劝酒。</b>已成年、不驾车、全员自愿，酒一律可用饮料或水代替；喝不下随时换一条或跳过，不需要理由。</p>')+
-    '<div class="sheet-btns">'+
-      '<button class="btn" id="drinkYes" style="background:#b45309"'+(first?" disabled":"")+'>'+(first?"都确认了，启用喝酒版":"启用喝酒版")+'</button>'+
+    :'<p class="sheet-note"><b>量力而行，不许硬撑、不许劝酒。</b>已成年、不驾车、全员自愿，可用饮料或水代替；喝不下随时换一条或跳过。</p>')+
+    '<div class="sheet-btns sticky">'+
+      '<button class="btn" id="drinkYes" style="background:#b45309"'+(first?" disabled":"")+'>'+(first?"确认启用喝酒版":"启用喝酒版")+'</button>'+
       '<button class="btn ghost" id="drinkNo">还是现在的版本</button>'+
     '</div>'
   );
@@ -1876,10 +1894,12 @@ function openLockSheet(){
     '</div>'+
     '<input class="code-input" id="emailInput" style="margin-top:8px" type="email" placeholder="邮箱（选填，丢码找回用）" autocomplete="email" spellcheck="false" aria-label="邮箱">'+
     '<div class="lock-err" id="lockErr"></div>'+
-    '<div class="sheet-btns">'+
+    '<div class="sheet-btns sticky stack">'+
       '<button class="btn pink" id="unlockYes" disabled>'+(changing?"换成这个码":"解锁成人档")+'</button>'+
+      '<div class="btn-subrow">'+
       (changing?'<button class="btn ghost" id="lockOff">锁定退出</button>':"")+
       '<button class="btn ghost" id="unlockNo">取消</button>'+
+      '</div>'+
     '</div>'
   );
   function paint(){
@@ -1947,23 +1967,23 @@ function openAdultSheet(preset){
   var already=effMode()==="adult";
   var tier=(preset==="soft"||preset==="hot"||preset==="xhot")?preset:already?state.adultTier:"soft";
   openSheet(
-    '<h3>'+(already?"成人版换一档":"切换到成人版惩罚？")+'</h3>'+
-    '<p class="sub">已解锁'+(adultExpiry?" · 到期 "+adultExpiry:"")+'</p>'+
-    '<p class="sub">成人版分三档，选一档再确认：</p>'+
+    '<div class="sheet-title-row"><h3>'+(already?"成人版换一档":"切换到成人版惩罚？")+'</h3>'+
+    '<span class="sheet-expiry">已解锁'+(adultExpiry?" · 到期 "+adultExpiry:"")+'</span></div>'+
     '<div class="tier-pick">'+
-      '<button data-tier="soft"><b>暧昧档</b><span>对视、耳边情话、拥抱、交杯，暧昧但克制</span></button>'+
-      '<button data-tier="hot"><b>火辣档</b><span>亲吻、坐大腿、贴身慢舞，真成人聚会尺度</span></button>'+
-      '<button data-tier="xhot"><b>极辣档</b><span>舌吻、种草莓、脱一件，成人聚会上限尺度</span></button>'+
+      '<button data-tier="soft"><b>暧昧档</b><span>对视耳语、拥抱交杯</span></button>'+
+      '<button data-tier="hot"><b>火辣档</b><span>亲吻、坐大腿、贴身慢舞</span></button>'+
+      '<button data-tier="xhot"><b>极辣档</b><span>舌吻、种草莓、脱一件</span></button>'+
     '</div>'+
     '<div class="tier-preview"><div class="tp-head"><span>比如会抽到</span><span class="tp-tier" id="adultPvTier"></span>'+
     '<button class="mini-refresh" id="adultPvRefresh">换一批</button></div>'+
     '<div id="adultPvList"></div></div>'+
-    '<p class="sub" style="margin-top:12px"><b>适龄提示：成人版仅限 18 岁以上、全员自愿时启用。</b>启用前请确认在场所有人都已满 18 岁并且全员自愿；涉及身体接触的条目，必须先得到对方明确同意才能做，对方不同意可降一档。任何人随时可以跳过或换一条，不需要理由。<br><br>'+
-    '每次打开仍默认正常版，需手动切到成人版；解锁状态会保留到到期，点「锁定退出」后需重新激活。</p>'+
-    '<div class="sheet-btns">'+
+    '<p class="sheet-note"><b>仅限18岁以上、全员自愿。</b>接触先征得同意，不同意可降一档；随时换一条或跳过。默认正常版，解锁保留到到期。</p>'+
+    '<div class="sheet-btns sticky stack">'+
       '<button class="btn pink" id="adultYes"></button>'+
+      '<div class="btn-subrow">'+
       '<button class="btn ghost" id="adultNo">'+(already?"不换了":effMode()==="drink"?"保持喝酒版":"还是正常版")+'</button>'+
-      '<button class="btn ghost" id="adultLock">锁定 / 退出成人档</button>'+
+      '<button class="btn ghost" id="adultLock">锁定退出</button>'+
+      '</div>'+
     '</div>'
   );
   function paintPreview(){
@@ -1972,7 +1992,7 @@ function openAdultSheet(preset){
   }
   function paint(){
     $$("[data-tier]").forEach(function(b){b.classList.toggle("on",b.dataset.tier===tier)});
-    $("#adultYes").textContent=(already?"就用":"都成年且自愿，启用")+tierName(tier)+"档";
+    $("#adultYes").textContent=(already?"就用":"成年自愿 · 启用")+tierName(tier)+"档";
   }
   $$("[data-tier]").forEach(function(b){b.onclick=function(){tier=b.dataset.tier;paint();paintPreview()}});
   $("#adultPvRefresh").onclick=paintPreview;
