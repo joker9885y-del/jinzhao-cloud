@@ -220,7 +220,7 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-const CURRENT_VERSION='1.0.9';
+const CURRENT_VERSION='1.1.0';
 route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
 // 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
 // 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
@@ -260,6 +260,32 @@ route('POST','/api/admin/self-update',async(req,res,b)=>{
  await mutate(()=>log('self_update',{to:ver,url})).catch(()=>{});
  send(res,200,{ok:true,version:ver,restarting:true});
  setTimeout(()=>process.exit(1),300); // 靠 systemd Restart 拉起新版
+});
+
+route('POST','/api/admin/publish-source',async(req,res,b)=>{
+ if(!APP_SECRET)return send(res,503,{ok:false,error:'app_not_configured'});
+ const ts=+b.ts||0,commit=String(b.commit||'');
+ if(Math.abs(now()-ts)>5*6e4)return send(res,400,{ok:false,error:'bad_timestamp'});
+ const expect=crypto.createHmac('sha256',APP_SECRET).update('publish-source.'+ts+'.'+commit).digest('hex');
+ if(!eq(String(b.sig||''),expect))return send(res,401,{ok:false,error:'bad_signature'});
+ if(!/^[0-9a-f]{7,40}$/.test(commit))return send(res,400,{ok:false,error:'bad_commit'});
+ const base='https://gcore.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@'+commit;
+ try{
+  const b64=await downloadText(base+'/chan-ma-tai-v1.0.4.ipa.b64');
+  const ver=await downloadText(base+'/chanmatai-version.json');
+  const srcTxt=await downloadText(base+'/jinzhao-esign-source.json');
+  const ipa=Buffer.from(b64.trim(),'base64');
+  const vj=JSON.parse(ver); if(ipa.length!==vj.size)return send(res,422,{ok:false,error:'size_mismatch',got:ipa.length,want:vj.size});
+  const WEB='/var/www/audio';
+  fs.writeFileSync(WEB+'/chan-ma-tai-v1.0.4.ipa',ipa);
+  fs.writeFileSync(WEB+'/chanmatai-version.json',ver);
+  const cur=JSON.parse(fs.readFileSync(WEB+'/jinzhao-esign-source.json','utf8'));
+  const neu=JSON.parse(srcTxt);
+  const e=neu.apps.find(a=>a.bundleIdentifier==='com.kit.chanmatai');
+  cur.apps=cur.apps.filter(a=>a.bundleIdentifier!=='com.kit.chanmatai').concat([e]);
+  fs.writeFileSync(WEB+'/jinzhao-esign-source.json',JSON.stringify(cur,null,2));
+  return send(res,200,{ok:true,apps:cur.apps.map(a=>[a.name,a.version,a.size])});
+ }catch(e){return send(res,500,{ok:false,error:'publish_fail',detail:String(e.message||e).slice(0,200)});}
 });
 
 async function issueHandler(project,req,res,b){
@@ -677,7 +703,7 @@ const server=http.createServer(async(req,res)=>{
  const fn=routes[key];
  try{
   if(!fn)return send(res,404,{ok:false,error:'not_found'});
-  if(url.pathname.startsWith('/api/')&&url.pathname!=='/api/activate'&&url.pathname!=='/api/admin/self-update'&&!url.pathname.startsWith('/api/auth/')&&!authed(req))return send(res,401,{ok:false,error:'unauthorized'}); // 激活为客户公开接口，其余主人鉴权
+  if(url.pathname.startsWith('/api/')&&url.pathname!=='/api/activate'&&url.pathname!=='/api/admin/self-update'&&url.pathname!=='/api/admin/publish-source'&&!url.pathname.startsWith('/api/auth/')&&!authed(req))return send(res,401,{ok:false,error:'unauthorized'}); // 激活为客户公开接口，其余主人鉴权
   const b=['POST','PUT','DELETE'].includes(req.method)?await body(req):{};
   await fn(req,res,b,url,params);
  }catch(e){send(res,e.code||500,{ok:false,error:e.code?'bad_request':'server_error'});}
