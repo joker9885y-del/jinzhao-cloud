@@ -10,7 +10,10 @@
     },
     "missav": {
       "base_url": "https://missav.live",
-      "mirrors": []
+      "mirrors": [
+        "https://missav.ws",
+        "https://missav.ai"
+      ]
     },
     "jable": {
       "base_url": "https://jable.tv",
@@ -22,13 +25,15 @@
     },
     "pornhub": {
       "base_url": "https://www.pornhub.com",
-      "mirrors": []
+      "mirrors": [
+        "https://cn.pornhub.com"
+      ]
     },
     "huangguo": {
       "base_url": "https://huangguo.de",
       "mirrors": []
     }
   },
-  "updated_at": "2026-12-29T22:30:00+08:00",
-  "version": 1
+  "updated_at": "2026-12-29T23:40:00+08:00",
+  "version": 2
 }
