@@ -19,37 +19,37 @@
       "name": "助眠（iOS版）",
       "bundleIdentifier": "com.kit.sleepcrosstalk",
       "developerName": "Kit",
-      "version": "1.2.6",
-      "versionDate": "2026-12-28 15:23",
-      "versionDescription": "郭于相声国内直链94集、金色透明署名置底横线、滑块小圆钮、播放键不穿模、底部下一集完整",
-      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v1.2.6.ipa",
+      "version": "1.2.7",
+      "versionDate": "2026-12-30 01:06",
+      "versionDescription": "进度拖动落点锁定不回弹、随机抽下一集整卡可点换集、进度条去框",
+      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v1.2.7.ipa",
       "localizedDescription": "助眠：相声评书白噪音冥想等十类，睡眠检测睡着自动停。",
       "iconURL": "",
-      "size": 995646
+      "size": 1002675
     },
     {
       "name": "灵狐分流（iOS版）",
       "bundleIdentifier": "com.kit.linghufenliu",
       "developerName": "Kit",
-      "version": "1.0.4",
-      "versionDate": "2026-12-28 13:55",
-      "versionDescription": "修复小火箭跳转导入。",
-      "downloadURL": "http://39.97.44.244/linghu-fenliu-v1.0.4.ipa",
+      "version": "1.0.5",
+      "versionDate": "2026-12-30 01:51",
+      "versionDescription": "自用版：打开直接用不用激活码、删意见反馈、配置页只留iOS客户端",
+      "downloadURL": "http://39.97.44.244/linghu-fenliu-v1.0.5.ipa",
       "localizedDescription": "灵狐分流：白名单分流配置生成器，配套小火箭等主流客户端。",
       "iconURL": "http://39.97.44.244/linghu-icon-1024.png",
-      "size": 6307943
+      "size": 6305778
     },
     {
       "name": "产码台（iOS版）",
       "bundleIdentifier": "com.kit.chanmatai",
       "developerName": "Kit",
-      "version": "1.0.1",
-      "versionDate": "2026-12-29 20:22",
-      "versionDescription": "V1.0.1：版本号只显V1.0.1无括号、金签图标、更新卡去署名更清爽",
-      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.1.ipa",
+      "version": "1.0.2",
+      "versionDate": "2026-12-30 02:15",
+      "versionDescription": "V1.0.2：去掉面容ID和万能码打开直接用、售后页全部码状态检测可折叠带手动刷新、真产码接通",
+      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.2.ipa",
       "localizedDescription": "产码台：直流与派对激活码产码、仓库、补时补偿、售后查码。",
       "iconURL": "",
-      "size": 838810
+      "size": 866458
     }
   ],
   "news": []
