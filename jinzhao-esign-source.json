@@ -4,7 +4,7 @@
   "sourceURL": "http://39.97.44.244/jinzhao-esign-source.json",
   "apps": [
     {
-      "name": "今朝影视",
+      "name": "今朝影视（iOS版）",
       "bundleIdentifier": "com.kit.movieplayer",
       "developerName": "Kit",
       "version": "1.5.2",
@@ -16,28 +16,40 @@
       "size": 1341805
     },
     {
-      "name": "助眠",
+      "name": "助眠（iOS版）",
       "bundleIdentifier": "com.kit.sleepcrosstalk",
       "developerName": "Kit",
-      "version": "1.2.3",
-      "versionDate": "2026-12-28 10:04",
-      "versionDescription": "拖进度不跳、喇叭系统音量同步、睡眠记录垃圾桶删除、署名、去日期和音量提示",
-      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v1.2.3.ipa",
+      "version": "1.2.6",
+      "versionDate": "2026-12-28 15:23",
+      "versionDescription": "郭于相声国内直链94集、金色透明署名置底横线、滑块小圆钮、播放键不穿模、底部下一集完整",
+      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v1.2.6.ipa",
       "localizedDescription": "助眠：相声评书白噪音冥想等十类，睡眠检测睡着自动停。",
       "iconURL": "",
-      "size": 938463
+      "size": 995646
     },
     {
-      "name": "灵狐分流",
+      "name": "灵狐分流（iOS版）",
       "bundleIdentifier": "com.kit.linghufenliu",
       "developerName": "Kit",
-      "version": "1.0.3",
-      "versionDate": "2026-12-28 07:24",
+      "version": "1.0.4",
+      "versionDate": "2026-12-28 13:55",
       "versionDescription": "修复小火箭跳转导入。",
-      "downloadURL": "http://39.97.44.244/linghu-fenliu-v1.0.3.ipa",
+      "downloadURL": "http://39.97.44.244/linghu-fenliu-v1.0.4.ipa",
       "localizedDescription": "灵狐分流：白名单分流配置生成器，配套小火箭等主流客户端。",
       "iconURL": "http://39.97.44.244/linghu-icon-1024.png",
-      "size": 6292385
+      "size": 6307943
+    },
+    {
+      "name": "产码台（iOS版）",
+      "bundleIdentifier": "com.kit.chanmatai",
+      "developerName": "Kit",
+      "version": "1.0.0",
+      "versionDate": "2026-12-29 17:45",
+      "versionDescription": "首版：五页产码仓库补时售后工具、面容ID解锁、内置更新弹窗跳轻松签、草书签名",
+      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.0.ipa",
+      "localizedDescription": "产码台：直流与派对激活码产码、仓库、补时补偿、售后查码。",
+      "iconURL": "",
+      "size": 364564
     }
   ],
   "news": []
