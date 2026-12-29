@@ -1,19 +1,19 @@
 {
   "name": "今朝软件源",
   "identifier": "com.kit.source",
-  "sourceURL": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/jinzhao-esign-source.json",
+  "sourceURL": "http://39.97.44.244/jinzhao-esign-source.json",
   "apps": [
     {
       "name": "今朝影视（iOS版）",
       "bundleIdentifier": "com.kit.movieplayer",
       "developerName": "Kit",
-      "version": "1.5.2",
-      "versionDate": "2026-12-28 12:47",
-      "versionDescription": "金边框配色还原原型、海报14张顺滑不方正、成人不上海报标需梯子、全屏无黑边、头像无白边、删独播库豆花、底栏小巧",
-      "downloadURL": "http://39.97.44.244/movie-player-v1.5.2.ipa",
+      "version": "1.5.3",
+      "versionDate": "2026-12-29 22:03",
+      "versionDescription": "底栏放大适中、海报封面大框联动动画对齐原型、头像签名抠干净、成人点开自动解析直播",
+      "downloadURL": "http://39.97.44.244/movie-player-v1.5.3.ipa",
       "localizedDescription": "今朝影视",
       "iconURL": "",
-      "size": 1341805
+      "size": 1350774
     },
     {
       "name": "助眠（iOS版）",
@@ -43,13 +43,13 @@
       "name": "产码台（iOS版）",
       "bundleIdentifier": "com.kit.chanmatai",
       "developerName": "Kit",
-      "version": "1.0.1",
-      "versionDate": "2026-12-29 20:22",
-      "versionDescription": "V1.0.1：版本号只显V1.0.1无括号、金签图标、更新卡去署名更清爽",
-      "downloadURL": "https://cdn.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/chan-ma-tai-v1.0.1.ipa",
+      "version": "1.0.0",
+      "versionDate": "2026-12-29 17:45",
+      "versionDescription": "首版：五页产码仓库补时售后工具、面容ID解锁、内置更新弹窗跳轻松签、草书签名",
+      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.0.ipa",
       "localizedDescription": "产码台：直流与派对激活码产码、仓库、补时补偿、售后查码。",
       "iconURL": "",
-      "size": 838810
+      "size": 364564
     }
   ],
   "news": []
