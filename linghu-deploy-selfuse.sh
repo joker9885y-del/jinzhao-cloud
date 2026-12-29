@@ -12,14 +12,22 @@ echo "== 备份到 $BK"
 if [ -f /etc/linghu-fenliu.env ] && grep -q '^SELF_USE=0' /etc/linghu-fenliu.env; then
   echo "!! env 里 SELF_USE=0 是售卖模式，自用版需改掉这一行再跑（脚本不动 env）"; exit 1
 fi
-dl(){ # url file sha256
-  echo "== 下载 $2"
-  curl -fL --retry 3 -o "/tmp/$2" "$1"
-  echo "$3  /tmp/$2" | sha256sum -c -
+BASE=https://gcore.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@main/linghu-mirror
+fetch(){ # name parts outfile sha256
+  echo "== 下载拼装 $3"
+  : > "/tmp/$3.b64"
+  i=0; while [ $i -lt $2 ]; do
+    printf -v part "%02d" $i
+    curl -fL --retry 3 -o "/tmp/$1.$part.b64" "$BASE/$1.$part.b64"
+    cat "/tmp/$1.$part.b64" >> "/tmp/$3.b64"; rm -f "/tmp/$1.$part.b64"
+    i=$((i+1))
+  done
+  base64 -d "/tmp/$3.b64" > "/tmp/$3"; rm -f "/tmp/$3.b64"
+  echo "$4  /tmp/$3" | sha256sum -c -
 }
-dl "https://muse.ai/files/1629375813584258/1648769539848197/f5qrzeub7zoxs04tltzepsb6/linghu-server-deploy-selfuse-20261229.tar.gz" linghu-server.tar.gz 969ecabb3cde90e5f7a4560af08a381d9a05b1aad13ef0ff255663dd28cccd1d
-dl "https://muse.ai/files/1629375813584258/3671126066385447/0oiryxfiiyjy1ttup21gkncs/linghu-fenliu-android-v1.0.0.apk" linghu-fenliu-android-v1.0.0.apk b6bb34020a2c1dc573e5f91f7992dc087d9dc19d20c646dd264ad50b69d500a7
-dl "https://muse.ai/files/1629375813584258/1754532129643901/j4ih0384y9033sxsvpileo91/linghu-fenliu-windows-v1.0.0.exe" linghu-fenliu-windows-v1.0.0.exe 9901f882610e2d8afceaf5be03817c197b166d8dcf8f91283dc73b8f5d15ce90
+fetch server 1 linghu-server.tar.gz 969ecabb3cde90e5f7a4560af08a381d9a05b1aad13ef0ff255663dd28cccd1d
+fetch apk 1 linghu-fenliu-android-v1.0.0.apk b6bb34020a2c1dc573e5f91f7992dc087d9dc19d20c646dd264ad50b69d500a7
+fetch exe 10 linghu-fenliu-windows-v1.0.0.exe 9901f882610e2d8afceaf5be03817c197b166d8dcf8f91283dc73b8f5d15ce90
 echo "== 部署服务端（env/db 不动）"
 tar xzf /tmp/linghu-server.tar.gz -C /opt/linghu-fenliu
 id linghu >/dev/null 2>&1 && chown -R linghu:linghu /opt/linghu-fenliu /var/lib/linghu-fenliu || true
