@@ -95,6 +95,11 @@ export default {
           await kv.put("code:" + codeHash, JSON.stringify(rec));
         }
         if (rec.expiresAt && rec.expiresAt <= Date.now()) return json({ ok: false, error: "激活已到期", expiresAt: rec.expiresAt }, 403);
+        const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
+        if (email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && rec.email !== email) {
+          rec.email = email;
+          await kv.put("code:" + codeHash, JSON.stringify(rec));
+        }
         const token = await sign(env, { c: codeHash, d: devHash, exp: rec.expiresAt || 0 });
         return json({ ok: true, token, expiresAt: rec.expiresAt || 0, cleanMode });
       }
@@ -175,6 +180,18 @@ export default {
           }
           items.sort((a, b) => b.at - a.at);
           return json({ ok: true, total: list.keys.length, items });
+        }
+        if (path === "/party-api/admin/find" && request.method === "POST") {
+          const email = String(body.email || "").trim().toLowerCase();
+          const list = await kv.list({ prefix: "code:" });
+          const hits = [];
+          for (const k of list.keys) {
+            const raw = await kv.get(k.name);
+            if (!raw) continue;
+            const rec = JSON.parse(raw);
+            if (rec.email === email) hits.push({ days: rec.days, note: rec.note, activatedAt: rec.activatedAt, expiresAt: rec.expiresAt, devices: (rec.deviceHashes || []).length, revoked: !!rec.revoked });
+          }
+          return json({ ok: true, email, hits });
         }
         if (path === "/party-api/admin/stats" && request.method === "GET") {
           const list = await kv.list({ prefix: "code:" });

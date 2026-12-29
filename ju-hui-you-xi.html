@@ -1756,6 +1756,7 @@ function openLockSheet(){
       '<input class="code-input" id="codeInput" style="flex:1;margin-top:12px" type="text" placeholder="输入激活码" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="激活码">'+
       '<button class="btn ghost" id="pasteBtn" style="margin-top:12px;flex:none">粘贴</button>'+
     '</div>'+
+    '<input class="code-input" id="emailInput" style="margin-top:8px" type="email" placeholder="邮箱（选填，丢码找回用）" autocomplete="email" spellcheck="false" aria-label="邮箱">'+
     '<div class="lock-err" id="lockErr"></div>'+
     '<div class="sheet-btns">'+
       '<button class="btn pink" id="unlockYes" disabled>'+(changing?"换成这个码":"解锁成人档")+'</button>'+
@@ -1802,7 +1803,7 @@ function openLockSheet(){
     if(!ageOk){showErr("请先确认已满 18 岁。");return}
     var btn=$("#unlockYes");btn.disabled=true;btn.textContent="验证中…";
     try{
-      var r=await apiPost("/party-api/activate",{code:code,deviceId:deviceId(),ageConfirmed:true});
+      var em=($("#emailInput").value||"").trim();var r=await apiPost("/party-api/activate",{code:code,deviceId:deviceId(),ageConfirmed:true,email:em});
       if(!r.json||!r.json.ok){
         btn.disabled=false;btn.textContent=changing?"换成这个码":"解锁成人档";
         showErr((r.json&&r.json.error)||"激活失败，请核对激活码后再试。");
