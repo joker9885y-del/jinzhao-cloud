@@ -1,7 +1,7 @@
 {
-  "version": "1.5.10",
-  "build": 27,
-  "ipa_url": "http://39.97.44.244/movie-player-v1.5.10.ipa",
-  "size": 1523616,
-  "notes": "成人加载修复：代理直连双路竞速、123AV详情修复、成人默认显示"
+  "version": "1.5.11",
+  "build": 28,
+  "ipa_url": "http://39.97.44.244/movie-player-v1.5.11.ipa",
+  "size": 1527021,
+  "notes": "成人全代理修复：六源列表详情播放全走代理、黄果播放修复、加载提速"
 }
