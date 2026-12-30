@@ -7,13 +7,13 @@
       "name": "今朝影视（iOS版）",
       "bundleIdentifier": "com.kit.movieplayer",
       "developerName": "Kit",
-      "version": "1.6.3",
-      "versionDate": "2026-12-30 19:42",
-      "versionDescription": "全屏返回只退全屏、拖动提速进度键不跳、角标真字段、黄果封面、123AV XVideos 91直连优先、去头像",
-      "downloadURL": "http://39.97.44.244/movie-player-v1.6.3.ipa",
+      "version": "1.6.4",
+      "versionDate": "2026-12-30 20:33",
+      "versionDescription": "刷新修复",
+      "downloadURL": "http://39.97.44.244/movie-player-v1.6.4.ipa",
       "localizedDescription": "今朝影视",
       "iconURL": "",
-      "size": 1575651
+      "size": 1580644
     },
     {
       "name": "助眠（iOS版）",
