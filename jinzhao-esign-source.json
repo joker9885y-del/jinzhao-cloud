@@ -7,13 +7,13 @@
       "name": "今朝影视（iOS版）",
       "bundleIdentifier": "com.kit.movieplayer",
       "developerName": "Kit",
-      "version": "1.5.9",
-      "versionDate": "2026-12-30 06:28",
-      "versionDescription": "成人默认显示不再折叠、成人加载修复",
-      "downloadURL": "http://39.97.44.244/movie-player-v1.5.9.ipa",
+      "version": "1.5.10",
+      "versionDate": "2026-12-30 08:19",
+      "versionDescription": "成人加载修复：代理直连双路竞速、123AV详情修复、成人默认显示",
+      "downloadURL": "http://39.97.44.244/movie-player-v1.5.10.ipa",
       "localizedDescription": "今朝影视",
       "iconURL": "",
-      "size": 1517556
+      "size": 1523616
     },
     {
       "name": "助眠（iOS版）",

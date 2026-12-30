@@ -1,7 +1,7 @@
 {
-  "version": "1.5.9",
-  "build": 26,
-  "ipa_url": "http://39.97.44.244/movie-player-v1.5.9.ipa",
-  "size": 1517556,
-  "notes": "成人默认显示不再折叠、成人加载修复"
+  "version": "1.5.10",
+  "build": 27,
+  "ipa_url": "http://39.97.44.244/movie-player-v1.5.10.ipa",
+  "size": 1523616,
+  "notes": "成人加载修复：代理直连双路竞速、123AV详情修复、成人默认显示"
 }
