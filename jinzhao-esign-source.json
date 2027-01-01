@@ -7,25 +7,25 @@
       "name": "今朝影视（iOS版）",
       "bundleIdentifier": "com.kit.movieplayer",
       "developerName": "Kit",
-      "version": "1.6.4",
-      "versionDate": "2026-12-30 20:33",
-      "versionDescription": "刷新修复",
-      "downloadURL": "http://39.97.44.244/movie-player-v1.6.4.ipa",
+      "version": "1.6.5",
+      "versionDate": "2027-01-01 20:55",
+      "versionDescription": "评分真实与补检整改",
+      "downloadURL": "http://39.97.44.244/movie-player-v1.6.5.ipa",
       "localizedDescription": "今朝影视",
       "iconURL": "",
-      "size": 1580644
+      "size": 1603752
     },
     {
       "name": "助眠（iOS版）",
       "bundleIdentifier": "com.kit.sleepcrosstalk",
       "developerName": "Kit",
-      "version": "1.2.7",
-      "versionDate": "2026-12-30 01:06",
-      "versionDescription": "进度拖动落点锁定不回弹、随机抽下一集整卡可点换集、进度条去框",
-      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v1.2.7.ipa",
+      "version": "2.1",
+      "versionDate": "2027-01-01 20:43",
+      "versionDescription": "2.1修复：白噪音换真实录音混音、身体扫描语音引导震动、CBT打卡与睡眠日记周月报打通、日记弹窗编辑加历史列表、深浅睡分期鼾声分级（参考趋势非诊断）、长卡片可折叠",
+      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v2.1.ipa",
       "localizedDescription": "助眠：相声评书白噪音冥想等十类，睡眠检测睡着自动停。",
       "iconURL": "",
-      "size": 1002675
+      "size": 1358624
     },
     {
       "name": "灵狐分流（iOS版）",

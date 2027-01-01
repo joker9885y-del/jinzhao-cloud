@@ -1,7 +1,7 @@
 {
-  "version": "1.6.4",
-  "build": 32,
-  "ipa_url": "http://39.97.44.244/movie-player-v1.6.4.ipa",
-  "size": 1580644,
-  "notes": "刷新修复"
+  "version": "1.6.5",
+  "build": 33,
+  "ipa_url": "http://39.97.44.244/movie-player-v1.6.5.ipa",
+  "size": 1603752,
+  "notes": "评分真实与补检整改"
 }
