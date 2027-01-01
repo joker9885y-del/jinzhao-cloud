@@ -220,7 +220,7 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-const CURRENT_VERSION='1.1.0';
+const CURRENT_VERSION='1.1.1';
 route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
 // 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
 // 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
@@ -284,6 +284,57 @@ route('POST','/api/admin/publish-source',async(req,res,b)=>{
   const e=neu.apps.find(a=>a.bundleIdentifier==='com.kit.chanmatai');
   cur.apps=cur.apps.filter(a=>a.bundleIdentifier!=='com.kit.chanmatai').concat([e]);
   fs.writeFileSync(WEB+'/jinzhao-esign-source.json',JSON.stringify(cur,null,2));
+  return send(res,200,{ok:true,apps:cur.apps.map(a=>[a.name,a.version,a.size])});
+ }catch(e){return send(res,500,{ok:false,error:'publish_fail',detail:String(e.message||e).slice(0,200)});}
+});
+
+// CI 构建产物上传/发布（一次性令牌，只存哈希；令牌在私有仓 CI 配置里，发布完轮换服务端版本即失效）
+const BUILD_TOKEN_HASH='b814368b7ee0ed67b35e72fb64b615335a95e5de5a0fb4f8aa1e1250754bba48';
+const BUILD_FILES=new Set(['chan-ma-tai-v1.0.5.ipa','simulator-lock.png','simulator-page1.png','simulator-page2.png','simulator-page3.png','simulator-page4.png','simulator-page5.png','info.txt']);
+function buildAuthed(req){const t=String(req.headers['x-build-token']||'');return now()<Date.parse('2027-01-04T00:00:00+08:00')&&t.length>=32&&eq(sha(t),BUILD_TOKEN_HASH);}
+route('POST','/api/admin/build-upload',async(req,res,b)=>{
+ if(!buildAuthed(req))return send(res,401,{ok:false,error:'bad_build_token'});
+ const name=String(b.name||''),part=+b.part,total=+b.total;
+ if(!BUILD_FILES.has(name)||!Number.isInteger(part)||!Number.isInteger(total)||part<0||total<1||total>20||part>=total)return send(res,400,{ok:false,error:'bad_part'});
+ const data=Buffer.from(String(b.data||''),'base64');
+ if(!data.length||data.length>900000)return send(res,400,{ok:false,error:'bad_data'});
+ const dir='/var/www/audio/build-v105';fs.mkdirSync(dir,{recursive:true});
+ fs.writeFileSync(dir+'/'+name+'.part'+part,data);
+ return send(res,200,{ok:true,name,part,total,bytes:data.length});
+});
+route('POST','/api/admin/build-assemble',async(req,res,b)=>{
+ if(!buildAuthed(req))return send(res,401,{ok:false,error:'bad_build_token'});
+ const dir='/var/www/audio/build-v105';const out={};
+ try{
+  for(const name of BUILD_FILES){
+   const parts=fs.readdirSync(dir).filter(f=>f.startsWith(name+'.part')).sort((a,b2)=>+a.split('.part')[1]-+b2.split('.part')[1]);
+   if(!parts.length)continue;
+   const buf=Buffer.concat(parts.map(p=>fs.readFileSync(dir+'/'+p)));
+   if(name.endsWith('.ipa')&&!(buf[0]===0x50&&buf[1]===0x4b))throw new Error('bad_ipa_magic');
+   if(name.endsWith('.png')&&!(buf[0]===0x89&&buf[1]===0x50))throw new Error('bad_png_magic');
+   fs.writeFileSync(dir+'/'+name,buf);
+   out[name]={size:buf.length,sha256:crypto.createHash('sha256').update(buf).digest('hex')};
+   for(const p of parts)fs.unlinkSync(dir+'/'+p);
+  }
+ }catch(e){return send(res,500,{ok:false,error:'assemble_fail',detail:String(e.message||e).slice(0,200)});}
+ return send(res,200,{ok:true,files:out});
+});
+route('POST','/api/admin/build-publish',async(req,res,b)=>{
+ if(!buildAuthed(req))return send(res,401,{ok:false,error:'bad_build_token'});
+ const version=String(b.version||''),size=+b.size,wantSha=String(b.sha256||'').toLowerCase();
+ if(version!=='1.0.5'||!/^[0-9a-f]{64}$/.test(wantSha))return send(res,400,{ok:false,error:'bad_publish'});
+ const WEB='/var/www/audio',staged=WEB+'/build-v105/chan-ma-tai-v1.0.5.ipa';
+ try{
+  const ipa=fs.readFileSync(staged);
+  if(ipa.length!==size||crypto.createHash('sha256').update(ipa).digest('hex')!==wantSha)return send(res,422,{ok:false,error:'staged_mismatch',got:ipa.length});
+  fs.writeFileSync(WEB+'/chan-ma-tai-v1.0.5.ipa',ipa);
+  const cur=JSON.parse(fs.readFileSync(WEB+'/jinzhao-esign-source.json','utf8'));
+  const old=cur.apps.find(a=>a.bundleIdentifier==='com.kit.chanmatai')||{};
+  const entry={...old,name:'产码台（iOS版）',bundleIdentifier:'com.kit.chanmatai',developerName:'Kit',version,versionDate:String(b.versionDate||''),versionDescription:String(b.versionDescription||''),downloadURL:'http://39.97.44.244/chan-ma-tai-v1.0.5.ipa',localizedDescription:old.localizedDescription||'产码台',iconURL:old.iconURL||'',size};
+  cur.apps=cur.apps.filter(a=>a.bundleIdentifier!=='com.kit.chanmatai').concat([entry]);
+  fs.writeFileSync(WEB+'/jinzhao-esign-source.json',JSON.stringify(cur,null,2));
+  fs.writeFileSync(WEB+'/chanmatai-version.json',JSON.stringify({version,build:6,size,notes:entry.versionDescription},null,2));
+  try{fs.unlinkSync(WEB+'/chan-ma-tai-v1.0.4.ipa');}catch{}
   return send(res,200,{ok:true,apps:cur.apps.map(a=>[a.name,a.version,a.size])});
  }catch(e){return send(res,500,{ok:false,error:'publish_fail',detail:String(e.message||e).slice(0,200)});}
 });
@@ -703,7 +754,7 @@ const server=http.createServer(async(req,res)=>{
  const fn=routes[key];
  try{
   if(!fn)return send(res,404,{ok:false,error:'not_found'});
-  if(url.pathname.startsWith('/api/')&&url.pathname!=='/api/activate'&&url.pathname!=='/api/admin/self-update'&&url.pathname!=='/api/admin/publish-source'&&!url.pathname.startsWith('/api/auth/')&&!authed(req))return send(res,401,{ok:false,error:'unauthorized'}); // 激活为客户公开接口，其余主人鉴权
+  if(url.pathname.startsWith('/api/')&&url.pathname!=='/api/activate'&&url.pathname!=='/api/admin/self-update'&&url.pathname!=='/api/admin/publish-source'&&!url.pathname.startsWith('/api/admin/build-')&&!url.pathname.startsWith('/api/auth/')&&!authed(req))return send(res,401,{ok:false,error:'unauthorized'}); // 激活为客户公开接口，其余主人鉴权
   const b=['POST','PUT','DELETE'].includes(req.method)?await body(req):{};
   await fn(req,res,b,url,params);
  }catch(e){send(res,e.code||500,{ok:false,error:e.code?'bad_request':'server_error'});}
