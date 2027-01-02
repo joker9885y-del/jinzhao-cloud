@@ -16,16 +16,16 @@
       "size": 1603752
     },
     {
-      "name": "助眠（iOS版）",
+      "name": "今夜好眠",
       "bundleIdentifier": "com.kit.sleepcrosstalk",
       "developerName": "Kit",
-      "version": "2.1",
-      "versionDate": "2027-01-01 20:43",
-      "versionDescription": "2.1修复：白噪音换真实录音混音、身体扫描语音引导震动、CBT打卡与睡眠日记周月报打通、日记弹窗编辑加历史列表、深浅睡分期鼾声分级（参考趋势非诊断）、长卡片可折叠",
-      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v2.1.ipa",
+      "version": "2.4",
+      "versionDate": "2027-01-02 14:04",
+      "versionDescription": "V2.4：昨晚小结只认最近夜无监测不拿旧顶；删深浅睡假估算改安静/响动参考；日记记录可折叠",
+      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v2.4.ipa",
       "localizedDescription": "助眠：相声评书白噪音冥想等十类，睡眠检测睡着自动停。",
-      "iconURL": "",
-      "size": 1358624
+      "iconURL": "http://39.97.44.244/zhumian-icon-1024.png",
+      "size": 3256904
     },
     {
       "name": "灵狐分流（iOS版）",
@@ -43,13 +43,13 @@
       "name": "产码台（iOS版）",
       "bundleIdentifier": "com.kit.chanmatai",
       "developerName": "Kit",
-      "version": "1.0.4",
-      "versionDate": "2026-12-30 05:08",
-      "versionDescription": "V1.0.4：直流自用，产码台删直流只留派对（产码/仓库/补时/状态/计算器/话术/账单/反馈中心）；测试码已清理",
-      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.4.ipa",
+      "version": "1.0.5",
+      "versionDate": "2027-01-02 15:04",
+      "versionDescription": "V1.0.5：删软件更新板块、删产码台反馈、档位一码三端、反馈中心清测试条",
+      "downloadURL": "http://39.97.44.244/chan-ma-tai-v1.0.5.ipa",
       "localizedDescription": "产码台：直流与派对激活码产码、仓库、补时补偿、售后查码。",
       "iconURL": "",
-      "size": 861648
+      "size": 820692
     }
   ],
   "news": []
