@@ -222,7 +222,7 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-const CURRENT_VERSION='1.1.3';
+const CURRENT_VERSION='1.1.4';
 route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
 // 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
 // 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
@@ -279,7 +279,7 @@ route('POST','/api/admin/publish-source',async(req,res,b)=>{
   const ipa=Buffer.from(b64.trim(),'base64');
   const vj=JSON.parse(ver); if(ipa.length!==vj.size)return send(res,422,{ok:false,error:'size_mismatch',got:ipa.length,want:vj.size});
   const WEB='/var/www/audio';
-  fs.writeFileSync(WEB+'/chan-ma-tai-v1.0.5.ipa',ipa);try{fs.unlinkSync(WEB+'/chan-ma-tai-v1.0.4.ipa');}catch{}
+  fs.mkdirSync(WEB+'/build-v105',{recursive:true});fs.writeFileSync(WEB+'/build-v105/chan-ma-tai-v1.0.5.ipa',ipa);try{fs.unlinkSync(WEB+'/chan-ma-tai-v1.0.4.ipa');}catch{}
   fs.writeFileSync(WEB+'/chanmatai-version.json',ver);
   const cur=JSON.parse(fs.readFileSync(WEB+'/jinzhao-esign-source.json','utf8'));
   const neu=JSON.parse(srcTxt);
