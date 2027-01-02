@@ -222,7 +222,7 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-const CURRENT_VERSION='1.1.2';
+const CURRENT_VERSION='1.1.3';
 route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
 // 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
 // 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
@@ -273,13 +273,13 @@ route('POST','/api/admin/publish-source',async(req,res,b)=>{
  if(!/^[0-9a-f]{7,40}$/.test(commit))return send(res,400,{ok:false,error:'bad_commit'});
  const base='https://gcore.jsdelivr.net/gh/joker9885y-del/jinzhao-cloud@'+commit;
  try{
-  const b64=await downloadText(base+'/chan-ma-tai-v1.0.4.ipa.b64');
+  const b64=await downloadText(base+'/chan-ma-tai-v1.0.5.ipa.b64');
   const ver=await downloadText(base+'/chanmatai-version.json');
   const srcTxt=await downloadText(base+'/jinzhao-esign-source.json');
   const ipa=Buffer.from(b64.trim(),'base64');
   const vj=JSON.parse(ver); if(ipa.length!==vj.size)return send(res,422,{ok:false,error:'size_mismatch',got:ipa.length,want:vj.size});
   const WEB='/var/www/audio';
-  fs.writeFileSync(WEB+'/chan-ma-tai-v1.0.4.ipa',ipa);
+  fs.writeFileSync(WEB+'/chan-ma-tai-v1.0.5.ipa',ipa);try{fs.unlinkSync(WEB+'/chan-ma-tai-v1.0.4.ipa');}catch{}
   fs.writeFileSync(WEB+'/chanmatai-version.json',ver);
   const cur=JSON.parse(fs.readFileSync(WEB+'/jinzhao-esign-source.json','utf8'));
   const neu=JSON.parse(srcTxt);
@@ -291,7 +291,7 @@ route('POST','/api/admin/publish-source',async(req,res,b)=>{
 });
 
 // CI 构建产物上传/发布（一次性令牌，只存哈希；令牌在私有仓 CI 配置里，发布完轮换服务端版本即失效）
-const BUILD_TOKEN_HASH='b814368b7ee0ed67b35e72fb64b615335a95e5de5a0fb4f8aa1e1250754bba48';
+const BUILD_TOKEN_HASH='8cfeb8f6ca5fe45b4f2cd4cab278adfd0831353fea4811075f93704a58e3fe02';
 const BUILD_FILES=new Set(['chan-ma-tai-v1.0.5.ipa','simulator-lock.png','simulator-page1.png','simulator-page2.png','simulator-page3.png','simulator-page4.png','simulator-page5.png','info.txt']);
 function buildAuthed(req){const t=String(req.headers['x-build-token']||'');return now()<Date.parse('2027-01-04T00:00:00+08:00')&&t.length>=32&&eq(sha(t),BUILD_TOKEN_HASH);}
 route('POST','/api/admin/build-upload',async(req,res,b)=>{
