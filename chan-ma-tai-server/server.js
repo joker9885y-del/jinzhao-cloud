@@ -222,9 +222,10 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-const CURRENT_VERSION='1.1.7';
+const CURRENT_VERSION='1.1.8';
 route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
-route('GET','/chan-ma-tai-v1.0.5.ipa',async(req,res)=>{try{const buf=fs.readFileSync(__dirname+'/chan-ma-tai-v1.0.5.ipa');res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':buf.length});res.end(req.method==='HEAD'?undefined:buf);}catch{send(res,404,{ok:false,error:'not_found'});}});
+const ipa105=async(req,res)=>{try{const buf=fs.readFileSync(__dirname+'/chan-ma-tai-v1.0.5.ipa');res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':buf.length});res.end(req.method==='HEAD'?undefined:buf);}catch{send(res,404,{ok:false,error:'not_found'});}};
+route('GET','/chan-ma-tai-v1.0.5.ipa',ipa105);route('HEAD','/chan-ma-tai-v1.0.5.ipa',ipa105);
 // 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
 // 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
 // 失败不覆盖不退出。覆盖后 exit(1)：现行 unit 是 Restart=on-failure，exit(0) 拉不起来，exit(1) 两种 unit 都能拉起。
