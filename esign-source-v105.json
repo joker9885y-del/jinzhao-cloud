@@ -1,0 +1,56 @@
+{
+  "name": "今朝软件源",
+  "identifier": "com.kit.source",
+  "sourceURL": "http://39.97.44.244/jinzhao-esign-source.json",
+  "apps": [
+    {
+      "name": "今朝影视（iOS版）",
+      "bundleIdentifier": "com.kit.movieplayer",
+      "developerName": "Kit",
+      "version": "1.6.5",
+      "versionDate": "2027-01-01 20:55",
+      "versionDescription": "评分真实与补检整改",
+      "downloadURL": "http://39.97.44.244/movie-player-v1.6.5.ipa",
+      "localizedDescription": "今朝影视",
+      "iconURL": "",
+      "size": 1603752
+    },
+    {
+      "name": "今夜好眠",
+      "bundleIdentifier": "com.kit.sleepcrosstalk",
+      "developerName": "Kit",
+      "version": "2.4",
+      "versionDate": "2027-01-02 14:04",
+      "versionDescription": "V2.4：昨晚小结只认最近夜无监测不拿旧顶；删深浅睡假估算改安静/响动参考；日记记录可折叠",
+      "downloadURL": "http://39.97.44.244/sleep-crosstalk-v2.4.ipa",
+      "localizedDescription": "助眠：相声评书白噪音冥想等十类，睡眠检测睡着自动停。",
+      "iconURL": "http://39.97.44.244/zhumian-icon-1024.png",
+      "size": 3256904
+    },
+    {
+      "name": "灵狐分流（iOS版）",
+      "bundleIdentifier": "com.kit.linghufenliu",
+      "developerName": "Kit",
+      "version": "1.0.5",
+      "versionDate": "2026-12-30 01:51",
+      "versionDescription": "自用版：打开直接用不用激活码、删意见反馈、配置页只留iOS客户端",
+      "downloadURL": "http://39.97.44.244/linghu-fenliu-v1.0.5.ipa",
+      "localizedDescription": "灵狐分流：白名单分流配置生成器，配套小火箭等主流客户端。",
+      "iconURL": "http://39.97.44.244/linghu-icon-1024.png",
+      "size": 6305778
+    },
+    {
+      "name": "产码台（iOS版）",
+      "bundleIdentifier": "com.kit.chanmatai",
+      "developerName": "Kit",
+      "version": "1.0.5",
+      "versionDate": "2027-01-02 15:04",
+      "versionDescription": "V1.0.5：删软件更新板块、删产码台反馈、档位一码三端、反馈中心清测试条",
+      "downloadURL": "http://39.97.44.244/build-v105/chan-ma-tai-v1.0.5.ipa",
+      "localizedDescription": "产码台：直流与派对激活码产码、仓库、补时补偿、售后查码。",
+      "iconURL": "",
+      "size": 820692
+    }
+  ],
+  "news": []
+}
