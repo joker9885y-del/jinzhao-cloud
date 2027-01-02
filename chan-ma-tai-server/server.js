@@ -90,8 +90,10 @@ async function fetchFeedback(project){
  if(!r.ok||j.ok===false)throw upstreamError('upstream_fail',502,{action:'feedback',project,upstreamStatus:r.status});
  if(project==='party'){
   if(!Array.isArray(j.items))throw upstreamError('upstream_fail',502,{action:'feedback',project,upstreamStatus:r.status});
-  const items=j.items.map(x=>({id:x.id??null,text:x.text??'',contact:x.contact??'',at:x.at??null})).sort(byAtDesc);
-  return{total:Number.isFinite(j.total)?j.total:items.length,items};
+  // Kit测试条过滤（2027-01-02纪检驳回）：联系方式Kit/Kit实测，或已知测试文案，不当客户反馈
+  const isKitTest=x=>{const t=String(x.text||'').trim(),c=String(x.contact||'').trim();return (/^(Kit|Kit实测)$/.test(c)&&/^(线上复验反馈测试|派对反馈中心同步已接通)$/.test(t))||/^Kit反馈通道/.test(t)||(t==='测试'&&(c===''||c==='未留'));};
+  const items=j.items.map(x=>({id:x.id??null,text:x.text??'',contact:x.contact??'',at:x.at??null})).filter(x=>!isKitTest(x)).sort(byAtDesc);
+  return{total:items.length,items};
  }
  if(!Array.isArray(j.feedback))throw upstreamError('upstream_fail',502,{action:'feedback',project,upstreamStatus:r.status});
  const items=j.feedback.map(x=>({id:x.id??null,text:x.content??'',contact:'',at:x.createdAt??null,images:Array.isArray(x.images)?x.images:[]})).sort(byAtDesc);
@@ -220,7 +222,7 @@ route('POST','/api/auth/device',async(req,res,b)=>{
  fails.delete(ip);send(res,200,{ok:true,token:makeToken()},{'Set-Cookie':makeCookie()});
 });
 route('POST','/logout',async(req,res)=>send(res,200,{ok:true},{'Set-Cookie':'issuer_session=; HttpOnly; Path=/; Max-Age=0'}));
-const CURRENT_VERSION='1.1.1';
+const CURRENT_VERSION='1.1.2';
 route('GET','/healthz',async(req,res)=>send(res,200,{ok:true,service:'chan-ma-tai-server',version:CURRENT_VERSION}));
 // 服务端自更新：Kit 以 APP_SECRET 对 'self-update.'+ts+'.'+url 做 HMAC 签名触发，用户不用再粘终端。
 // 只认 jinzhao-cloud 固定路径的 jsDelivr 直链；下载后验 version 标记 + node --check，备份旧文件再覆盖，
@@ -542,7 +544,7 @@ async function fetchUnified(app){
  catch{throw upstreamError('upstream_fail',502,{action:'feedback',project:app});}
  const j=await r.json().catch(()=>({}));
  if(!r.ok||j.ok===false||!Array.isArray(j.items))throw upstreamError('upstream_fail',502,{action:'feedback',project:app,upstreamStatus:r.status});
- const items=j.items.filter(x=>!/^deploy-check/.test(x.text||'')&&x.text!=='check').map(x=>({id:x.recv_ts,text:x.text??'',contact:'',at:x.recv_ts?new Date(x.recv_ts).toISOString():null,status:x.status||'未处理',version:x.version||''})).sort(byAtDesc);
+ const items=j.items.filter(x=>!/^deploy-check/.test(x.text||'')&&!/^(check|测试|线上复验反馈测试|派对反馈中心同步已接通)$/.test(String(x.text||'').trim())&&!/^Kit反馈通道/.test(String(x.text||'').trim())).map(x=>({id:x.recv_ts,text:x.text??'',contact:'',at:x.recv_ts?new Date(x.recv_ts).toISOString():null,status:x.status||'未处理',version:x.version||''})).sort(byAtDesc);
  return{total:items.length,items};
 }
 // 反馈中心：总汇总+按软件分类。派对/直流真代理上游，影视/助眠走统一聚合口（失败 connected:false 明说，不造假）。
